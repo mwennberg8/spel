@@ -233,12 +233,41 @@ main{display:flex;flex-direction:column;gap:20px;min-width:0}
   padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .foot{color:var(--muted);font-size:13px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Jultema 20–25 december (html.jul) ===== */
+html.jul{--felt:#0c2216;--felt-2:#13301f;--felt-3:#1d4a2c;--line:#2e5a3b;--brass:#f0c75e;--coral:#e0443a;
+  --card:#fbf5e8;--card-edge:#c8352c;--card-label:#a3261f;--muted:#b4c9b8}
+html.jul body{background-image:radial-gradient(ellipse 80% 50% at 50% -5%,#2a5a36 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 50% 105%,rgba(255,255,255,.07) 0%,transparent 70%)}
+html.jul .wrap{padding-top:30px}
+/* Ljusslinga högst upp */
+html.jul body::before{content:'';position:absolute;z-index:5;left:0;right:0;top:env(safe-area-inset-top,0px);height:22px;pointer-events:none;
+  background:
+    radial-gradient(circle at 12px 13px,#ff5a4f 0 5px,transparent 6px) 0 0/96px 22px repeat-x,
+    radial-gradient(circle at 36px 15px,#ffd54a 0 5px,transparent 6px) 0 0/96px 22px repeat-x,
+    radial-gradient(circle at 60px 13px,#5fd0ff 0 5px,transparent 6px) 0 0/96px 22px repeat-x,
+    radial-gradient(circle at 84px 15px,#7fe07a 0 5px,transparent 6px) 0 0/96px 22px repeat-x,
+    radial-gradient(ellipse 50px 8px at 48px 2px,transparent 0 6px,#36513f 7px 8px,transparent 9px) 0 0/48px 22px repeat-x;
+  filter:drop-shadow(0 0 4px rgba(255,220,120,.55));animation:julblink 2.4s ease-in-out infinite alternate}
+@keyframes julblink{from{opacity:1}to{opacity:.7}}
+html.jul .brand::before{content:'★ ';color:var(--brass);text-shadow:0 0 10px rgba(240,199,94,.7)}
+html.jul .brand small .god{color:var(--coral);font-weight:800}
+html.jul .cat{border-bottom-color:var(--coral)}
+html.jul .cat.bytbar{border-bottom-color:var(--coral)}
+/* Spelkorten som paket med rött band */
+html.jul .cell:not(.used){background:linear-gradient(90deg,transparent calc(50% - 4px),rgba(200,53,44,.16) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),var(--card)}
+html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.35)}
+.julhalsning{font-family:var(--f-display);color:var(--brass);font-size:clamp(20px,4vw,30px);margin:0;text-align:center}
+/* Snö */
+#sno{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#sno i{position:absolute;top:-10px;color:#fff;font-style:normal;opacity:.55;animation:snofall linear infinite;will-change:transform}
+@keyframes snofall{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(var(--dx),105vh,0)}}
+@media (prefers-reduced-motion:reduce){#sno{display:none}html.jul body::before{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">Frågekampen<small>Två omgångar · en final</small></h1>
+    <h1 class="brand">Frågekampen<small id="undertitel">Två omgångar · en final</small></h1>
     <div class="tools" id="tools"></div>
   </header>
   <main id="main"></main>
@@ -246,6 +275,7 @@ main{display:flex;flex-direction:column;gap:20px;min-width:0}
 </div>
 <div id="modal"></div>
 <div id="toast"></div>
+<div id="sno" aria-hidden="true"></div>
 <datalist id="kanda"></datalist>
 <script>
 /* Frågebank: 26 kategorier × 10 frågor (13 klassiska, 13 moderna), två per svårighetsnivå (1–5).
@@ -713,7 +743,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.9.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1412,7 +1442,7 @@ function finalJudgeHTML(){
 function endHTML(){
   const order = S.names.map((n,i)=>({n, s:S.scores[i], r:S.rf[i]})).sort((a,b)=>b.s-a.s);
   let pos = 0;
-  return `<section class="panel"><h2>Slutställning</h2><div class="podium">${order.map((p,i)=>{
+  return `<section class="panel"><h2>Slutställning</h2>${julAktiv() ? `<p class="julhalsning">God jul och grattis ${esc(order.filter(p => p.s === order[0].s).map(p => p.n).join(' och '))}!</p>` : ''}<div class="podium">${order.map((p,i)=>{
       if (i===0 || p.s !== order[i-1].s) pos = i+1;
       return `<div class="place${pos===1?' p1':''}"><span class="pos">${pos}:a</span><span class="pn">${esc(p.n)} <small style="font-weight:600;opacity:.7">· ${p.r[0]} rätt</small></span><span class="ps">${p.s}</span></div>`;
     }).join('')}</div>
@@ -1546,6 +1576,26 @@ function bankHTML(){
 }
 
 /* ----- Inställningar ----- */
+/* ===================== Jultema =====================
+   Automatiskt 20–25 december enligt enhetens datum. Kan tvingas på eller av i Inställningar. */
+const julVal = () => { const v = lsGet('fk-jul', 'auto'); return ['auto','pa','av'].includes(v) ? v : 'auto'; };
+function julDatum(d){ d = d || new Date(); return d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 25; }
+function julAktiv(){ const v = julVal(); return v === 'pa' || (v === 'auto' && julDatum()); }
+let julVisas = null;
+function julTema(){
+  const pa = julAktiv();
+  if (pa === julVisas) return;
+  julVisas = pa;
+  document.documentElement.classList.toggle('jul', pa);
+  const u = document.getElementById('undertitel');
+  if (u) u.innerHTML = pa ? '<span class="god">God jul</span> · två omgångar · en final' : 'Två omgångar · en final';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', pa ? '#0c2216' : '#0f2a26');
+  const sno = document.getElementById('sno');
+  if (sno) sno.innerHTML = pa ? Array.from({ length:28 }, () => {
+    const st = 8 + Math.random() * 14, tid = 9 + Math.random() * 12;
+    return `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${st.toFixed(0)}px;animation-duration:${tid.toFixed(1)}s;animation-delay:-${(Math.random() * tid).toFixed(1)}s;--dx:${(Math.random() * 60 - 30).toFixed(0)}px">❄</i>`;
+  }).join('') : '';
+}
 function installningarHTML(){
   const egen = lsGet('fk-gemini', '');
   const kanJustera = S.screen === 'board';
@@ -1559,6 +1609,8 @@ function installningarHTML(){
         <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller fråga bordet om hjälp.</span></div>
         <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
+      <div class="instrad"><div><b>Jultema</b><span>Snö, ljusslinga och julfärger. Auto slår på det 20–25 december.${julAktiv() ? ' Visas nu.' : ''}</span></div>
+        <div class="seg" role="group" aria-label="Jultema">${[['auto','Auto'],['pa','På'],['av','Av']].map(([v,t]) => `<button class="${julVal()===v?'on':''}" data-act="jultema" data-v="${v}" aria-pressed="${julVal()===v}">${t}</button>`).join('')}</div></div>
       <div class="instrad"><div><b>Homey</b><span>${esc(fotSpar())}</span></div>
         <button class="ghost" data-act="view" data-v="homey">Anslutning</button></div>
     </div>
@@ -1626,6 +1678,7 @@ function render(bevaraFalt){
   for (const id in falt) { const e = document.getElementById(id); if (!e || e.type === 'password') continue; if (e.type === 'checkbox') e.checked = falt[id].kryss; else e.value = falt[id]; }
   if (fokus) { const e = document.getElementById(fokus); if (e) e.focus(); }
   document.getElementById('tools').innerHTML = toolsHTML();
+  julTema();
   if (BYTKAT != null && (VIEW || S.screen !== 'board' || S.open)) BYTKAT = null;
   document.getElementById('modal').innerHTML = (!VIEW && S.screen === 'board') ? (BYTKAT != null ? bytkatHTML() : modalHTML()) : '';
   document.getElementById('kanda').innerHTML = kandaNamn().map(n => `<option value="${esc(n)}"></option>`).join('');
@@ -1725,6 +1778,7 @@ document.addEventListener('click', e => {
       if (confirmArm !== 'slangq') { arm('slangq'); render(); return; }
       confirmArm = null; slangFraga(el.dataset.id); toast('Frågan är slängd'); render(); return;
     case 'undo': undo(); commit(); return;
+    case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }
     case 'sparanyckel': {
       const v = document.getElementById('gem-nyckel').value.trim();
