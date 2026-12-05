@@ -1,0 +1,59 @@
+# Handoff: Frågekampen (läge 2026-12-05)
+
+Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3–6 år). En spelare frågar, nästa runt bordet svarar. Körs som installerbar PWA från GitHub Pages; allt som ska sparas lagras i Homey via en egen Homey-app.
+
+## Var saker finns
+- **Live:** https://mwennberg8.github.io/spel/ (repo `mwennberg8/spel`, branch `main`, GitHub Pages).
+- **Aktuell version:** 2.9.0 (commit `122a2ec`, jultema). Versionen syns i foten (`APP_VERSION` i index.html).
+- **Källkod:** `index.html` i repot är nu enda källan. Den tidigare uppdelningen (`src/head.html`, `src/app.js`, `bank.js`, `bygg.sh`) och den gamla testsviten (163 tester) fanns bara i en container som har försvunnit. Redigera index.html direkt.
+- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.1.4`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
+- **Homey-appen `com.mawe.fragekampen` v1.1.0:** källkoden finns inte i GitHub. Markus har `fragekampen-homey-app-1.1.0.zip`. Ladda upp zippen om appen ska ändras. Installeras med `homey app install`, valideras med `homey app validate --level publish`.
+- **Artifact-variant** (utan manifest/SW, för förhandsvisning): claude.ai/artifact/7ySHDNdKyAi5oJ6FdVgsNt. Den byggs från index.html genom att ta bort `<!doctype>`/`<html>`/`<head>` och meta/link-raderna.
+
+## Leveransregler (Markus)
+- Svara kort och på svenska. Var ärlig om egna fel.
+- Ändras bara index.html: leverera bara index.html. Zip-filer får versionsnummer i filnamnet (t.ex. `fragekampen-homey-app-1.2.0.zip`).
+- Höj `APP_VERSION` vid varje ändring.
+- Testa före leverans med jsdom, kör med både `TZ=Europe/Stockholm` och `TZ=UTC`, och kontrollera skärmbilder i Playwright på telefonbredd (cirka 360–390 px, ingen horisontell scroll).
+- Pusha till GitHub när Markus ber om det. Det kräver skrivbehörighet till `mwennberg8/spel` i sessionen.
+
+## Arkitektur i korthet
+- **Ett HTML-dokument** med CSS-tokens på `:root` (felt, brass, card, coral m.m.), en frågebank och appkod i ett och samma `<script>`. All UI ritas om via `render()`. Händelser går via `data-act` i en central switch. `commit()` sparar spelläget lokalt och köar det till Homey.
+- **Spelläge `S`** (localStorage `fragekampen-v3`): names, barn[], scores, rf, turn, round, used, dbl, open, bets, fres, jokerAnv, barnAnv, finalBarn, game{rounds,final,recycled}, screen.
+- **Data `D`** (`fk-data`): spelade, slangda, egna, resultat, spelare.
+- **Övriga localStorage-nycklar:** `fk-angra` (ångra-stack), `fk-utkorg` (kö till Homey: 5xx och nätverksfel försöks igen, 4xx kastas), `fk-regler` (`{stold, joker}`), `fk-barnnamn`, `fk-gemini` (reservnyckel), `fk-jul` (`auto|pa|av`).
+- **Fråge-id:** FNV-1a-hash av normaliserad text. Prefix: `b-` inbyggd, `e-` egen, `f-` final, `k-` inbyggd barnfråga. Samma `norm`/`hash` finns i Homey-appens `store.js`.
+- **Frågebank:**
+  - `BANK`: 26 kategorier × 10 frågor, `[nivå, fråga, svar, fakta]`. **De första 18 kategorierna måste ligga kvar i samma ordning**, eftersom de gamla LEG-id:na bygger på index.
+  - `FINALS`: 9 finalfrågor.
+  - `BARN`: 157 frågor, `[fråga, svar, kategori]`, minst 5 per kategori.
+- **Spelplanen** har 6 kategorier per omgång och 1–4 omgångar (val på startsidan). Ospelade frågor väljs först. Banken börjar om när den tar slut, men spelade final- och barnfrågor sparas.
+- **Homey:**
+  - API-rutter: GET `/data`, PUT `/spelare`, POST `/spelade`, PUT `/spel`, POST `/resultat`, POST `/resultat-bort`, POST `/fragor`, POST `/slang`, POST `/nollstall` (tar `behall`).
+  - Anrop: Personal Access Token mot LAN `https://<ip-med-bindestreck>.homey.homeylocal.com` eller molnet `https://<homeyId>.connect.athom.com`, plus `/api/app/com.mawe.fragekampen/...`.
+  - Inloggningsuppgifterna lånas från dashboardens `homeycred_v1` (samma origin).
+  - Homey sparar bara id för spelade och slängda frågor, egna frågor i sin helhet (kat högst 40 tecken, fakta högst 400), spelare, resultat och pågående spel. **Inte** de inbyggda frågetexterna.
+- **Gemini-generator** i Frågebanken:
+  - Nyckel från Logic-variabeln `gemini_api_key` (och `_2`) i Homey, med en egen nyckel som reserv.
+  - Modellkedja: `gemini-flash-latest` → `gemini-flash-lite-latest` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`.
+  - Valet "Frågor för": Vuxna och barn (förval, ger hälften så många barnfrågor i samma kategori), Bara vuxna, Bara barn (med Blandat går de till kategorierna med minst barnfrågor).
+  - Egna barnfrågor sparas med `kat` = `"Barn · <Kategori>"`, eller `"Barnfrågor"` om de inte hör till någon kategori. Därför behövdes ingen ny Homey-app.
+
+## Funktioner som finns (2.9.0)
+Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet. "Redan fått – ny fråga". Byta kategori mitt i spelet. Ta bort kategori (tar även med kategorins barnfrågor). Dubbel. Stöld (halva poängen, minst 3 spelare) och Joker (byt fråga eller fråga bordet), båda med av/på i Inställningar. Final med insats. Fakta och "Googla svaret" vid varje svar. Statistik. Antal spelare och deras ordning. Inställningar bakom kugghjulet (justera poäng, statistik, regler, jultema, Homey, Gemini-nyckel). Installationsknapp för PWA.
+
+**Barnläge:** en Barn-knapp per spelare, och namnet kommer ihåg att det är ett barn. När ett barn svarar visas en barnfråga i rutans kategori. Har alla i kategorin spelats tas en från ett tidigare spel, och först när kategorin är helt slut i spelet tas en annan kategori. Barnfrågor kan inte stjälas, barn stjäl inte vuxnas frågor, och barn har en egen finalfråga.
+
+**Jultema:** automatiskt 20–25 december (enhetens datum). Snö, ljusslinga, julfärger, kort som julklappar och julhälsning på slutskärmen. Respekterar `prefers-reduced-motion`. I Inställningar: Auto / På / Av.
+
+## Kända saker att hålla koll på
+- PWA-installation: installera via sidans egen knapp. Chromes meny kan felaktigt säga "redan installerad" när någon annan WebAPK finns på samma origin (`mwennberg8.github.io`, där dashboard och vinkällare också ligger). App-id: dashboard `/dashboard/`, vinkällare `https://…/index.html`, spel `/spel/`.
+- Gamla `sw.js` i dashboard och vinkällare raderar andra appars cachar om inte `sw-cacherattning-1.0.0.zip` har laddats upp där. Status okänd.
+- Kategoritabellen i Frågebanken är trång på 360 px. Kolumnen heter därför "Kvar" och barnantalet står under kategorinamnet.
+
+## Nästa steg (överenskommet men inte gjort)
+1. **Hämta Homey-data:** Markus kör ett skript som sparar `fragekampen-data.json` (GET `/data` med token, PowerShell eller curl) och bifogar filen. Han ska inte klistra in sin token i chatten.
+2. **Svep för dubbletter och kvalitet:** gå igenom alla frågor (inbyggda och egna, spelade och ospelade) och leta efter samma fråga med olika formulering. Rensa ut fel, oklara och inaktuella frågor och frågor med fel nivå. Frågor som ska bort läggs i en lista i index.html. När spelet startar slängs de automatiskt och synkas till Homey via `/slang`.
+3. **Påfyllning i ett svep:** frågor som Claude skriver och kontrollerar själv, inte Gemini. Även Markus egna kategorier. Mål: breda kategorier cirka 100, smala cirka 50, barn cirka 15 per kategori (totalt cirka 2 000 vuxenfrågor). Görs i omgångar om 5–6 kategorier. Visa först en sammanställning och bygg när Markus har sagt ja. 500 per kategori är avfärdat som orealistiskt med god kvalitet.
+4. **Frågelista i Frågebanken** (föreslagen, inte beställd): alla frågor med status ospelad, spelad eller slängd, filter och sök, eventuellt CSV-export.
+5. Bygg upp en testsvit igen (jsdom + låtsas-Homey) innan större ändringar.
