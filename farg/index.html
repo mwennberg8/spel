@@ -440,7 +440,7 @@ async function geminiBild(prompt, foto, signal){
           if (bild) { lsSet('farg-modell', modell); return { b64:bild.data, mime:bild.mimeType || bild.mime_type || 'image/png', modell }; }
           textSvar = delar.map(p => p.text || '').join(' ').trim();
           const orsak = cand.finishReason || (j.promptFeedback || {}).blockReason || '';
-          if (/SAFETY|PROHIBITED|BLOCK|RECITATION|IMAGE_OTHER/i.test(orsak)) throw new GemFel('Gemini ville inte rita det här. Det händer ofta med kända figurer från film och tv. Beskriv en egen figur i stället, till exempel "en superhjälte i spindeldräkt".', 'nej');
+          if (/SAFETY|PROHIBITED|BLOCK|RECITATION|IMAGE_OTHER/i.test(orsak)) throw new GemFel('Gemini ville inte rita det här. Det händer ofta med kända figurer från film och tv. Beskriv en egen figur i stället, till exempel "en superhjälte som kan klättra på väggar".', 'nej');
           sistFel = new GemFel('Gemini svarade utan bild' + (textSvar ? ': ' + textSvar.slice(0, 160) : '.'), 'utan');
           continue modell;
         }
