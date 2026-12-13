@@ -40,6 +40,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:26px;letter-spacing:.2px}
 .logo .krita{display:flex;gap:3px}
 .logo .krita i{display:block;width:8px;height:26px;border-radius:4px 4px 2px 2px;transform:rotate(-8deg)}
+.installera{height:46px;border-radius:14px;background:var(--gron);color:#fff;font-weight:600;padding:0 12px;white-space:nowrap;font-size:16px;box-shadow:0 3px 0 #2f8250}
 .ikonknapp{width:46px;height:46px;border-radius:14px;background:var(--kort);border:2px solid var(--kant);font-size:22px;display:grid;place-items:center}
 
 /* Kort */
@@ -75,6 +76,7 @@ textarea{min-height:88px;resize:vertical}
 
 /* Val */
 .valrad{display:grid;grid-template-columns:1fr;gap:12px}
+@media (max-width:380px){.logo{font-size:22px}}
 @media (min-width:640px){.valrad{grid-template-columns:1.4fr 1fr}}
 .seg{display:flex;background:var(--blek);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;border-radius:11px;padding:8px 4px;font-weight:600;font-size:15px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
@@ -144,7 +146,7 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
 <div class="wrap" id="app">
   <header class="topp">
     <div class="logo"><span class="krita" aria-hidden="true"><i style="background:var(--rod)"></i><i style="background:var(--gul)"></i><i style="background:var(--bla)"></i></span>Målarboken</div>
-    <button class="ikonknapp" id="instKnapp" aria-label="Inställningar">⚙️</button>
+    <span style="display:flex;gap:8px"><button class="installera dold" id="installera">📲 Installera</button><button class="ikonknapp" id="instKnapp" aria-label="Inställningar">⚙️</button></span>
   </header>
 
   <section class="kort" aria-label="Vad ska vi rita?">
@@ -236,12 +238,16 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
     <div id="homeyStatus" class="status"><span class="prick"></span><span>Kollar…</span></div>
     <p>Inloggningen lånas från dashboarden på samma enhet. Öppna dashboarden en gång på den här enheten om Homey saknas.</p>
   </div>
+  <div id="installRuta">
+    <h3>Installera som app</h3>
+    <p id="installText"></p>
+  </div>
   <div class="rad"><button class="smal ljus" id="rensaGalleri">Töm galleriet</button><span></span></div>
 </div></dialog>
 
 <script>
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 
 /* ===================== Lagring ===================== */
 const lsGet = (k, std) => { try { const v = localStorage.getItem(k); return v == null ? std : JSON.parse(v); } catch(e) { return std; } };
@@ -761,7 +767,24 @@ $('kamera').addEventListener('change', valtFoto);
 $('valjBild').addEventListener('change', valtFoto);
 $('beskrivning').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) skapa(); });
 
+/* ===================== Installation =====================
+   Chromes meny kan säga "redan installerad" eftersom Frågekampen och andra
+   appar ligger på samma webbplats. Därför en egen knapp, som i Frågekampen.
+   beforeinstallprompt kommer bara när en installation blir en riktig app. */
+let installEvent = null;
+const arApp = () => { try { return !!(navigator.standalone || ['standalone','fullscreen','minimal-ui'].some(m => matchMedia('(display-mode: ' + m + ')').matches)); } catch(e) { return false; } };
+function ritaInstall(){
+  $('installera').classList.toggle('dold', !installEvent || arApp());
+  $('installText').innerHTML = arApp() ? 'Målarboken körs redan som app.'
+    : installEvent ? 'Tryck på <b>📲 Installera</b> uppe till höger.'
+    : 'Om knappen <b>📲 Installera</b> inte syns: öppna Chromes meny (⋮) och välj <b>Lägg till på startskärmen</b>. Säger Chrome att appen redan är installerad beror det på att Frågekampen ligger på samma webbplats.';
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; ritaInstall(); });
+window.addEventListener('appinstalled', () => { installEvent = null; toast('Målarboken är installerad'); ritaInstall(); });
+$('installera').addEventListener('click', () => { if (!installEvent) return; installEvent.prompt(); installEvent.userChoice.finally(() => { installEvent = null; ritaInstall(); }); });
+
 /* ===================== Start ===================== */
+ritaInstall();
 ritaForslag(); ritaLagen(); ritaArk(); ritaGalleri();
 $('fot').textContent = 'Målarboken ' + APP_VERSION;
 (function(){
