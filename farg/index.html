@@ -191,6 +191,7 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
 
   <button class="skapa" id="skapa">✨ Skapa teckning</button>
   <div id="felruta" class="fel dold" role="alert"></div>
+  <div id="inforuta" class="info dold"></div>
 
   <section class="resultat" id="resultat">
     <div class="ark" id="ark"><div class="tom"><span class="e">🖍️</span>Här kommer teckningen</div></div>
@@ -374,9 +375,38 @@ function byggPrompt(lage, data){
   delar.push(NIVA_TEXT[INST.niva] || NIVA_TEXT.latt);
   delar.push('Style: black and white line art only. Pure black outlines on a pure white background. No colour, no grey, no shading, no hatching, no gradients and no large filled black areas. All shapes closed so they are easy to colour in. No text, letters, numbers, signature, watermark, border or frame.');
   delar.push('Composition: ' + orient + ', the subject centred and filling most of the page with a small white margin.');
-  delar.push('Never draw copyrighted or trademarked characters, logos or brands (for example from Marvel, DC, Disney, Pixar, Pokémon, Nintendo, Paw Patrol, Bluey, Peppa Pig or Frozen). If the request mentions one, draw an original character of your own design with the same general idea instead, for example "a superhero in a spider-themed suit" or "an ice princess", without the recognisable costume details, symbols or names of the original.');
+  delar.push('Only draw original characters of your own design. Characters must look clearly different from any existing character from films, TV, games or comics: no copied costumes, masks, patterns, symbols, names, logos or brands.');
   delar.push('Keep it friendly and suitable for children: nothing scary, violent or rude.');
   return delar.join('\n\n');
+}
+/* Kända figurer ritas inte av: Gemini vägrar ofta, och det ska bli egna figurer.
+   Namnet byts mot en beskrivning i samma anda innan frågan skickas. */
+const ERSATT = [
+  [/spider[- ]?man|spindelmannen|spindel[- ]?man/gi, 'en egen superhjälte som kan klättra på väggar, i en enkel dräkt med mantel och en stjärna på bröstet'],
+  [/bat[- ]?man|läderlappen/gi, 'en egen superhjälte med mantel och en måne på bröstet'],
+  [/super[- ]?man|stålmannen/gi, 'en egen flygande superhjälte med mantel och en blixt på bröstet'],
+  [/hulk(en)?/gi, 'en stor, stark och snäll grön jätte'],
+  [/iron[- ]?man/gi, 'en egen rund och snäll robotsuperhjälte'],
+  [/elsa|anna och elsa|frost(-?filmen)?\b/gi, 'en egen vinterprinsessa med snöflingor i håret'],
+  [/olaf/gi, 'en glad snögubbe'],
+  [/pikachu/gi, 'ett litet gult blixtdjur'],
+  [/pok[eé]mon/gi, 'egna små fantasimonster'],
+  [/paw ?patrol/gi, 'valpar som är räddningshundar'],
+  [/bluey/gi, 'en glad blå hundvalp'],
+  [/peppa( gris| pig)?/gi, 'en liten glad gris'],
+  [/(super )?mario/gi, 'en egen rörmokare med keps och mustasch'],
+  [/sonic/gi, 'en snabb blå igelkott'],
+  [/musse pigg|mickey mouse/gi, 'en glad tecknad mus'],
+  [/kalle anka|donald duck/gi, 'en tecknad anka i sjömanskläder'],
+  [/hello kitty/gi, 'en söt katt med rosett'],
+  [/minecraft/gi, 'en fyrkantig klossvärld'],
+  [/lego/gi, 'byggklossar'],
+  [/barbie/gi, 'en docka']
+];
+function ersattFigurer(t){
+  const byten = [];
+  for (const [re, ny] of ERSATT) t = t.replace(re, m => { byten.push(m.trim() + ' → ' + ny); return ny; });
+  return { text:t, byten };
 }
 class GemFel extends Error { constructor(m, k){ super(m); this.kod = k; } }
 async function geminiBild(prompt, foto, signal){
@@ -410,7 +440,7 @@ async function geminiBild(prompt, foto, signal){
           if (bild) { lsSet('farg-modell', modell); return { b64:bild.data, mime:bild.mimeType || bild.mime_type || 'image/png', modell }; }
           textSvar = delar.map(p => p.text || '').join(' ').trim();
           const orsak = cand.finishReason || (j.promptFeedback || {}).blockReason || '';
-          if (/SAFETY|PROHIBITED|BLOCK|RECITATION|IMAGE_OTHER/i.test(orsak)) throw new GemFel('Gemini ville inte rita det här. Prova att beskriva det på ett annat sätt.', 'nej');
+          if (/SAFETY|PROHIBITED|BLOCK|RECITATION|IMAGE_OTHER/i.test(orsak)) throw new GemFel('Gemini ville inte rita det här. Det händer ofta med kända figurer från film och tv. Beskriv en egen figur i stället, till exempel "en superhjälte i spindeldräkt".', 'nej');
           sistFel = new GemFel('Gemini svarade utan bild' + (textSvar ? ': ' + textSvar.slice(0, 160) : '.'), 'utan');
           continue modell;
         }
@@ -516,6 +546,7 @@ function toast(t, ms){
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
   setTimeout(() => el.remove(), ms || 2800);
 }
+function visaInfo(t){ const f = $('inforuta'); f.textContent = t || ''; f.classList.toggle('dold', !t); }
 function visaFel(t){ const f = $('felruta'); f.textContent = t || ''; f.classList.toggle('dold', !t); }
 
 function ritaLagen(){
@@ -565,23 +596,25 @@ function begaran(){
   if (INST.lage === 'text') {
     const t = $('beskrivning').value.trim();
     if (!t) throw new Error('Skriv vad som ska ritas först.');
-    return { lage:'text', data:{ text:t }, titel:t };
+    const e = ersattFigurer(t);
+    return { lage:'text', data:{ text:e.text }, titel:t, byten:e.byten };
   }
   if (INST.lage === 'teman') {
     const valda = TEMAN.filter(t => INST.teman.includes(t[0]));
     if (!valda.length) throw new Error('Välj minst ett tema.');
-    const extra = $('temaExtra').value.trim();
-    return { lage:'teman', data:{ teman:valda.map(t => t[3]), extra }, titel:valda.map(t => t[2]).join(' + ') + (extra ? ' · ' + extra : '') };
+    const extra = $('temaExtra').value.trim(), e = ersattFigurer(extra);
+    return { lage:'teman', data:{ teman:valda.map(t => t[3]), extra:e.text }, titel:valda.map(t => t[2]).join(' + ') + (extra ? ' · ' + extra : ''), byten:e.byten };
   }
   if (!FOTO) throw new Error('Ta eller välj en bild först.');
-  const extra = $('fotoExtra').value.trim();
-  return { lage:'foto', data:{ extra }, foto:FOTO, titel:'Från foto' + (extra ? ' · ' + extra : '') };
+  const extra = $('fotoExtra').value.trim(), e = ersattFigurer(extra);
+  return { lage:'foto', data:{ extra:e.text }, foto:FOTO, titel:'Från foto' + (extra ? ' · ' + extra : ''), byten:e.byten };
 }
 async function skapa(b){
   if (KOR) return;
   visaFel('');
   if (!b) { try { b = begaran(); } catch(e) { visaFel(e.message); return; } }
   SENAST = b;
+  visaInfo(b.byten && b.byten.length ? 'Kända figurer ritar vi inte av, så det blir en egen variant: ' + b.byten.join(', ') + '.' : '');
   KOR = new AbortController(); ritaArk();
   $('resultat').scrollIntoView({ behavior:'smooth', block:'start' });
   const orient = INST.orient;
