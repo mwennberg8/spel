@@ -1,0 +1,19 @@
+{
+  "id": "/spel/farg/",
+  "name": "Målarboken",
+  "short_name": "Målarboken",
+  "description": "Skapa färgläggningsbilder och skriv ut dem",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7ea",
+  "theme_color": "#fff7ea",
+  "categories": ["kids", "entertainment"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
