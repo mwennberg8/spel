@@ -1,6 +1,6 @@
 /* Målarbokens service worker. Nätet först, cachen bara när nätet saknas.
    Bara egna filer under /spel/farg/: Gemini, Homey och skrivaren går orörda förbi. */
-const CACHE = 'malarboken-1.0.1';
+const CACHE = 'malarboken-1.1.0';
 const FILER = ['./', 'index.html', 'malarboken.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable-512.png', 'ikon-apple.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILER)).then(() => self.skipWaiting()));
