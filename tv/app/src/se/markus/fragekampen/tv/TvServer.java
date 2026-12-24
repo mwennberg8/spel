@@ -10,13 +10,19 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Liten webbserver på hemnätet. Telefonen skickar hela spelläget hit:
  * POST /lage?k=KOD med json i kroppen. Utan rätt kod svarar den 403.
  * Trycken på tv:ns fjärrkontroll hämtar telefonen med GET /fjarr?k=KOD&efter=N,
  * som väntar tills någon trycker eller tills VANTA_MS har gått.
+ *
+ * Spelvarianten Snabbast på knappen: spelarnas telefoner öppnar GET /?k=KNAPPKOD och får
+ * en sida med en knapp. Sidan hämtar läget med GET /knapp och trycker med POST /knapp.
+ * Den koden ger bara knappen, inte spelet.
  * Klassen använder bara vanlig Java, så att den kan testas utan tv.
  */
 public final class TvServer {
@@ -28,8 +34,12 @@ public final class TvServer {
 
     private static final int VANTA_MS = 20000;
     private static final int MAX_TRYCK = 20;
+    private static final int MAX_SPELARE = 8;
+    /* Varje knapptelefon håller ett anrop öppet, så det behövs fler trådar än spelare. */
+    private static final int TRADAR = 32;
 
     private final String kod;
+    private final String knappkod;
     private final String origin;
     private final Lyssnare lyssnare;
     private ServerSocket socket;
@@ -41,8 +51,19 @@ public final class TvServer {
     private int antal;
     private int senasteFraga;
 
-    public TvServer(String kod, String origin, Lyssnare lyssnare) {
+    /* Knapparna. knappNyckel är tom när ingen får trycka. */
+    private final Object knapplas = new Object();
+    private volatile String knappsida = "";
+    private String knapplage = "null";
+    private String knappNyckel = "";
+    private int knappNr = 1;
+    private final boolean[] harTryckt = new boolean[MAX_SPELARE];
+    private final int[] lyssnar = new int[MAX_SPELARE];
+    private final long[] sedd = new long[MAX_SPELARE];
+
+    public TvServer(String kod, String knappkod, String origin, Lyssnare lyssnare) {
         this.kod = kod;
+        this.knappkod = knappkod;
         this.origin = origin;
         this.lyssnare = lyssnare;
     }
@@ -61,7 +82,9 @@ public final class TvServer {
                 continue;
             }
             socket = s;
-            arbetare = Executors.newFixedThreadPool(8);
+            ThreadPoolExecutor tradar = new ThreadPoolExecutor(TRADAR, TRADAR, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+            tradar.allowCoreThreadTimeOut(true);
+            arbetare = tradar;
             final ServerSocket min = s;
             final ExecutorService pool = arbetare;
             Thread t = new Thread(new Runnable() {
@@ -95,7 +118,7 @@ public final class TvServer {
                 if (kvar <= 0) break;
                 las.wait(kvar);
             }
-            StringBuilder b = new StringBuilder("{\"n\":").append(antal).append(",\"tryck\":[");
+            StringBuilder b = new StringBuilder("{\"knapp\":true,\"n\":").append(antal).append(",\"tryck\":[");
             if (efter >= 0 && efter < antal) {
                 int nr = antal - tryck.size();
                 boolean forst = true;
@@ -108,6 +131,88 @@ public final class TvServer {
             }
             return b.append("]}").toString();
         }
+    }
+
+    /** Sidan med knappen. */
+    public void setKnappsida(String html) { knappsida = html; }
+
+    /** Nytt läge för knapparna. Så länge nyckeln är densamma räknas ett tryck per spelare. */
+    public void setKnappar(String nyckel, String json) {
+        synchronized (knapplas) {
+            if (!nyckel.equals(knappNyckel)) java.util.Arrays.fill(harTryckt, false);
+            knappNyckel = nyckel;
+            knapplage = json;
+            knappNr++;
+            knapplas.notifyAll();
+        }
+    }
+
+    /** Spelarna som har sin telefon kopplad, som json: [0,2]. */
+    public String kopplade() {
+        synchronized (knapplas) {
+            StringBuilder b = new StringBuilder("[");
+            for (int i = 0; i < MAX_SPELARE; i++) {
+                if (lyssnar[i] == 0 && (sedd[i] == 0 || System.nanoTime() - sedd[i] > 4000000000L)) continue;
+                if (b.length() > 1) b.append(',');
+                b.append(i);
+            }
+            return b.append(']').toString();
+        }
+    }
+
+    private String hamtaKnappar(int efter, int spelare) throws InterruptedException {
+        boolean vald = spelare >= 0 && spelare < MAX_SPELARE;
+        synchronized (knapplas) {
+            if (vald) lyssnar[spelare]++;
+            try {
+                long slut = System.nanoTime() + (vald ? 10000 : 3000) * 1000000L;
+                while (efter == knappNr) {
+                    long kvar = (slut - System.nanoTime()) / 1000000L;
+                    if (kvar <= 0) break;
+                    knapplas.wait(kvar);
+                }
+                return "{\"n\":" + knappNr + ",\"lage\":" + knapplage + "}";
+            } finally {
+                if (vald) { lyssnar[spelare]--; sedd[spelare] = System.nanoTime(); }
+            }
+        }
+    }
+
+    /** Ett knapptryck. Den som kommer först hamnar först i kön till telefonen som styr spelet. */
+    private boolean tryckKnapp(int spelare, String nyckel) {
+        synchronized (knapplas) {
+            if (spelare < 0 || spelare >= MAX_SPELARE || knappNyckel.isEmpty() || !nyckel.equals(knappNyckel) || harTryckt[spelare]) return false;
+            harTryckt[spelare] = true;
+            /* Nyckeln är kontrollerad mot vår egen, så inget från nätet hamnar i texten. */
+            nyttTryck("{\"act\":\"knapp\",\"s\":" + spelare + ",\"nyckel\":\"" + knappNyckel + "\"}");
+            return true;
+        }
+    }
+
+    private static String fran(String vag, String namn) {
+        int f = vag.indexOf('?');
+        if (f < 0) return "";
+        for (String d : vag.substring(f + 1).split("&")) if (d.startsWith(namn + "=")) return d.substring(namn.length() + 1);
+        return "";
+    }
+
+    private static int tal(String t) {
+        try { return Integer.parseInt(t); } catch (NumberFormatException e) { return -1; }
+    }
+
+    /** Sant om anropet hörde till knapparna. */
+    private boolean svaraKnapp(Socket klient, String metod, String vag) throws IOException, InterruptedException {
+        boolean sida = metod.equals("GET") && vag.startsWith("/?"), knapp = vag.startsWith("/knapp?");
+        if (!sida && !knapp) return false;
+        if (!fran(vag, "k").equals(knappkod)) {
+            Thread.sleep(400);
+            if (sida) skickaSida(klient, 403, "<!doctype html><html lang=\"sv\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><p style=\"font:20px sans-serif\">Koden stämmer inte. Skanna QR-koden på tv:n igen.");
+            else skicka(klient, 403, "{\"fel\":\"kod\"}");
+        } else if (sida) skickaSida(klient, 200, knappsida);
+        else if (metod.equals("GET")) skicka(klient, 200, hamtaKnappar(tal(fran(vag, "efter")), tal(fran(vag, "s"))));
+        else if (metod.equals("POST")) skicka(klient, 200, "{\"ok\":" + tryckKnapp(tal(fran(vag, "s")), fran(vag, "nyckel")) + "}");
+        else skicka(klient, 404, "");
+        return true;
     }
 
     public synchronized void stoppa() {
@@ -157,6 +262,7 @@ public final class TvServer {
                     fran = varde;
                 }
             }
+            if (svaraKnapp(klient, metod, vag)) return;
             /* Bara spelets egen webbplats får prata med tv:n från en webbläsare. */
             if (!fran.equals(origin)) { skicka(klient, 403, ""); return; }
             if (metod.equals("OPTIONS")) { skicka(klient, 204, ""); return; }
@@ -204,7 +310,11 @@ public final class TvServer {
         return slut == 4 ? new String(ut.toByteArray(), StandardCharsets.ISO_8859_1) : null;
     }
 
-    private void skicka(Socket klient, int status, String json) throws IOException {
+    private void skickaSida(Socket klient, int status, String html) throws IOException { skicka(klient, status, html, "text/html; charset=utf-8"); }
+
+    private void skicka(Socket klient, int status, String json) throws IOException { skicka(klient, status, json, "application/json"); }
+
+    private void skicka(Socket klient, int status, String json, String typ) throws IOException {
         byte[] kropp = json.getBytes(StandardCharsets.UTF_8);
         String text = status == 200 ? "OK" : status == 204 ? "No Content" : status == 403 ? "Forbidden" : "Error";
         String huvud = "HTTP/1.1 " + status + " " + text + "\r\n"
@@ -213,7 +323,7 @@ public final class TvServer {
                 + "Access-Control-Allow-Headers: Content-Type\r\n"
                 + "Vary: Origin\r\n"
                 + "Cache-Control: no-store\r\n"
-                + (status == 204 ? "" : "Content-Type: application/json\r\nContent-Length: " + kropp.length + "\r\n")
+                + (status == 204 ? "" : "Content-Type: " + typ + "\r\nX-Content-Type-Options: nosniff\r\nContent-Length: " + kropp.length + "\r\n")
                 + "Connection: close\r\n\r\n";
         OutputStream ut = klient.getOutputStream();
         ut.write(huvud.getBytes(StandardCharsets.ISO_8859_1));

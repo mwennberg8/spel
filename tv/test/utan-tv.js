@@ -9,7 +9,7 @@ const path = require('path'), assert = require('assert');
   await p.goto('file://' + path.resolve(__dirname, '../../index.html'));
   const t = s => p.locator(s).first().click(), text = () => p.innerText('body');
   await p.evaluate(() => { window.spelat = []; Ljud.spela = n => spelat.push(n); }); const hort = async (...n) => { assert.deepEqual(await p.evaluate(() => spelat.splice(0)), n); };
-  await t('[data-act=start]'); await p.evaluate(() => { S.dbl = [['5-1','5-2'],['5-1','5-2']]; });
+  await t('[data-act=start]'); await p.evaluate(() => { S.dbl = [['5-1','5-2'],['5-1','5-2']]; S.spec = [{}, {}]; });
   assert.ok((await p.innerText('main')).includes('Spelare 1 frågar'));
   await t('#cell-0-0'); const a = await p.evaluate(() => S.game.rounds[0][0].q[0][1]);
   assert.ok(!(await p.innerText('#modal')).includes('Svar:')); assert.equal(await p.locator('[data-act=dres]').count(), 0);

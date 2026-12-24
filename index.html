@@ -220,6 +220,34 @@ td.lag{color:var(--coral);font-weight:800}
 .undo .ar{font-family:var(--f-display);font-size:18px;line-height:1}
 .undo .tx{font-weight:600;color:#5b5240;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(42vw,260px)}
 .qundo{align-self:flex-start;background:transparent;color:#6b5634;border:1px solid var(--card-edge);padding:6px 10px;font-size:14px;font-weight:700}
+.seg.text button{font-family:var(--f-body);font-weight:800;font-size:15px;padding:10px 12px}
+.knapprad{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.knapprad .pbtn{display:flex;align-items:center;gap:8px;min-height:52px;font-size:17px;overflow:hidden}
+.knapprad .figur{width:34px;flex:0 0 auto}
+.pbtn.alt.saker{background:var(--coral);color:#fff}
+/* Figurer, överraskningar och bildfrågor */
+.figur{display:block;width:100%;height:auto}
+.seat .nm .figur,.place .pn .figur{display:inline-block;width:30px;vertical-align:-9px;margin-right:6px}
+.figbtn{background:var(--felt);border:1px solid var(--line);padding:2px;width:40px;height:44px;display:flex;align-items:center}
+.figbtn.on{border-color:var(--brass)}
+.orow:has(.figbtn){grid-template-columns:40px minmax(0,1fr) 54px repeat(3,40px)}
+@media (max-width:420px){.orow:has(.figbtn){grid-template-columns:38px minmax(0,1fr) 46px repeat(3,32px)}.figbtn{width:38px}}
+.figval{grid-column:1/-1;background:var(--felt);border:1px solid var(--brass);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.figrad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:340px}
+.figrad button{background:transparent;border:2px solid transparent;padding:3px}
+.figrad button.on{border-color:var(--brass);background:var(--felt-2)}
+.fargrad{display:flex;flex-wrap:wrap;gap:8px}
+.fargrad button{width:32px;height:32px;border-radius:50%;border:3px solid var(--felt)}
+.fargrad button.on{box-shadow:0 0 0 3px var(--brass)}
+.vinnarfig{display:flex;justify-content:center;gap:10px}
+.vinnarfig .figur{width:min(110px,22vw)}
+.double .big.mindre{font-size:clamp(28px,8.4vw,64px)}
+.overval{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qtext.liten{font-size:clamp(19px,3vw,28px)}
+.bildram{display:flex;justify-content:center;min-height:120px}
+.bildram canvas{display:block;width:auto;height:auto;max-width:100%;max-height:44vh;border-radius:12px;background:#d9c9a3;aspect-ratio:auto}
+.foto{margin:0;font-size:13px;color:var(--card-label)}
+.foto a{color:inherit}
 /* Tv:n */
 .tvknapp{display:inline-flex;align-items:center;gap:7px}
 .tvknapp svg{width:19px;height:19px;display:block}
@@ -280,6 +308,9 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <div id="sno" aria-hidden="true"></div>
 <datalist id="kanda"></datalist>
 <script src="tv/ljud.js"></script>
+<script src="tv/figur.js"></script>
+<script src="tv/bild.js"></script>
+<script src="tv/bild/bilder.js"></script>
 <script>
 /* Frågebank: 26 kategorier × 10 frågor (13 klassiska, 13 moderna), två per svårighetsnivå (1–5).
    Varje spel drar 12 kategorier och en fråga per nivå. Spelade frågor sparas så att nästa spel får nya. */
@@ -746,21 +777,24 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.14.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
 const DEF = ['Spelare 1','Spelare 2','Spelare 3','Spelare 4','Spelare 5','Spelare 6'];
 const MIN_SPELARE = 2, MAX_SPELARE = 8;
-/* Valbara regler, sparade per enhet. Båda på från början. */
-const regler = () => Object.assign({ stold:true, joker:true }, lsGet('fk-regler', {}) || {});
+/* Valbara regler, sparade per enhet. Alla på från början. */
+const regler = () => Object.assign({ stold:true, joker:true, figur:true, drama:true, over:true, bild:true }, lsGet('fk-regler', {}) || {});
 /* Stöld kräver minst tre spelare: med två är nästa i tur den som frågar och redan sett svaret. */
-const stoldGar = () => regler().stold && S.names.length >= 3;
+const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3;
 const tjuv = () => (ans() + 1) % S.names.length;
 const halva = p => Math.round(p / 2 / 50) * 50 || 50;
 /* Svensk genitiv: Annas, men Markus och Max utan extra s. */
 const genitiv = n => /[sxz]$/i.test(n) ? n : n + 's';
-const jokerKvar = i => regler().joker && !(S.jokerAnv || [])[i];
+/* Spelvarianter: 'tur' (turas om) och 'snabb' (först på knappen svarar, utan stöld, joker och barnfrågor). */
+const snabbt = () => S.variant === 'snabb';
+const jokerPa = () => regler().joker && !snabbt();
+const jokerKvar = i => jokerPa() && !(S.jokerAnv || [])[i];
 /* Barnläge: S.barn ligger i samma ordning som S.names. */
 const arBarn = i => !!(S.barn || [])[i];
 /* Egna barnfrågor sparas i Homey med kategorin "Barnfrågor" (passar överallt)
@@ -944,7 +978,7 @@ function fresh(names, rundor, barn){
   const nm = (names || (D.spelare.length >= MIN_SPELARE ? D.spelare : DEF)).slice(0, MAX_SPELARE), n = nm.length;
   const bn = barnNamn();
   const nR = Math.min(maxRundor(), rundor || lsGet('fk-rundor', 2) || 2);
-  return { v:3, id:uid(), t:0, game:buildGame(nR), screen:'setup', names:nm, scores:nollor(n, 0),
+  return { v:3, id:uid(), t:0, variant:lsGet('fk-variant', 'tur') === 'snabb' ? 'snabb' : 'tur', game:buildGame(nR), screen:'setup', names:nm, scores:nollor(n, 0),
     rf:nollor(n, () => [0,0]), turn:0, round:0, used:nollor(nR, () => []), dbl:nollor(nR, pickDoubles), open:null,
     bets:nollor(n, 0), fres:nollor(n, null), adjust:false,
     barn:nm.map((x,i) => barn ? !!barn[i] : (!ararNamn(x) && bn.has(norm(x)))), barnAnv:[] };
@@ -970,8 +1004,110 @@ const curRound = () => ({ name:'Omgång ' + (S.round + 1), step:100 * (S.round +
 const nastaText = (forb) => sistaRundan() ? (forb ? 'Avsluta spelet' : 'Visa vinnaren') : `${forb ? 'Hoppa till' : 'Till'} omgång ${S.round + 2}`;
 const isDbl = (c,r) => S.dbl[S.round].includes(c+'-'+r);
 const isUsed = (c,r) => S.used[S.round].includes(c+'-'+r);
-const ans = () => (S.turn + 1) % S.names.length;
+/* Den som svarar. I Snabbast på knappen den som tryckte först, annars den som väljer ruta. */
+const ans = () => S.open && S.open.snabb != null ? S.open.snabb : (S.turn + 1) % S.names.length;
 const roundDone = () => S.used[S.round].length >= 30;
+
+/* Den öppna rutans fråga: [fråga, svar, id, etikett om den inte är kategorins]. */
+const fragaI = o => o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
+const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1);
+
+/* ===================== Överraskningar och bildfrågor ===================== */
+/* Varje omgång gömmer tre överraskningar och fyra bildfrågor, aldrig i en dubbelruta.
+   S.spec lottas när första rutan öppnas. Är delen avstängd i inställningarna är rutan vanlig. */
+function lottaSpec(dbl){
+  const fria = shuffle(Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)).filter(k => !dbl.includes(k)));
+  const ut = {}; ['sno', 'byt', 'sist', 'bild', 'bild', 'bild', 'bild'].forEach((t, i) => { ut[fria[i]] = t; });
+  return ut;
+}
+function specI(c, r){
+  if (!S.spec) S.spec = S.dbl.map(lottaSpec);
+  const t = (S.spec[S.round] || {})[c + '-' + r];
+  return !t || isDbl(c, r) ? '' : t === 'bild' ? (regler().bild && typeof BILDER !== 'undefined' ? t : '') : regler().over ? t : '';
+}
+/* Saknas det någon att sno av eller byta med blir överraskningen en present i stället. */
+function nyOver(typ){
+  const vem = ans(), andra = S.scores.filter((p, i) => i !== vem), lika = S.scores.every(p => p === S.scores[0]);
+  if (typ === 'sno' ? !andra.some(p => p > 0) : lika) typ = 'present';
+  return { typ, belopp:200 * (S.round + 1) };
+}
+const OVERTEXT = {
+  sno:(n, b) => `${n} får sno ${b} poäng av någon. Av vem?`,
+  byt:n => `${n} får byta poäng med någon. Med vem?`,
+  sist:(n, b) => `Den som ligger sist får ${b} poäng!`,
+  present:(n, b) => `En present! ${n} får ${b} poäng.`
+};
+/* Vad som går att välja: [[värde, text]]. */
+function overVal(o){
+  const vem = ans(), v = o.over;
+  if (v.typ === 'sno') return S.names.map((n, i) => [String(i), `${n} (${S.scores[i]})`]).filter(([i]) => +i !== vem && S.scores[i] > 0);
+  if (v.typ === 'byt') return S.names.map((n, i) => [String(i), `${n} (${S.scores[i]})`]).filter(([i]) => +i !== vem).concat([['nej', 'Behåll mina poäng']]);
+  return [['ja', 'Dela ut poängen']];
+}
+/* Utför valet och ger texten som visas. */
+function utforOver(o, v){
+  const vem = ans(), n = S.names[vem], typ = o.over.typ, b = o.over.belopp;
+  if (typ === 'sno') { const p = Math.min(b, S.scores[v]); S.scores[v] -= p; S.scores[vem] += p; return `${n} snor ${p} poäng av ${S.names[v]}!`; }
+  if (typ === 'byt') { if (v === 'nej') return `${n} behåller sina poäng.`; [S.scores[vem], S.scores[v]] = [S.scores[v], S.scores[vem]]; return `${n} byter poäng med ${S.names[v]}!`; }
+  if (typ === 'present') { S.scores[vem] += b; return `${n} får ${b} poäng!`; }
+  const lagst = Math.min(...S.scores), sist = S.names.filter((x, i) => S.scores[i] === lagst);
+  S.scores = S.scores.map(p => p === lagst ? p + b : p); return `${radaUpp(sist)} får ${b} poäng${sist.length > 1 ? ' var' : ''}!`;
+}
+
+/* Bilderna minns den här enheten själv: de hör inte till frågebanken i Homey. */
+const bildUrl = fil => 'tv/bild/' + fil;
+const settBild = () => new Set(lsGet('fk-bilder', []) || []);
+let NASTA = {};      /* nästa bild för vuxna och för barn, vald i förväg så att den hinner laddas */
+function nastaBild(barn){
+  const k = barn ? 'barn' : 'alla', sett = settBild(), ok = b => !barn || b[3];
+  if (NASTA[k] && !sett.has(NASTA[k][0])) return NASTA[k];
+  let fria = BILDER.filter(b => ok(b) && !sett.has(b[0]));
+  if (!fria.length) { const kvar = [...sett].filter(x => { const b = BILDER.find(y => y[0] === x); return b && !ok(b); }); lsSet('fk-bilder', kvar); fria = BILDER.filter(ok); }
+  return NASTA[k] = shuffle(fria)[0];
+}
+function tagBild(barn){
+  const [fil, a, djur, , foto, sida] = nastaBild(barn);
+  Bild.glom(bildUrl(fil));
+  return { fil, a, foto, sida, id:'p-' + fil, q:djur ? 'Vilket djur är det på bilden?' : 'Vad är det på bilden?' };
+}
+function markeraBild(b){ const s = settBild(); s.add(b.fil); lsSet('fk-bilder', [...s]); }
+const bildPoang = o => o.bild.poang || Bild.poang(val(o.r), T.left, QSECS);
+/* Bilden och poängen stannar när någon svarar. */
+function frysBild(o){ if (o && o.bild && !o.bild.poang) { o.bild.poang = bildPoang(o); o.bild.left = T.left; } }
+function forladda(){
+  if (S.screen !== 'board' || S.open || !regler().bild || typeof BILDER === 'undefined') return [];
+  return [...new Set([nastaBild(false), nastaBild(true)].map(b => b[0]))];
+}
+function malaBild(){
+  const c = document.getElementById('bildc'), o = S.open; if (!c || !o || !o.bild) return;
+  const k = o.phase === 'a' || o.sett ? 0 : Bild.kvar(o.bild.poang ? o.bild.left : T.left, QSECS);
+  Bild.rita(c, bildUrl(o.bild.fil), k);
+  document.querySelectorAll('.bildp').forEach(e => { const p = String(bildPoang(o)); if (e.textContent !== p) e.textContent = p; });
+}
+if (typeof Bild !== 'undefined') Bild.narKlar(url => { if (!S.open || !S.open.bild || bildUrl(S.open.bild.fil) !== url) return; if (Bild.trasig(url)) render(true); else malaBild(); });
+
+/* ===================== Figurer och drama ===================== */
+const figMinne = () => lsGet('fk-figurer', {}) || {};
+const figurFor = i => (S.fig || [])[i] || figMinne()[norm(S.names[i] || '')] || { f:i % FIGURER.length, c:i % FIGFARGER.length };
+const visaFigurer = () => regler().figur && typeof figurSvg !== 'undefined';
+const figHTML = (i, min) => visaFigurer() ? figurSvg(figurFor(i), min) : '';
+function minnsFigurer(){ const m = figMinne(); S.names.forEach((n, i) => { if (!ararNamn(n)) m[norm(n)] = figurFor(i); }); lsSet('fk-figurer', m); }
+let FIGVAL = null;      /* spelaren vars figur håller på att väljas */
+
+const RAD = ['', '', '', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
+const ledare = p => { const m = Math.max(...p); return m > 0 ? p.map((x, i) => x === m ? i : -1).filter(i => i >= 0) : []; };
+/* Det tv:n ropar ut efter en händelse. fore = poängen innan. */
+function ropa(fore, vem, ratt){
+  if (vem != null) { S.rad = (S.rad || []).slice(); S.rad[vem] = ratt ? (S.rad[vem] || 0) + 1 : 0; }
+  if (!regler().drama) return [];
+  const ut = [], a = ledare(fore), b = ledare(S.scores);
+  if (a.length && b.length === 1 && !(a.length === 1 && a[0] === b[0])) ut.push(`${S.names[b[0]]} tar ledningen!`);
+  else if (a.length === 1 && b.length > 1) ut.push(`${radaUpp(b.map(i => S.names[i]))} delar ledningen!`);
+  if (vem != null && ratt && S.rad[vem] >= 3) ut.push(`${RAD[S.rad[vem]] || S.rad[vem]} rätt i rad${ut.length ? '' : ' för ' + S.names[vem]}!`);
+  return ut;
+}
+/* Utan tv syns utropen som ett meddelande på skärmen. */
+function ropUtanTv(rop){ if (rop.length && !tvLage()) toast(rop.join(' ')); }
 
 /* ===================== Ångra ===================== */
 /* Före varje tryck som ändrar spelet sparas en kopia av läget. Ångra lägger
@@ -1298,7 +1434,14 @@ function ljud(namn){
   /* Efter tre sekunder är ljudet inaktuellt och ska inte dyka upp när en tappad tv kommer tillbaka. */
   const l = TVLJUD = { id:uid(), namn }; setTimeout(() => { if (TVLJUD === l) TVLJUD = null; }, 3000);
 }
-function timerStart(d){ T.dur = d; T.left = d; T.run = true; T.last = performance.now(); cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick); }
+/* Vilken klocka den öppna frågan ska ha. Ny nyckel = klockan startas om. */
+const SVARSTID = 10;      /* så lång tid har den som tryckte först på sig */
+function klockaFor(o){
+  if (!o || o.phase !== 'q' || o.tvsvar) return null;
+  if (snabbt()) return o.snabb != null ? { nyckel:'s' + o.snabb, dur:SVARSTID, left:SVARSTID } : { nyckel:'o' + (o.sparr || []).length, dur:QSECS, left:o.kvar == null ? QSECS : o.bild ? Math.max(5, o.kvar) : Math.max(10, o.kvar) };
+  return o.bild && o.bild.poang ? null : { nyckel:'', dur:QSECS, left:QSECS };
+}
+function timerStart(d, left){ T.dur = d; T.left = left == null ? d : left; T.run = true; T.last = performance.now(); cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick); }
 function timerStop(){ T.run = false; cancelAnimationFrame(T.raf); }
 function tick(now){
   if (!T.run) return;
@@ -1311,6 +1454,7 @@ function tick(now){
   T.raf = requestAnimationFrame(tick);
 }
 function paintTimer(){
+  malaBild();
   const f = document.getElementById('tfill'), s = document.getElementById('tsecs'), b = document.getElementById('tbtn');
   if (!f) return;
   f.style.width = (T.left / T.dur * 100) + '%';
@@ -1350,7 +1494,7 @@ function tvPrivat(ip){
 function tvSpara(){ lsSet('fk-tv', TVK); }
 function tvAnslut(k){
   TVK = Object.assign({}, k, { pa:true, sist:Date.now() }); tvSpara();
-  TVS = 'ansl'; TVFEL = ''; tvMiss = 0; tvFjarr = null;
+  TVS = 'ansl'; TVFEL = ''; tvMiss = 0; tvFjarr = tvKnapp = null;
   if (tvCtl) tvCtl.abort();      /* ett försök mot en gammal adress ska inte stå i vägen */
   render(true);
 }
@@ -1413,10 +1557,10 @@ async function tvVaken(){
   } catch(e) {}
 }
 /* Det som visas på tv:n när en fråga är avgjord: svaret och vem som fick poängen. */
-function tvResultat(rubrik, ratt){
+function tvResultat(rubrik, ratt, vem, rop){
   if (!tvLage()) return;
-  const o = S.open, kat = curRound().cats[o.c], [q,a,id,egenKat] = o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : kat.q[o.r];
-  TVRES = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt };
+  const o = S.open, kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o);
+  TVRES = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild ? { fil:o.bild.fil, foto:o.bild.foto } : null };
   clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, TV_RESSEK * 1000);
 }
 function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; render(true); }
@@ -1424,7 +1568,9 @@ function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; r
    trycker. Varje tryck bär nyckeln för det läge som syntes på tv:n. Har spelet hunnit
    vidare stämmer den inte, och trycket kastas. */
 const tvNyckel = () => S.id + '-' + S.t;
-const TV_FJARR = { start:'setup', cell:'board', dblgo:'board', tvsvar:'board', joker:'board', timer:'board', dres:'board', stold:'board', tvplan:'board', next:'board', again:'end' };
+const TV_FJARR = { knapp:'board', ingen:'board', over:'board', stopp:'board', start:'setup', cell:'board', dblgo:'board', tvsvar:'board', joker:'board', timer:'board', dres:'board', stold:'board', tvplan:'board', next:'board', again:'end' };
+let KNAPPQR = false;      /* QR-koden till knapparna visas på tv:n mitt i spelet */
+let tvKnapp = null;       /* false = tv-appen är för gammal för Snabbast på knappen */
 let tvFjarr = null, tvLyssnar = false;      /* tvFjarr: null = vet inte, false = tv-appen är för gammal */
 async function tvLyssna(){
   if (tvLyssnar || tvFjarr === false) return;
@@ -1440,6 +1586,7 @@ async function tvLyssna(){
         if (!r.ok) return;
         r = await r.json();
       } finally { clearTimeout(tid); }
+      if (tvKnapp !== !!r.knapp) { tvKnapp = !!r.knapp; if (S.screen === 'setup' && snabbt()) render(true); }
       tvFjarr = true; n = r.n;
       if (till === TVK && tvLage()) r.tryck.forEach(tvTryck);
     }
@@ -1450,29 +1597,35 @@ function tvTryck(t){
   if (!t || t.nyckel !== tvNyckel() || TV_FJARR[t.act] !== S.screen) return;
   const o = S.open, a = t.act;
   if (a === 'cell' && (o || !(t.c >= 0 && t.c < 6 && t.r >= 0 && t.r < 5) || isUsed(t.c, t.r))) return;
-  if (['dblgo','tvsvar','joker','timer','dres','stold'].includes(a) && !o) return;
-  if (a === 'dblgo' && o.phase !== 'dbl' || a === 'stold' && o.phase !== 'stold' || a === 'dres' && (o.phase === 'dbl' || o.phase === 'stold') || a === 'joker' && (o.phase !== 'q' || !jokerKvar(ans()) || o.ledtrad)) return;
+  if (['dblgo','tvsvar','joker','timer','dres','stold','over','stopp','knapp','ingen'].includes(a) && !o) return;
+  if (snabbt() && (a === 'stopp' || (a === 'tvsvar' || a === 'dres') && o.snabb == null)) return;
+  if (a === 'dblgo' && o.phase !== 'dbl' && !(o.phase === 'over' && o.over.text) || a === 'stold' && o.phase !== 'stold' || a === 'dres' && (o.phase === 'dbl' || o.phase === 'stold') || a === 'joker' && (o.phase !== 'q' || !jokerKvar(ans()) || o.ledtrad)) return;
   if (a === 'next' && (o || !roundDone())) return;
   VIEW = null; BYTKAT = null;
-  tryck({ dataset:{ act:a, c:t.c, r:t.r, v:t.v, typ:t.typ } });
+  tryck({ dataset:{ act:a, s:t.s, tv:'1', c:t.c, r:t.r, v:t.v, typ:t.typ } });
 }
 function tvLageData(){
-  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel() };
-  const o = S.open, bord = S.screen === 'board';
-  l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0],
-    roll: bord ? (i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : i === S.turn ? 'fragar' : '') : '', joker: bord && regler().joker ? jokerKvar(i) : null }));
+  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel(), drama:regler().drama, forladda:forladda() };
+  const o = S.open, bord = S.screen === 'board', vantar = !!o && snabbt() && o.phase === 'q' && o.snabb == null;
+  l.snabb = snabbt(); l.knappQr = snabbt() && KNAPPQR;
+  l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0], fig:visaFigurer() ? figurFor(i) : null,
+    roll: !bord ? '' : vantar ? ((o.sparr || []).includes(i) ? 'sparr' : '') : i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : snabbt() ? (o && (o.sparr || []).includes(i) ? 'sparr' : '') : i === S.turn ? 'fragar' : '', joker: bord && jokerPa() ? jokerKvar(i) : null }));
   const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
   if (S.screen === 'setup') l.vy = 'start';
   else if (bord) {
     l.omgang = curRound().name;
     if (o) {
-      const kat = curRound().cats[o.c], [q,,,egenKat] = o.barn ? [o.barn.q,, , 'Barnfråga'] : kat.q[o.r], dbl = isDbl(o.c, o.r), pts = val(o.r) * (dbl ? 2 : 1);
-      l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'stold' ? 'stold' : 'fraga';
-      l.fraga = { kat: o.barn ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:S.names[ans()], fragar:S.names[S.turn] };
-      if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn, ledtrad:o.ledtrad || '' });
+      const kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o), dbl = isDbl(o.c, o.r), pts = poangI(o);
+      l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'over' ? 'over' : o.phase === 'stold' ? 'stold' : 'fraga';
+      l.fraga = { kat: o.barn && !o.bild ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:snabbt() && o.snabb == null && o.phase !== 'over' ? '' : S.names[ans()], fragar:S.names[S.turn] };
+      if (snabbt()) Object.assign(l.fraga, { oppen:vantar, forst:o.snabb == null ? null : o.snabb, sparr:o.sparr || [] });
+      if (o.phase === 'over') { l.over = { typ:o.over.typ, belopp:o.over.belopp, fraga:OVERTEXT[o.over.typ](S.names[ans()], o.over.belopp), text:o.over.text || '', rop:o.over.rop || [], val:o.over.text ? [] : overVal(o) }; l.fraga.poang = val(o.r); }
+      else if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn && !o.bild, ledtrad:o.ledtrad || '' });
       if (o.phase === 'stold') Object.assign(l.fraga, { tjuv:S.names[tjuv()], halva:halva(pts) });
-      if (o.phase === 'q' && !o.tvsvar) l.timer = klockan();
-      if (o.tvsvar) { const id = o.barn ? o.barn.id : kat.q[o.r][2]; Object.assign(l.fraga, { a:o.barn ? o.barn.a : kat.q[o.r][1], fakta:faktaFor(id) }); }
+      const stannad = o.bild && o.bild.poang && !snabbt();
+      if (o.bild) l.fraga.bild = { fil:o.bild.fil, varde:val(o.r), poang:o.bild.poang || 0, left:o.bild.left || 0, dur:QSECS, foto:o.tvsvar ? o.bild.foto : '' };
+      if (o.phase === 'q' && !o.tvsvar && !stannad) l.timer = klockan();
+      if (o.tvsvar) Object.assign(l.fraga, { a, fakta:faktaFor(id) });
       l.fraga.jokerKvar = !o.ledtrad && o.phase === 'q' && !o.tvsvar && jokerKvar(ans());
     } else {
       l.vy = 'plan';
@@ -1525,38 +1678,51 @@ function armBtn(namn, text, sakerText){ return confirmArm === namn ? (sakerText 
 
 function seatsHTML(highlight){
   /* På tv:n läser alla frågan själva, så då spelar det ingen roll vem som frågar. */
-  const fragar = i => highlight && i === S.turn && !tvLage();
+  const fragar = i => highlight && i === S.turn && !tvLage() && !snabbt();
   return `<section class="seats" aria-label="Poängställning">${S.names.map((n,i)=>`
     <div class="seat${highlight && i===ans() ? ' active' : ''}${fragar(i) ? ' asking' : ''}">
-      <span class="lbl">${fragar(i) ? 'Frågar' : highlight && i===ans() ? 'Svarar' : ''}</span>
-      <span class="nm">${esc(n)}${arBarn(i) ? '<small class="btag">Barn</small>' : ''}</span>
-      <span class="sc${S.scores[i]<0?' neg':''}">${S.scores[i]}${highlight && regler().joker ? `<span class="jchip${jokerKvar(i) ? '' : ' slut'}" title="${jokerKvar(i) ? 'Jokern finns kvar' : 'Jokern är använd'}">J</span>` : ''}</span>
+      <span class="lbl">${fragar(i) ? 'Frågar' : highlight && i===ans() ? (snabbt() && !S.open ? 'Väljer' : 'Svarar') : ''}</span>
+      <span class="nm">${figHTML(i)}${esc(n)}${arBarn(i) ? '<small class="btag">Barn</small>' : ''}</span>
+      <span class="sc${S.scores[i]<0?' neg':''}">${S.scores[i]}${highlight && jokerPa() ? `<span class="jchip${jokerKvar(i) ? '' : ' slut'}" title="${jokerKvar(i) ? 'Jokern finns kvar' : 'Jokern är använd'}">J</span>` : ''}</span>
       ${S.adjust ? `<div class="adj"><button data-act="adj" data-p="${i}" data-d="-100">−100</button><button data-act="adj" data-p="${i}" data-d="100">+100</button></div>` : ''}
     </div>`).join('')}</section>`;
 }
 
+function figvalHTML(i){
+  const g = figurFor(i);
+  return `<div class="figval"><div class="figrad" role="group" aria-label="Figur">${FIGURER.map((n, f) => `<button class="${f === g.f ? 'on' : ''}" data-act="figtyp" data-p="${i}" data-f="${f}" aria-pressed="${f === g.f}" aria-label="${n}">${figurSvg({ f, c:g.c }, f === g.f ? 'glad' : '')}</button>`).join('')}</div>
+    <div class="fargrad" role="group" aria-label="Färg">${FIGFARGER.map((h, c) => `<button class="${c === g.c ? 'on' : ''}" style="background:${h}" data-act="figfarg" data-p="${i}" data-c="${c}" aria-pressed="${c === g.c}" aria-label="${FIGFARGNAMN[c]}"></button>`).join('')}</div>
+    <button class="ghost liten" data-act="figur" data-p="${i}">Klar</button></div>`;
+}
 function setupHTML(){
   const egna = D.egna.filter(f => !D.slangda.has(f.id)).length;
   return `<section class="panel">
     <h2>Vilka är med och spelar?</h2>
-    <p class="note">${tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'} Tryck <b>Barn</b> för barn i åldern 3–6 år.</p>
+    <p class="note">${snabbt() ? 'Skriv in alla som är med.' : tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'}${snabbt() ? ' Barnfrågor kommer bara när ni turas om.' : ' Tryck <b>Barn</b> för barn i åldern 3–6 år.'}</p>
     <ol class="order">${S.names.map((n,i)=>`<li class="orow">
-      <label class="onr" for="p${i}">${i+1}</label>
-      <input id="p${i}" value="${ararNamn(n) ? '' : esc(n)}" placeholder="Spelare ${i+1}" maxlength="18" autocomplete="off" list="kanda">
+      ${visaFigurer() ? `<button class="figbtn${FIGVAL === i ? ' on' : ''}" data-act="figur" data-p="${i}" aria-expanded="${FIGVAL === i}" aria-label="Välj figur för spelare ${i+1}">${figHTML(i)}</button>` : `<label class="onr" for="p${i}">${i+1}</label>`}
+      <input id="p${i}" value="${ararNamn(n) ? '' : esc(n)}" placeholder="Spelare ${i+1}" maxlength="18" autocomplete="off" list="kanda" aria-label="Spelare ${i+1}">
       <button class="obtn barnbtn${arBarn(i) ? ' on' : ''}" data-act="pbarn" data-p="${i}" aria-pressed="${arBarn(i)}" title="Barn 3–6 år får barnfrågor">Barn</button>
       <button class="obtn" data-act="pupp" data-p="${i}" ${i===0?'disabled':''} aria-label="Flytta upp ${esc(n)}">↑</button>
       <button class="obtn" data-act="pned" data-p="${i}" ${i===S.names.length-1?'disabled':''} aria-label="Flytta ned ${esc(n)}">↓</button>
       <button class="obtn" data-act="pbort" data-p="${i}" ${S.names.length<=MIN_SPELARE?'disabled':''} aria-label="Ta bort ${esc(n)}">✕</button>
+      ${visaFigurer() && FIGVAL === i ? figvalHTML(i) : ''}
     </li>`).join('')}</ol>
     <div class="row">
       <button class="ghost" data-act="pny" ${S.names.length>=MAX_SPELARE?'disabled':''}>+ Lägg till spelare</button>
       <button class="ghost" data-act="pblanda">Blanda ordningen</button>
-      <span class="note">${S.names.length} spelare${30 % S.names.length ? ' · frågorna går inte jämnt ut, så några svarar på en fråga mer per omgång' : ''}</span>
+      <span class="note">${S.names.length} spelare${30 % S.names.length && !snabbt() ? ' · frågorna går inte jämnt ut, så några svarar på en fråga mer per omgång' : ''}</span>
     </div>
     <div class="rval"><span class="rlbl">Antal omgångar</span><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div>
       <span class="note">${antalRundor() * 30} frågor · högsta ruta ${antalRundor() * 500} poäng</span></div>
+    <div class="rval"><span class="rlbl">Spelvariant</span><div class="seg text" role="group" aria-label="Spelvariant">${[['tur', 'Turas om'], ['snabb', 'Snabbast på knappen']].map(([v, t]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}">${t}</button>`).join('')}</div>
+      ${snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Koppla tv:n först, så får alla en knapp på sin egen telefon. Utan tv trycker du på namnen här.'
+        : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'Alla skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
     <ul class="rules">
-      ${tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
+      ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
+      <li>Fel svar ger noll poäng och spärrar knappen för den frågan. De andra får trycka igen.</li>
+      <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
+      <li>Du som styr visar svaret här när någon har svarat. Var det fel har du sett svaret, så låt bli att trycka på den frågan sedan.</li>` : tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
       <li>Alla läser frågan på tv:n. Den som håller i telefonen visar svaret och trycker Rätt eller Fel.</li>
       <li>Rätt svar ger poängen, fel svar ger noll. Sedan är det nästa persons tur.</li>`
       : `<li>Sätt er i stolsordning runt bordet. <b>En frågar, och den som sitter efter svarar.</b></li>
@@ -1565,9 +1731,11 @@ function setupHTML(){
       <li>Två rutor per omgång är <b>Dubbel</b> och ger dubbla poäng.</li>
       <li>Vill ni inte ha en kategori? Tryck på dess rubrik och välj en annan. Använda rutor påverkas inte.</li>
       <li>Varje ny omgång ger högre värden: 100–500, sedan 200–1000 och så vidare. <b>Flest poäng efter sista omgången vinner.</b></li>
-      ${regler().stold ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen (minst tre spelare).</li>' : ''}
-      ${regler().joker ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
-      ${S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
+      ${regler().stold && !snabbt() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen (minst tre spelare).</li>' : ''}
+      ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
+      ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
+      ${regler().bild ? '<li><b>Bildfråga:</b> fyra rutor per omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. ' + (snabbt() ? 'Bilden stannar när någon trycker.' : 'Tryck <b>Stanna bilden</b> när någon vill svara.') + '</li>' : ''}
+      ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan. Barnfrågor kan inte stjälas.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
     </ul>
@@ -1581,7 +1749,7 @@ function setupHTML(){
 function boardHTML(){
   const R = curRound();
   let h = `<div class="status"><span class="round">${R.name}</span>
-    <span class="turn">${tvLage() ? '' : esc(S.names[S.turn]) + ' frågar → '}<b>${esc(S.names[ans()])}</b> svarar och väljer ruta</span></div>
+    <span class="turn">${tvLage() || snabbt() ? '' : esc(S.names[S.turn]) + ' frågar → '}<b>${esc(S.names[ans()])}</b> ${snabbt() ? '' : 'svarar och '}väljer ruta</span></div>
     <section class="board" aria-label="Spelplan">`;
   R.cats.forEach((c, ci) => {
     const kvar = [0,1,2,3,4].some(r => !isUsed(ci, r));
@@ -1596,18 +1764,19 @@ function boardHTML(){
   h += `</section>`;
   if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
   if (roundDone()) h += `<div class="banner"><p>${sistaRundan() ? 'Sista omgången är klar!' : R.name + ' är klar!'}</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
+  if (snabbt() && tvLage() && tvKnapp !== false) h += `<div class="row"><button class="ghost" data-act="knappqr" aria-pressed="${KNAPPQR}">${KNAPPQR ? 'Dölj QR-koden på tv:n' : 'Visa QR-koden till knapparna på tv:n'}</button></div>`;
   return h + seatsHTML(true);
 }
 
 const radaUpp = n => n.length > 1 ? n.slice(0, -1).join(', ') + ' och ' + n[n.length - 1] : n[0];
 function endHTML(){
-  const order = S.names.map((n,i)=>({n, s:S.scores[i], r:S.rf[i]})).sort((a,b)=>b.s-a.s);
+  const order = S.names.map((n,i)=>({n, i, s:S.scores[i], r:S.rf[i]})).sort((a,b)=>b.s-a.s);
   const vinnare = order.filter(p => p.s === order[0].s).map(p => p.n);
   let pos = 0;
-  return `<section class="panel"><p class="grattis"><small>${julAktiv() ? 'God jul och grattis' : 'Grattis'}</small>${esc(radaUpp(vinnare))}!</p>
+  return `<section class="panel">${visaFigurer() ? `<div class="vinnarfig">${order.slice(0, vinnare.length).map(p => figHTML(p.i, 'glad')).join('')}</div>` : ''}<p class="grattis"><small>${julAktiv() ? 'God jul och grattis' : 'Grattis'}</small>${esc(radaUpp(vinnare))}!</p>
     <p class="note" style="text-align:center">${vinnare.length > 1 ? 'Delad seger' : 'Vinner'} med ${order[0].s} poäng</p><div class="podium">${order.map((p,i)=>{
       if (i===0 || p.s !== order[i-1].s) pos = i+1;
-      return `<div class="place${pos===1?' p1':''}"><span class="pos">${pos}:a</span><span class="pn">${esc(p.n)} <small style="font-weight:600;opacity:.7">· ${p.r[0]} rätt</small></span><span class="ps">${p.s}</span></div>`;
+      return `<div class="place${pos===1?' p1':''}"><span class="pos">${pos}:a</span><span class="pn">${figHTML(p.i, pos === 1 ? 'glad' : '')}${esc(p.n)} <small style="font-weight:600;opacity:.7">· ${p.r[0]} rätt</small></span><span class="ps">${p.s}</span></div>`;
     }).join('')}</div>
     <div class="row"><button class="cta" data-act="again">Spela igen med samma spelare</button><button class="ghost" data-act="nyaspelare">Ändra spelare</button><button class="ghost" data-act="view" data-v="stats">Se statistiken</button></div></section>`;
 }
@@ -1649,29 +1818,50 @@ function ledtrad(svar){
   return t.join('');
 }
 const ledtradHTML = l => `<p class="ledtrad" aria-label="Ledtråd: ${esc(l)}">${l.split(/\s+/).map(o => `<span>${[...o].map(x => /[\p{L}\p{N}_]/u.test(x) ? `<b>${x === '_' ? '' : esc(x)}</b>` : `<i>${esc(x)}</i>`).join('')}</span>`).join('')}</p>`;
+const fotoHTML = b => `<p class="foto">Foto: <a href="${esc(b.sida)}" target="_blank" rel="noopener">${esc(b.foto)}</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></p>`;
 function modalHTML(){
   const o = S.open; if (!o) return '';
-  const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : cat.q[o.r], v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = dbl ? v*2 : v;
-  const meta = `<div class="qmeta"><span>${o.barn ? `<span class="btag stor">Barnfråga</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · '+pts : pts} poäng</span></div>
-    <p class="who">${tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
+  const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
+  const pHTML = o.bild ? `<span class="bildp">${pts}</span>` : pts;
+  const meta = `<div class="qmeta"><span>${o.barn && !o.bild ? `<span class="btag stor">Barnfråga</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
+    <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body;
   if (o.phase === 'dbl') {
     body = `<div class="double"><p class="big">Dubbel!</p>
-      <p style="margin:0;font-size:18px">Rätt svar ger <b>${who}</b> dubbla poäng: <b>${pts}</b>.</p>
+      <p style="margin:0;font-size:18px">Rätt svar ger ${snabbt() ? '' : `<b>${who}</b> `}dubbla poäng: <b>${pts}</b>.</p>
       <button class="cta coral" data-act="dblgo">Visa frågan</button></div>`;
+  } else if (o.phase === 'over') {
+    const ov = o.over;
+    body = `<div class="double"><p class="big mindre">Överraskning!</p>
+      <p style="margin:0;font-size:19px;font-weight:700">${esc(ov.text || OVERTEXT[ov.typ](S.names[ans()], ov.belopp))}</p>
+      ${ov.text ? '<button class="cta coral" data-act="dblgo">Visa frågan</button>' : `<div class="overval">${overVal(o).map(([k, t]) => `<button class="pbtn${k === 'nej' ? ' alt' : ''}" data-act="over" data-v="${k}">${esc(t)}</button>`).join('')}</div>`}</div>`;
   } else {
-    body = `<p class="qtext">${esc(q)}</p>`;
-    const doma = `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pts}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
-    const slang = D.slangda.has(id)
+    const trasig = o.bild && Bild.trasig(bildUrl(o.bild.fil)), gar = o.bild && !o.bild.poang && o.phase === 'q' && !o.sett;
+    body = `<p class="qtext${o.bild ? ' liten' : ''}">${esc(q)}</p>`;
+    if (o.bild) body += trasig ? '<p class="who">Bilden gick inte att ladda. Tryck Redan fått – ny fråga så kommer en vanlig fråga.</p>' : '<div class="bildram"><canvas id="bildc" role="img" aria-label="Bilden som ska gissas"></canvas></div>';
+    const doma = `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pHTML}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
+    const slang = o.bild ? '' : D.slangda.has(id)
         ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
         : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
     /* Svaret kräver två tryck, så att ingen råkar se det i förväg. */
     const visa = `<button class="cta${confirmArm === 'reveal:' + id ? ' coral' : ''}" data-act="reveal" data-id="${esc(id)}">${armBtn('reveal:' + id, 'Visa svaret', 'Säker? Tryck igen')}</button>`;
-    const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här, inte på tv:n'}</p>${svarHTML(q, a, id)}</div>` : '';
-    if (o.phase === 'q') {
-      body += (o.tvsvar ? '' : timerHTML()) + (o.sett ? (barahar || svarHTML(q, a, id)) + doma
-        : `<div class="row">${visa}<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
+    const svaret = svarHTML(q, a, id) + (o.bild ? fotoHTML(o.bild) : '');
+    const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här, inte på tv:n'}</p>${svaret}</div>` : '';
+    if (o.phase === 'q' && snabbt()) {
+      const kvar = S.names.map((n, i) => i).filter(i => !(o.sparr || []).includes(i));
+      body += o.tvsvar ? '' : timerHTML();
+      if (o.sett) body += barahar || svaret;
+      if (o.snabb != null) body += o.sett ? doma : `<div class="row">${visa}</div>`;
+      else body += `<p class="who">${tvLage() && tvKnapp ? 'Väntar på knapparna. Du kan också trycka på ett namn:' : 'Tryck på den som var först:'}</p>
+        <div class="knapprad">${kvar.map(i => `<button class="pbtn" data-act="knapp" data-s="${i}">${figHTML(i)}${esc(S.names[i])}</button>`).join('')}</div>
+        <div class="row"><button class="pbtn alt${confirmArm === 'ingen' ? ' saker' : ''}" data-act="ingen">${armBtn('ingen', 'Ingen vet – visa svaret', 'Säker? Tryck igen')}</button>${o.sett ? '' : '<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button>'}</div>`;
+      if (o.sett) body += slang;
+    } else if (o.ingen) {
+      body += svaret + '<div class="row"><button class="cta" data-act="stang">Till spelplanen</button></div>' + slang;
+    } else if (o.phase === 'q') {
+      body += (o.tvsvar || o.bild && o.bild.poang ? '' : timerHTML()) + (o.sett ? (barahar || svaret) + doma
+        : `<div class="row">${gar && !trasig ? '<button class="cta" data-act="stopp">Stanna bilden</button>' : visa}<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
       if (jokerKvar(ans()) && !o.ledtrad && !o.tvsvar) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="halva">Halva svaret</button></div>`;
       if (o.sett) body += slang;
     } else if (o.phase === 'stold') {
@@ -1681,7 +1871,7 @@ function modalHTML(){
         <p class="who">Läs inte upp svaret ännu</p></div>${barahar}
         <div class="row"><button class="pbtn" data-act="stold" data-v="1">Rätt, +${h} till ${t}</button><button class="pbtn alt" data-act="stold" data-v="0">Fel</button></div>`;
     } else {
-      body += barahar || svarHTML(q, a, id);
+      body += barahar || svaret;
       body += doma + slang;
     }
   }
@@ -1787,6 +1977,11 @@ function installningarHTML(){
         <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.</span></div>
         <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
+      ${[['figur','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
+        ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
+        ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
+        ['bild','Bildfrågor','Fyra rutor per omgång visar en suddig bild som blir skarpare. Snabbt svar ger mer poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
+        <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
         <button class="ghost tog2${ljudPa() ? ' on' : ''}" data-act="ljud" aria-pressed="${ljudPa()}">${ljudPa() ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Jultema</b><span>Snö, ljusslinga och julfärger. Auto slår på det 20–25 december.${julAktiv() ? ' Visas nu.' : ''}</span></div>
@@ -1865,8 +2060,8 @@ function render(bevaraFalt){
   document.getElementById('foot').innerHTML = `Frågekampen ${APP_VERSION} · ${fotSpar()} · ${arApp() ? 'körs som app' : 'körs i webbläsaren'}`
     + (installEvent && !arApp() ? ` <button class="ghost" data-act="installera" style="margin-left:8px">Installera som app</button>` : '');
   if (!VIEW) {
-    const openKey = S.open && S.open.phase === 'q' && !S.open.tvsvar ? `${S.round}-${S.open.c}-${S.open.r}` : null;
-    if (openKey && (openKey !== lastOpenKey || nyTimer)) timerStart(QSECS);
+    const kl = klockaFor(S.open), openKey = kl ? `${S.round}-${S.open.c}-${S.open.r}-${kl.nyckel}` : null;
+    if (openKey && (openKey !== lastOpenKey || nyTimer)) timerStart(kl.dur, kl.left);
     else if (!openKey) timerStop();
     nyTimer = false;
     lastOpenKey = openKey;
@@ -1912,6 +2107,24 @@ function avsluta(){ TVRES = null; ljud('vinst'); S.screen = 'end'; S.adjust = fa
 /* Med tv finns ingen som frågar, så då börjar den som står först i listan. */
 function forstaTur(){ if (tvLage()) S.turn = S.names.length - 1; }
 function closeQ(){ S.used[S.round].push(S.open.c+'-'+S.open.r); S.open = null; }
+/* En ny bild i samma ruta. Gick bilden inte att ladda blir det en vanlig fråga i stället. */
+function bytBild(o, vanlig){
+  if (!vanlig) { markeraBild(o.bild); o.bild = tagBild(arBarn(ans()) && !snabbt()); }
+  else { NASTA = {}; delete o.bild; if (arBarn(ans()) && !snabbt()) o.barn = valjBarn(null, curRound().cats[o.c].t); }
+  o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true; delete o.kvar; delete o.snabb; delete o.sparr;
+}
+/* Frågan i rutan är spelad och ska inte komma igen. */
+function markeraOppen(o){
+  if (o.bild) markeraBild(o.bild);
+  else if (o.barn) { markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id); }
+  else markeraSpelad(curRound().cats[o.c].q[o.r][2]);
+}
+/* Snabbast på knappen: ingen kunde. Tv:n visar svaret, utan tv visas det här. */
+function ingenKunde(){
+  const o = S.open; o.snabb = null; frysBild(o); markeraOppen(o); ljud('fel');
+  if (tvLage()) { tvResultat('Ingen fick poängen', false, null, []); S.turn = ans(); closeQ(); }
+  else { o.phase = 'a'; o.ingen = true; }
+}
 /* Sant när knappen är tryckt en andra gång. Ett snabbt dubbeltryck räknas som ett. */
 let armTid = 0;
 function bekraftad(namn){
@@ -1978,6 +2191,8 @@ function tryck(el){
       confirmArm = null; slangFraga(el.dataset.id); toast('Frågan är slängd'); render(); return;
     case 'undo': TVRES = null; undo(); commit(); return;
     case 'ljud': lsSet('fk-ljud', !ljudPa()); ljud('ratt'); render(); return;
+    case 'variant': if (S.screen !== 'setup') return; lasNamn(); S.variant = el.dataset.v; lsSet('fk-variant', S.variant); saveS(); render(); return;
+    case 'knappqr': KNAPPQR = !KNAPPQR; render(); return;
     case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }
     case 'sparanyckel': {
@@ -1996,18 +2211,25 @@ function tryck(el){
       lasNamn(); lsSet('fk-rundor', n);
       S.game = buildGame(n); S.round = 0; S.used = nollor(n, () => []); S.dbl = nollor(n, pickDoubles);
       saveS(); render(); return; }
+    case 'figur': lasNamn(); FIGVAL = FIGVAL === p ? null : p; saveS(); render(); return;
+    case 'figtyp': case 'figfarg': {
+      if (S.screen !== 'setup') return;
+      lasNamn(); S.fig = S.names.map((n, i) => figurFor(i));
+      S.fig[p] = act === 'figtyp' ? { f:+el.dataset.f, c:S.fig[p].c } : { f:S.fig[p].f, c:+el.dataset.c };
+      minnsFigurer(); saveS(); render(); return; }
     case 'pupp': case 'pned': case 'pbort': case 'pny': case 'pblanda': case 'pbarn': {
       if (S.screen !== 'setup') return;
       lasNamn();
       /* Namn och barnmarkering flyttas ihop. */
-      const nm = S.names.map((n,i) => ({ n, b:arBarn(i) }));
+      const nm = S.names.map((n,i) => ({ n, b:arBarn(i), g:figurFor(i) }));
+      FIGVAL = null;
       if (act === 'pupp' && p > 0) [nm[p-1], nm[p]] = [nm[p], nm[p-1]];
       if (act === 'pned' && p < nm.length-1) [nm[p+1], nm[p]] = [nm[p], nm[p+1]];
       if (act === 'pbort' && nm.length > MIN_SPELARE) nm.splice(p, 1);
-      if (act === 'pny' && nm.length < MAX_SPELARE) nm.push({ n:'', b:false });
+      if (act === 'pny' && nm.length < MAX_SPELARE) { const t = new Set(nm.map(x => x.g.f)), f = FIGURER.findIndex((x, i) => !t.has(i)); nm.push({ n:'', b:false, g:{ f:f < 0 ? 0 : f, c:nm.length % FIGFARGER.length } }); }
       if (act === 'pblanda') shuffle(nm);
       if (act === 'pbarn') nm[p].b = !nm[p].b;
-      S.names = nm.map(x => x.n); S.barn = nm.map(x => x.b);
+      S.names = nm.map(x => x.n); S.barn = nm.map(x => x.b); S.fig = nm.map(x => x.g);
       if (act === 'pbarn') minnsBarn();
       const fokus = act === 'pny' ? 'p' + (nm.length-1) : (act === 'pupp' || act === 'pned') ? 'p' + (act === 'pupp' ? p-1 : p+1) : null;
       saveS(); render();
@@ -2022,52 +2244,85 @@ function tryck(el){
       lasNamn();
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
-        S.barn = S.names.map((x,i) => arBarn(i)); S.barnAnv = []; }
-      forstaTur();
-      minnsBarn();
+        S.barn = S.names.map((x,i) => arBarn(i)); S.barnAnv = []; S.rad = nollor(n, 0); S.fig = S.names.map((x,i) => figurFor(i)); }
+      FIGVAL = null; forstaTur();
+      minnsBarn(); minnsFigurer();
       D.spelare = S.names.slice(); saveD(); enq('PUT', '/spelare', { namn:S.names }, 'spelare');
       S.screen = 'board'; break; }
     case 'cell': {
       const c = +el.dataset.c, r = +el.dataset.r;
       snap(`Öppnade ${curRound().cats[c].t} ${val(r)}`);
-      TVRES = null;
-      S.open = { c, r, phase: isDbl(c,r) ? 'dbl' : 'q' };
-      if (arBarn(ans())) S.open.barn = valjBarn(null, curRound().cats[c].t);
-      ljud(S.open.phase === 'dbl' ? 'dubbel' : 'fraga');
+      TVRES = null; KNAPPQR = false;
+      const spec = specI(c, r);
+      S.open = { c, r, phase: isDbl(c,r) ? 'dbl' : spec && spec !== 'bild' ? 'over' : 'q' };
+      if (S.open.phase === 'over') S.open.over = nyOver(spec);
+      if (spec === 'bild') S.open.bild = tagBild(arBarn(ans()) && !snabbt());
+      else if (arBarn(ans()) && !snabbt()) S.open.barn = valjBarn(null, curRound().cats[c].t);
+      ljud(S.open.phase === 'dbl' ? 'dubbel' : S.open.phase === 'over' ? 'over' : 'fraga');
       S.game.recycled = false; break; }
     case 'dblgo': ljud('fraga'); snap('Visa frågan'); S.open.phase = 'q'; break;
+    case 'over': {
+      const o = S.open, v = el.dataset.v, val2 = o && o.over && !o.over.text && overVal(o).find(([k]) => k === v);
+      if (!val2) return;
+      snap('Överraskning: ' + val2[1]);
+      const fore = S.scores.slice();
+      S.scores = fore.slice(); o.over.text = utforOver(o, v); o.over.rop = ropa(fore);
+      ljud(v === 'nej' ? 'fraga' : o.over.rop.length ? 'ledning' : 'ratt'); ropUtanTv(o.over.rop); break; }
+    case 'knapp': {
+      const o = S.open, i = +el.dataset.s;
+      if (!snabbt() || !o || o.phase !== 'q' || o.tvsvar || o.snabb != null || !(i >= 0 && i < S.names.length) || (o.sparr || []).includes(i)) return;
+      snap(`${S.names[i]} var först`); o.kvar = T.left; frysBild(o); o.snabb = i; ljud('knapp'); break; }
+    case 'ingen': {
+      const o = S.open; if (!snabbt() || !o || o.phase !== 'q' || o.snabb != null) return;
+      if (!el.dataset.tv && !bekraftad('ingen')) return;
+      snap('Ingen visste'); ingenKunde(); break; }
+    case 'stang': if (!S.open || !S.open.ingen) return; snap('Till spelplanen'); S.turn = ans(); closeQ(); break;
+    case 'stopp': {
+      const o = S.open; if (!o || !o.bild || o.bild.poang || o.phase !== 'q') return;
+      const p = bildPoang(o); snap(`Stannade bilden på ${p} poäng`); frysBild(o); break; }
     case 'reveal':
       if (!bekraftad('reveal:' + el.dataset.id)) return;
-      snap('Visa svaret');
+      snap('Visa svaret'); frysBild(S.open);
       /* Med tv på syns svaret bara här, och klockan på tv:n går vidare. */
       if (tvLage()) S.open.sett = true; else S.open.phase = 'a';
       break;
     /* Bara från tv:ns fjärrkontroll: svaret visas för alla på tv:n. */
-    case 'tvsvar': snap('Visa svaret på tv:n'); S.open.tvsvar = S.open.sett = true; break;
+    case 'tvsvar': snap('Visa svaret på tv:n'); frysBild(S.open); S.open.tvsvar = S.open.sett = true; break;
     case 'dres': {
-      const o = S.open, pts = val(o.r) * (isDbl(o.c,o.r) ? 2 : 1), ratt = el.dataset.v === '1', vem = ans();
+      const o = S.open, pts = poangI(o), ratt = el.dataset.v === '1', vem = ans(), fore = S.scores.slice();
       snap(ratt ? `Rätt, +${pts} till ${S.names[vem]}` : `Fel för ${S.names[vem]}`);
+      frysBild(o);
       if (ratt) S.scores[vem] += pts;
       S.rf[vem][ratt ? 0 : 1]++;
-      if (o.barn) { markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id); }
-      else markeraSpelad(curRound().cats[o.c].q[o.r][2]);
+      const rop = ropa(fore, vem, ratt);
+      if (snabbt() && !ratt) {
+        o.sparr = (o.sparr || []).concat(vem);
+        if (o.tvsvar || o.sparr.length >= S.names.length) { ingenKunde(); break; }
+        /* Knapparna öppnas igen för de andra, och bilden fortsätter där den stannade. */
+        o.snabb = null; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
+        ljud('fel'); break;
+      }
+      markeraOppen(o);
       /* Fel och stöld påslagen: nästa runt bordet får chansen innan frågan stängs.
          Barnfrågor stjäls inte, och barn stjäl inte vuxnas frågor. */
-      if (!ratt && !o.tvsvar && stoldGar() && !o.barn && !arBarn(tjuv())) { o.phase = 'stold'; ljud('stold'); break; }
-      ljud(ratt ? 'ratt' : 'fel');
-      tvResultat(ratt ? `Rätt! +${pts} till ${S.names[vem]}` : `Fel svar av ${S.names[vem]}`, ratt);
-      S.turn = vem; closeQ(); break; }
+      if (!ratt && !o.tvsvar && stoldGar() && !o.barn && !arBarn(vem) && !arBarn(tjuv())) { o.phase = 'stold'; ljud('stold'); break; }
+      ljud(rop.some(x => x.includes('ledningen')) ? 'ledning' : ratt ? 'ratt' : 'fel'); ropUtanTv(rop);
+      tvResultat(ratt ? `Rätt! +${pts} till ${S.names[vem]}` : `Fel svar av ${S.names[vem]}`, ratt, vem, rop);
+      S.turn = snabbt() ? (vem + S.names.length - 1) % S.names.length : vem; closeQ(); break; }
     case 'stold': {
-      const o = S.open, pts = val(o.r) * (isDbl(o.c,o.r) ? 2 : 1), h = halva(pts), t = tjuv(), ratt = el.dataset.v === '1';
+      const o = S.open, h = halva(poangI(o)), t = tjuv(), ratt = el.dataset.v === '1', fore = S.scores.slice();
       snap(ratt ? `Stöld, +${h} till ${S.names[t]}` : `Stölden misslyckades för ${S.names[t]}`);
       if (ratt) { S.scores[t] += h; S.rf[t][0]++; }
-      ljud(ratt ? 'ratt' : 'fel');
-      tvResultat(ratt ? `Stöld! +${h} till ${S.names[t]}` : `Fel svar av ${S.names[t]} också`, ratt);
+      const rop = ropa(fore, ratt ? t : null, ratt);
+      ljud(rop.some(x => x.includes('ledningen')) ? 'ledning' : ratt ? 'ratt' : 'fel'); ropUtanTv(rop);
+      tvResultat(ratt ? `Stöld! +${h} till ${S.names[t]}` : `Fel svar av ${S.names[t]} också`, ratt, t, rop);
       S.turn = ans(); closeQ(); break; }
     case 'joker': {
       const o = S.open, vem = ans();
       if (!jokerKvar(vem)) return;
-      if (el.dataset.typ === 'byt' && o.barn) {
+      if (el.dataset.typ === 'byt' && o.bild) {
+        snap(`Joker: ${S.names[vem]} bytte bild`); bytBild(o);
+      } else if (el.dataset.typ === 'byt' && o.barn) {
         const b = valjBarn(null, curRound().cats[o.c].t);
         if (!b) { toast('Det finns inga fler barnfrågor att byta till.'); return; }
         snap(`Joker: ${S.names[vem]} bytte fråga`);
@@ -2083,7 +2338,7 @@ function tryck(el){
         o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
       } else {
         snap(`Joker: ${S.names[vem]} fick halva svaret`);
-        o.ledtrad = ledtrad(o.barn ? o.barn.a : curRound().cats[o.c].q[o.r][1]);
+        o.ledtrad = ledtrad(fragaI(o)[1]);
       }
       S.jokerAnv = (S.jokerAnv || []).slice(); S.jokerAnv[vem] = true;
       break; }
@@ -2102,6 +2357,10 @@ function tryck(el){
       if (!bytKategori(c, namn)) { UNDO.pop(); lsSet('fk-angra', UNDO); return; }
       toast(`${fran} är utbytt mot ${namn}`); break; }
     case 'nyfraga': {
+      if (S.open.bild) {
+        const trasig = Bild.trasig(bildUrl(S.open.bild.fil));
+        snap('Ny bild'); bytBild(S.open, trasig); toast(trasig ? 'Vanlig fråga i stället' : 'Ny bild'); break;
+      }
       if (S.open.barn) {
         const o = S.open, b = valjBarn(null, curRound().cats[o.c].t);
         if (!b) { toast('Det finns inga fler barnfrågor. Skapa fler i Frågebanken.'); return; }
@@ -2130,7 +2389,7 @@ function tryck(el){
       snap(nastaText(true));
       if (!sistaRundan()) S.round++; else avsluta();
       break;
-    case 'again': snap('Nytt spel'); S = fresh(S.names, antalRundor(), S.barn); S.screen = 'board'; forstaTur(); break;
+    case 'again': snap('Nytt spel'); { const v = S.variant; S = fresh(S.names, antalRundor(), S.barn); S.variant = v; } S.screen = 'board'; forstaTur(); break;
     case 'nyaspelare': snap('Ändra spelare'); S = fresh(S.names, antalRundor(), S.barn); break;
     case 'markold': snap('Markera de första frågorna'); ORIGINAL.forEach(id => D.spelade.add(id)); saveD(); enq('POST', '/spelade', { ids:ORIGINAL }); S.game = buildGame(); break;
     case 'reset':
@@ -2146,6 +2405,12 @@ document.addEventListener('visibilitychange', () => { tvVaken(); if (document.vi
 window.addEventListener('storage', e => {
   if (e.key === 'fk-tv') { const k = lsGet('fk-tv', null); if (JSON.stringify(k) !== JSON.stringify(TVK)) { TVK = k; TVS = tvPa() ? 'ansl' : 'av'; render(true); } }
   if (e.key === KEY) { const n = lsGet(KEY, null); if (n && n.v === 3 && (n.t || 0) > (S.t || 0)) { S = utanFinal(n); UNDO = lsGet('fk-angra', []) || []; TVRES = null; render(true); } }
+});
+/* Namnen syns på tv:n, och i spelarnas telefoner, medan de skrivs. */
+let namnTimer = 0;
+document.addEventListener('input', e => {
+  if (S.screen !== 'setup' || !/^p\d$/.test(e.target.id || '')) return;
+  lasNamn(); clearTimeout(namnTimer); namnTimer = setTimeout(tvSkicka, 300);
 });
 setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });

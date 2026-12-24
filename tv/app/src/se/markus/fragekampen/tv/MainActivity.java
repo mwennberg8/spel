@@ -15,11 +15,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Collections;
 
@@ -42,13 +45,16 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
     private TvServer server;
     private volatile int port;
     private String kod;
+    private String knappkod;
     private boolean startad;
 
     @Override protected void onCreate(Bundle sparat) {
         super.onCreate(sparat);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        kod = hamtaKod();
-        server = new TvServer(kod, ORIGIN, this);
+        kod = hamtaKod("kod");
+        knappkod = hamtaKod("knappkod");
+        server = new TvServer(kod, knappkod, ORIGIN, this);
+        server.setKnappsida(fil("knapp.html"));
 
         webb = new WebView(this);
         webb.setBackgroundColor(Color.rgb(15, 42, 38));
@@ -135,14 +141,26 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
         });
     }
 
-    private String hamtaKod() {
+    /** En fil som följer med appen. */
+    private String fil(String namn) {
+        try (InputStream in = getAssets().open(namn)) {
+            ByteArrayOutputStream ut = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) ut.write(b, 0, n);
+            return new String(ut.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    private String hamtaKod(String namn) {
         SharedPreferences p = getSharedPreferences("tv", MODE_PRIVATE);
-        String k = p.getString("kod", "");
+        String k = p.getString(namn, "");
         if (k.length() == 4) return k;
         SecureRandom slump = new SecureRandom();
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < 4; i++) b.append(TECKEN.charAt(slump.nextInt(TECKEN.length())));
-        p.edit().putString("kod", b.toString()).apply();
+        p.edit().putString(namn, b.toString()).apply();
         return b.toString();
     }
 
@@ -165,10 +183,14 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
     /** Det enda sidan kan fråga appen om. */
     public final class Bro {
         @JavascriptInterface public String info() {
-            return "{\"ip\":\"" + (port == 0 ? "" : ip()) + "\",\"port\":" + port + ",\"kod\":\"" + kod + "\"}";
+            return "{\"ip\":\"" + (port == 0 ? "" : ip()) + "\",\"port\":" + port + ",\"kod\":\"" + kod + "\",\"knappkod\":\"" + knappkod + "\"}";
         }
         /** Ett val med fjärrkontrollen, på väg till telefonen. */
         @JavascriptInterface public void skicka(String json) { if (json != null && json.length() < 500) server.nyttTryck(json); }
+        /** Snabbast på knappen: läget för spelarnas knappar, sidan de får och vilka som är kopplade. */
+        @JavascriptInterface public void knappar(String nyckel, String json) { if (nyckel != null && json != null) server.setKnappar(nyckel, json); }
+        @JavascriptInterface public void knappsida(String html) { if (html != null && html.length() > 1000) server.setKnappsida(html); }
+        @JavascriptInterface public String kopplade() { return server.kopplade(); }
         @JavascriptInterface public String senaste() { return senaste; }
     }
 

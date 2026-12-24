@@ -11,7 +11,7 @@ export NYCKELORD
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 UT=$(mktemp -d); trap 'rm -rf "$UT"' EXIT
 mkdir -p "$UT/klasser" "$UT/assets"
-cp ../index.html ../qr.js ../ljud.js "$UT/assets/"
+cp ../index.html ../qr.js ../ljud.js ../figur.js ../bild.js ../knapp.html "$UT/assets/"
 javac -nowarn --release 8 -classpath "$JAR" -d "$UT/klasser" $(find src -name '*.java')
 dalvik-exchange --dex --min-sdk-version=26 --output="$UT/classes.dex" "$UT/klasser"
 # Android 11+ kräver att resources.arsc ligger okomprimerad (-0 arsc).
