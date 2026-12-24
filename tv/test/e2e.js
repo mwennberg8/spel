@@ -43,12 +43,13 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   const tf = await tfCtx.newPage(); tf.on('pageerror', e => fel.push('telefon: ' + e.message)); tf.on('dialog', d => d.dismiss());
   const bild = async (sida, namn) => { if (UT) { await vanta(450); await sida.screenshot({ path:path.join(UT, namn + '.png') }); } };
   /* Skriver upp vilka ljud som spelas, och var. */
-  const lyssna = sida => sida.addInitScript(() => { window.spelat = []; addEventListener('DOMContentLoaded', () => { Ljud.spela = n => { window.spelat.push(n); }; }); });
+  const lyssna = sida => sida.addInitScript(() => { window.spelat = []; addEventListener('DOMContentLoaded', () => { if (typeof Ljud !== 'undefined') Ljud.spela = n => { window.spelat.push(n); }; }); });
   await lyssna(tv); await tv.reload(); await lyssna(tf);
   const hort = async (sida, n) => { await tills(() => sida.evaluate(x => window.spelat.includes(x), n), 'ljudet ' + n); await sida.evaluate(() => { window.spelat.length = 0; }); };
   const tvText = () => tv.evaluate(() => document.getElementById('ruta').innerText);
   const tryck = async s => { await tf.locator(s).first().click(); };
   const bred = () => tf.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const visaSvar = async () => { await tryck('[data-act=reveal]'); await vanta(450); await tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor(); };
   const senast = () => lagen[lagen.length - 1];
   const tills_vy = v => tills(() => senast() && senast().vy === v && senast(), 'vyn ' + v);
   const inget_svar = (l, a) => !JSON.stringify(l).includes(JSON.stringify(a));
@@ -59,11 +60,13 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   if (process.env.UTAN_LNA !== '1') {
     await vanta(1500);
     kolla(lagen.length === 0, 'inget når tv:n innan Chrome har fått tillåtelse');
+    await tf.goto('about:blank');      /* annars går det väntande anropet fram när lovet ges */
     await tfCtx.grantPermissions(['local-network-access'], { origin:'https://mwennberg8.github.io' }).catch(e => console.log('  grant:', e.message.split('\n')[0]));
   }
   await tf.goto(`https://mwennberg8.github.io/spel/?tv=${TV}-FEL2`);
   await tills(() => tf.evaluate(() => TVS === 'fel'), 'fel kod');
-  kolla((await tf.evaluate(() => TVFEL)).includes('Koden stämmer inte') && !lagen.length, 'fel kod nekas');
+  const varfor = await tf.evaluate(() => TVFEL);
+  kolla(varfor.includes('Koden stämmer inte') && !lagen.length, 'fel kod nekas (' + varfor + ', ' + lagen.length + ' lägen)');
 
   console.log('Koppla');
   await tf.goto(`https://mwennberg8.github.io/spel/?tv=${TV}-K7PD`);
@@ -88,8 +91,13 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await tryck('[data-act=dblgo]'); let l = await tills_vy('fraga'); await hort(tv, 'fraga');
   let [q, a] = await tf.evaluate(() => S.game.rounds[0][0].q[3]);
   kolla(l.fraga.q === q && inget_svar(l, a), 'tv:n får frågan men inte svaret');
-  kolla((await tf.locator('.barahar').innerText()).includes(a), 'telefonen visar svaret direkt');
-  kolla(l.timer.run && l.timer.left > 28, 'klockan går'); await bild(tv, 'tv-5-fraga'); await bild(tf, 'telefon-3-fraga');
+  const kortet = () => tf.locator('#modal').innerText();
+  kolla(!(await kortet()).includes('Svar:') && await tf.locator('[data-act=dres]').count() === 0, 'telefonen visar inte svaret direkt'); await bild(tf, 'telefon-3a-dolt');
+  await tryck('[data-act=reveal]'); await tryck('[data-act=reveal]'); kolla(!(await kortet()).includes('Svar:'), 'ett snabbt dubbeltryck räcker inte'); await bild(tf, 'telefon-3b-saker');
+  await vanta(3300); kolla((await kortet()).includes('Visa svaret'), 'frågan om bekräftelse går över efter tre sekunder');
+  await visaSvar(); kolla((await tf.locator('.barahar').innerText()).includes(a), 'två tryck visar svaret, bara på telefonen');
+  await vanta(300); l = senast(); kolla(l.vy === 'fraga' && l.timer.run && inget_svar(l, a), 'tv:n visar fortfarande frågan och klockan går');
+  kolla(l.timer.run && l.timer.left > 20, 'klockan går'); await bild(tv, 'tv-5-fraga'); await bild(tf, 'telefon-3-fraga');
   kolla(await bred() <= 0, 'frågekortet ryms på 360 px');
   await tryck('#tbtn'); await tills(() => !senast().timer.run, 'paus');
   const s1 = await tv.innerText('#sek'); await vanta(1300); kolla(s1 === await tv.innerText('#sek'), 'paus stannar klockan på tv:n');
@@ -112,10 +120,10 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await tills(async () => (await tvText()).includes(a), 'svaret'); await tills(async () => !(await tvText()).includes(a), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
 
   console.log('Barnfråga');
-  while (await tf.evaluate(() => !arBarn(ans()))) { await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga'); await tryck('[data-act=dres][data-v="1"]'); await tills_vy('plan'); }
+  while (await tf.evaluate(() => !arBarn(ans()))) { await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga'); await visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills_vy('plan'); }
   await tf.evaluate(() => document.querySelector('.cell:not(.used)').click()); l = await tills_vy('fraga');
   a = await tf.evaluate(() => S.open.barn.a); kolla(l.fraga.barn && !('a' in l.fraga), 'barnfrågan visas utan svar'); await bild(tv, 'tv-9-barn');
-  await tryck('[data-act=dres][data-v="0"]'); await tills_vy('plan'); kolla(true, 'barnfrågor kan inte stjälas');
+  await visaSvar(); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('plan'); kolla(true, 'barnfrågor kan inte stjälas');
 
   console.log('Tv:n försvinner och kommer tillbaka');
   await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga');
@@ -124,7 +132,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   java.kill(); await tills(() => tf.evaluate(() => TVS === 'fel'), 'att telefonen märker det', 25000);
   kolla(await tf.locator('[data-act=reveal]').count() === 1, 'spelet går vidare utan tv, med Visa svaret'); await bild(tf, 'telefon-5-borta');
   lagen = []; await startaTv(); await tills(() => tf.evaluate(() => TVS === 'ok'), 'återanslutning', 15000);
-  kolla(senast().vy === 'fraga', 'samma fråga är tillbaka på tv:n');
+  kolla(senast().vy === 'fraga', 'samma fråga är tillbaka på tv:n'); await visaSvar();
   await tryck('[data-act=dres][data-v="1"]'); await tills_vy('plan');
 
   console.log('Final');
@@ -135,7 +143,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await tryck('[data-act=fshow]'); l = await tills_vy('finalfraga'); await hort(tv, 'final'); [q, a] = await tf.evaluate(() => [S.game.final.q, S.game.final.a]);
   kolla(l.final.q === q && !('a' in l.final) && !('a' in l.final.barn) && !JSON.stringify(l).includes('satsat'), 'finalfrågan utan svar och insatser');
   kolla(!(await tf.locator('main').innerText()).includes('Syns bara här'), 'telefonen visar inte heller finalsvaret i förväg'); await bild(tv, 'tv-12-final');
-  await tryck('[data-act=freveal]'); await tills_vy('finalsvar');
+  await tryck('[data-act=freveal]'); await vanta(450); kolla(senast().vy === 'finalfraga', 'finalsvaret kräver också två tryck'); await tryck('[data-act=freveal]'); await tills_vy('finalsvar');
   for (const [i, v] of [[0, 1], [1, 0], [2, 1], [3, 1]]) await tryck(`[data-act=fres][data-p="${i}"][data-v="${v}"]`);
   await tills(() => senast().final.res.every(x => x !== null), 'domarna'); await bild(tv, 'tv-13-finalsvar');
   await tryck('[data-act=fscore]'); await tills_vy('slut'); await hort(tv, 'vinst');
