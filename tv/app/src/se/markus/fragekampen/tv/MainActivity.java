@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -41,6 +42,7 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
     private TvServer server;
     private volatile int port;
     private String kod;
+    private boolean startad;
 
     @Override protected void onCreate(Bundle sparat) {
         super.onCreate(sparat);
@@ -57,6 +59,7 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
         webb.addJavascriptInterface(new Bro(), "TvApp");
         webb.setWebViewClient(new Klient());
@@ -67,6 +70,10 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
     @Override protected void onStart() {
         super.onStart();
         try { port = server.starta(TvServer.PORT); } catch (IOException e) { port = 0; }
+        /* Appen ligger kvar i bakgrunden, så hämta tv-vyn på nytt varje gång den öppnas.
+           Pågår ett spel kommer det tillbaka via senaste(). */
+        if (startad) webb.loadUrl(VY);
+        startad = true;
     }
 
     @Override protected void onResume() {
@@ -89,6 +96,33 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
     @Override protected void onDestroy() {
         webb.destroy();
         super.onDestroy();
+    }
+
+    /** Pilar, OK och paus går till tv-vyn. Tillbaka och volym fungerar som vanligt. */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        String knapp = knappnamn(e.getKeyCode());
+        if (knapp == null) return super.dispatchKeyEvent(e);
+        boolean pil = !knapp.equals("ok") && !knapp.equals("paus");
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (pil || e.getRepeatCount() == 0)) {
+            webb.evaluateJavascript("window.knapp && knapp('" + knapp + "')", null);
+        }
+        return true;
+    }
+
+    private static String knappnamn(int kod) {
+        switch (kod) {
+            case KeyEvent.KEYCODE_DPAD_UP: return "upp";
+            case KeyEvent.KEYCODE_DPAD_DOWN: return "ned";
+            case KeyEvent.KEYCODE_DPAD_LEFT: return "vanster";
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return "hoger";
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: return "ok";
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: return "paus";
+            default: return null;
+        }
     }
 
     @Override public void nyttLage(String json) {
@@ -133,6 +167,8 @@ public final class MainActivity extends Activity implements TvServer.Lyssnare {
         @JavascriptInterface public String info() {
             return "{\"ip\":\"" + (port == 0 ? "" : ip()) + "\",\"port\":" + port + ",\"kod\":\"" + kod + "\"}";
         }
+        /** Ett val med fjärrkontrollen, på väg till telefonen. */
+        @JavascriptInterface public void skicka(String json) { if (json != null && json.length() < 500) server.nyttTryck(json); }
         @JavascriptInterface public String senaste() { return senaste; }
     }
 
