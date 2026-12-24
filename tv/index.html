@@ -132,7 +132,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.11.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.12.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -164,7 +164,7 @@ const VYER = {
     const adr = i.ip + (i.port === 8765 ? '' : ':' + i.port);
     return `${topp('')}<div class="koppla in"><div class="qr">${qrSvg(SPEL + '?tv=' + adr + '-' + i.kod)}</div>
       <div><h1>Koppla telefonen</h1>
-      <ol><li>Rikta telefonens kamera mot rutan och öppna länken.</li><li>Tillåt att spelet ansluter till enheter på det lokala nätverket.</li><li>Spela. Telefonen är fjärrkontroll och visar svaren.</li></ol>
+      <ol><li>Rikta telefonens kamera mot rutan och öppna länken.</li><li>Tillåt att spelet ansluter till enheter på det lokala nätverket.</li><li>Spela. Telefonen är fjärrkontroll, och svaret syns bara där.</li></ol>
       <div class="kod"><div>Adress<b>${esc(adr)}</b></div><div>Kod<b>${esc(i.kod)}</b></div></div></div></div>`;
   },
   start(){

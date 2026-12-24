@@ -755,7 +755,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.12.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1474,7 +1474,7 @@ function tvHTML(){
       <li>Öppna Downloader, skriv <code>${TV_APK}</code> och välj Installera.</li></ol></details>`;
   if (tvPa() && TVS === 'ok') return `<section class="panel"><h2>Spelet visas på tv:n</h2>
     <p class="note good" role="status">Ansluten till ${esc(adr)}</p>
-    <p class="note">Telefonen är fjärrkontroll. När en fråga öppnas ser du svaret direkt här, men på tv:n syns det först när du har tryckt Rätt eller Fel.</p>
+    <p class="note">Telefonen är fjärrkontroll. Tryck Visa svaret två gånger för att se svaret här. På tv:n syns det först när du har tryckt Rätt eller Fel.</p>
     <div class="row"><button class="cta" data-act="view" data-v="">Till spelet</button><button class="ghost" data-act="tvbort">Koppla från tv:n</button></div></section>`;
   return `<section class="panel"><h2>Spela på tv:n</h2>
     ${tvPa() && TVS === 'ansl' ? '<p class="note" role="status">Ansluter till tv:n. Frågar Chrome om enheter på det lokala nätverket, välj <b>Tillåt</b>.</p>' : ''}
@@ -1586,7 +1586,7 @@ function finalQHTML(){
     <p class="bigq">${esc(S.game.final.q)}</p>
     ${barnFinalHTML(false)}
     ${timerHTML()}
-    <div class="row"><button class="cta" data-act="freveal">Visa svaret</button><button class="ghost" data-act="nyfinal">Redan fått – ny fråga</button>${S.finalBarn ? '<button class="ghost" data-act="nybarnfinal">Ny barnfråga</button>' : ''}</div>
+    <div class="row"><button class="cta${confirmArm === 'freveal' ? ' coral' : ''}" data-act="freveal">${armBtn('freveal', 'Visa svaret', 'Säker? Tryck igen')}</button><button class="ghost" data-act="nyfinal">Redan fått – ny fråga</button>${S.finalBarn ? '<button class="ghost" data-act="nybarnfinal">Ny barnfråga</button>' : ''}</div>
   </section>`;
 }
 
@@ -1666,12 +1666,14 @@ function modalHTML(){
     const slang = D.slangda.has(id)
         ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
         : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
+    /* Svaret kräver två tryck, så att ingen råkar se det i förväg. */
+    const visa = `<button class="cta${confirmArm === 'reveal:' + id ? ' coral' : ''}" data-act="reveal" data-id="${esc(id)}">${armBtn('reveal:' + id, 'Visa svaret', 'Säker? Tryck igen')}</button>`;
     const barahar = tvLage() ? `<div class="barahar"><p class="who">Syns bara här, inte på tv:n</p>${svarHTML(q, a, id)}</div>` : '';
     if (o.phase === 'q') {
-      body += timerHTML() + (tvLage() ? barahar + doma
-        : `<div class="row"><button class="cta" data-act="reveal">Visa svaret</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
+      body += timerHTML() + (o.sett ? (barahar || svarHTML(q, a, id)) + doma
+        : `<div class="row">${visa}<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
       if (jokerKvar(ans()) && !o.bordet) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="bordet">Fråga bordet</button></div>`;
-      if (tvLage()) body += slang;
+      if (o.sett) body += slang;
     } else if (o.phase === 'stold') {
       const t = esc(S.names[tjuv()]), h = halva(pts);
       body += `<div class="stold"><p class="big">Stöld!</p>
@@ -1907,6 +1909,13 @@ function ersattning(katNamn, niva, utom){
 }
 let nyTimer = false;
 function closeQ(){ S.used[S.round].push(S.open.c+'-'+S.open.r); S.open = null; }
+/* Sant när knappen är tryckt en andra gång. Ett snabbt dubbeltryck räknas som ett. */
+let armTid = 0;
+function bekraftad(namn){
+  if (confirmArm !== namn) { armTid = Date.now(); arm(namn); render(); return false; }
+  if (Date.now() - armTid < 400) return false;
+  confirmArm = null; return true;
+}
 function arm(name){ confirmArm = name; clearTimeout(confirmTimer); confirmTimer = setTimeout(()=>{ confirmArm = null; render(true); }, 3000); }
 function markeraSpelad(id){ if (id && !D.spelade.has(id)) { D.spelade.add(id); saveD(); enq('POST', '/spelade', { ids:[id] }); } }
 
@@ -2022,7 +2031,12 @@ document.addEventListener('click', e => {
       ljud(S.open.phase === 'dbl' ? 'dubbel' : 'fraga');
       S.game.recycled = false; break; }
     case 'dblgo': ljud('fraga'); snap('Visa frågan'); S.open.phase = 'q'; break;
-    case 'reveal': snap('Visa svaret'); S.open.phase = 'a'; break;
+    case 'reveal':
+      if (!bekraftad('reveal:' + el.dataset.id)) return;
+      snap('Visa svaret');
+      /* Med tv på syns svaret bara här, och klockan på tv:n går vidare. */
+      if (tvLage()) S.open.sett = true; else S.open.phase = 'a';
+      break;
     case 'dres': {
       const o = S.open, pts = val(o.r) * (isDbl(o.c,o.r) ? 2 : 1), ratt = el.dataset.v === '1', vem = ans();
       snap(ratt ? `Rätt, +${pts} till ${S.names[vem]}` : `Fel för ${S.names[vem]}`);
@@ -2051,7 +2065,7 @@ document.addEventListener('click', e => {
         if (!b) { toast('Det finns inga fler barnfrågor att byta till.'); return; }
         snap(`Joker: ${S.names[vem]} bytte fråga`);
         markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id);
-        o.barn = b; nyTimer = true;
+        o.barn = b; o.sett = false; nyTimer = true;
       } else if (el.dataset.typ === 'byt') {
         const kat = curRound().cats[o.c], gammal = kat.q[o.r];
         const f = ersattning(kat.t, o.r + 1, idnISpelet());
@@ -2059,7 +2073,7 @@ document.addEventListener('click', e => {
         snap(`Joker: ${S.names[vem]} bytte fråga`);
         markeraSpelad(gammal[2]);
         kat.q[o.r] = [f.q, f.a, f.id].concat(norm(f.kat) !== norm(kat.t) ? [f.kat] : []);
-        nyTimer = true;
+        o.sett = false; nyTimer = true;
       } else {
         snap(`Joker: ${S.names[vem]} frågar bordet`);
         o.bordet = true;
@@ -2086,7 +2100,7 @@ document.addEventListener('click', e => {
         if (!b) { toast('Det finns inga fler barnfrågor. Skapa fler i Frågebanken.'); return; }
         snap('Ny barnfråga i stället för: ' + o.barn.q);
         markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id);
-        o.barn = b; o.phase = 'q'; nyTimer = true;
+        o.barn = b; o.phase = 'q'; o.sett = false; nyTimer = true;
         toast('Ny barnfråga'); break;
       }
       const o = S.open, kat = curRound().cats[o.c], gammal = kat.q[o.r];
@@ -2095,7 +2109,7 @@ document.addEventListener('click', e => {
       snap('Ny fråga i stället för: ' + gammal[0]);
       markeraSpelad(gammal[2]);
       kat.q[o.r] = [f.q, f.a, f.id].concat(norm(f.kat) !== norm(kat.t) ? [f.kat] : []);
-      o.phase = 'q'; nyTimer = true;
+      o.phase = 'q'; o.sett = false; nyTimer = true;
       toast('Ny fråga – den förra kommer inte tillbaka'); break; }
     case 'nyfinal': {
       const utom = idnISpelet(), gammal = S.game.final;
@@ -2132,7 +2146,7 @@ document.addEventListener('click', e => {
       if (!b) { toast('Det finns inga fler barnfrågor.'); return; }
       snap('Ny barnfråga i finalen'); markeraSpelad(gammal.id); S.barnAnv = (S.barnAnv || []).concat(gammal.id);
       S.finalBarn = b; break; }
-    case 'freveal': snap('Visa finalsvaret'); S.screen = 'final-judge'; markeraSpelad(S.game.final.id); if (S.finalBarn) markeraSpelad(S.finalBarn.id); break;
+    case 'freveal': if (!bekraftad('freveal')) return; snap('Visa finalsvaret'); S.screen = 'final-judge'; markeraSpelad(S.game.final.id); if (S.finalBarn) markeraSpelad(S.finalBarn.id); break;
     case 'fres': snap(`${S.names[p]} ${el.dataset.v === '1' ? 'rätt' : 'fel'} i finalen`); S.fres[p] = el.dataset.v === '1'; ljud(S.fres[p] ? 'ratt' : 'fel'); break;
     case 'fscore':
       snap('Räkna ihop');
