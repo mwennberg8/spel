@@ -15,7 +15,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
 
 (async () => {
   cp.execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${tmp}/k.pem -out ${tmp}/c.pem -days 2 -subj /CN=mwennberg8.github.io -addext subjectAltName=DNS:mwennberg8.github.io 2>/dev/null`);
-  const typ = { '.html':'text/html', '.js':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+  const typ = { '.html':'text/html', '.js':'text/javascript', '.png':'image/png', '.webp':'image/webp', '.webmanifest':'application/manifest+json' };
   const webb = https.createServer({ key:fs.readFileSync(tmp + '/k.pem'), cert:fs.readFileSync(tmp + '/c.pem') }, (q, r) => {
     let p = decodeURIComponent(new URL(q.url, 'https://x').pathname).replace(/^\/spel\//, '/'); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(ROT, p); if (!f.startsWith(ROT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -86,7 +86,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(await bred() <= 0, 'ingen vågrät scroll på 360 px');
 
   console.log('Fråga, dubbel, fel, stöld');
-  await tf.evaluate(() => { S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; });
+  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; });
   await tryck('#cell-0-3'); await tills_vy('dubbel');
   await hort(tv, 'dubbel');
   kolla(!senast().fraga.q, 'frågan syns inte på tv:n under Dubbel'); await bild(tv, 'tv-4-dubbel');
@@ -122,7 +122,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(senast().res.ratt === false && senast().spelare[2].p === 0, 'ångra följer med till tv:n');
 
   console.log('Svaret försvinner av sig självt');
-  await tills(async () => (await tvText()).includes(a), 'svaret'); await tills(async () => !(await tvText()).includes(a), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
+  await tills(async () => (await tvText()).includes(a), 'svaret'); await tills(async () => !(await tv.$('.svar')), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
 
   console.log('Barnfråga');
   while (await tf.evaluate(() => !arBarn(ans()))) { await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga'); await visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills_vy('plan'); }
@@ -155,7 +155,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   const knapp = async (...n) => { for (const x of n) { await tv.evaluate(y => window.knapp(y), x); await vanta(60); } };
   const mal = () => tv.evaluate(() => { const c = [...document.querySelectorAll('.cell')].findIndex(x => x.classList.contains('mal')); return c < 0 ? null : [c % 6, Math.floor(c / 6)]; });
   await tills(() => tf.evaluate(() => tvFjarr === true && tvLyssnar), 'att telefonen lyssnar');
-  await tf.evaluate(() => { S.dbl = [['5-4','4-4'],['5-4','4-4']]; S.barn = [false, false, false, false]; S.used[0] = ['1-0', '0-1']; render(); }); await tills(() => senast().plan.tagna.length === 2, 'rutorna');
+  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['5-4','4-4'],['5-4','4-4']]; S.barn = [false, false, false, false]; S.used[0] = ['1-0', '0-1']; render(); }); await tills(() => senast().plan.tagna.length === 2, 'rutorna');
   kolla(!(await mal()), 'ingen markering förrän någon rör fjärrkontrollen');
   await knapp('hoger'); assert.deepEqual(await mal(), [0, 0]); await knapp('hoger'); assert.deepEqual(await mal(), [2, 0]); await knapp('vanster', 'ned'); assert.deepEqual(await mal(), [0, 2]); kolla(true, 'pilarna hoppar över tagna rutor');
   await bild(tv, 'fjarr-1-plan');

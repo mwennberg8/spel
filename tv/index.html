@@ -101,7 +101,8 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .lista.tat{gap:.5rem}.lista.tat .plats{padding-block:.4rem;font-size:1.9rem}.lista.tat .plats.p1{font-size:2.5rem}
 .vinst{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4rem;align-items:center}
 .segrare{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
-.segrare svg{width:13rem;height:auto;animation:gunga 2.6s ease-in-out infinite}
+.segrare.medpodie{gap:.7rem}.segrare.medpodie .v{font-size:5.4rem}.segrare.medpodie .v.m{font-size:4.4rem}.segrare.medpodie .v.l{font-size:3rem}.segrare.medpodie .v.xl{font-size:2.2rem}.segrare.medpodie .p,.segrare.medpodie .g{font-size:2.3rem}
+.segrare > svg{width:13rem;height:auto;animation:gunga 2.6s ease-in-out infinite}
 @keyframes gunga{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .segrare .g{font-size:2.8rem;font-weight:800}
 .segrare .v{font-family:var(--f-display);color:var(--brass);line-height:1.02;font-size:7.4rem;overflow-wrap:anywhere}
@@ -119,6 +120,79 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .ledtrad b{width:3.8rem;height:4.8rem;display:inline-flex;align-items:center;justify-content:center;background:var(--felt);color:var(--ink);border-radius:.6rem;font-size:3.1rem;font-weight:800;text-transform:uppercase}
 .ledtrad i{font-style:normal;font-weight:800;font-size:3rem;align-self:center}
 .ledtrad.l{gap:.6rem 1.6rem}.ledtrad.l b{width:2.8rem;height:3.5rem;font-size:2.3rem}.ledtrad.l i{font-size:2.3rem}
+
+/* Figurerna */
+.figur{display:block;width:100%;height:auto}
+.stol{position:relative}
+.stol .fig{position:absolute;right:.5rem;top:-1.5rem;width:5.2rem}
+.stol .fig ~ .nm{padding-right:4.6rem}
+.stolar.manga .fig{width:3.8rem;top:-1.6rem;right:.3rem}
+.stolar.manga .fig ~ .nm{padding-right:0}
+.stol.svarar .fig{animation:nicka 1.1s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes nicka{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.namn span:has(.figur){display:flex;align-items:center;gap:1rem;padding:.5rem 1.6rem .5rem .8rem}
+.namn .figur{width:4.6rem}
+.resrad{display:flex;align-items:center;gap:2.4rem}
+.resrad .fig{width:12rem;flex:0 0 auto}
+.reskol{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.roprad{display:flex;flex-wrap:wrap;gap:1rem 1.6rem}
+.fig.glad{animation:hoppa .55s cubic-bezier(.3,0,.5,1) 5 alternate}
+.fig.ledsen{animation:sjunk 1.2s ease-out both}
+@keyframes hoppa{from{transform:none}to{transform:translateY(-1.8rem) rotate(6deg)}}
+@keyframes sjunk{from{transform:translateY(-1rem)}40%{transform:rotate(-7deg)}70%{transform:rotate(5deg)}to{transform:none}}
+.plats .pn:has(.figur){display:flex;align-items:center;gap:1rem}
+.plats .pn > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.vinst .plats:has(.figur){grid-template-columns:4.6rem minmax(0,1fr) auto;gap:1rem;padding-inline:1.4rem}
+.vinst .plats:has(.figur) small{display:none}
+.vinst .plats.p1:has(.figur){font-size:2.6rem}
+.plats .pn .figur{width:3.6rem;flex:0 0 auto;margin-block:-.4rem}
+.lista.tat .pn .figur{width:2.9rem}
+.podie{display:flex;align-items:flex-end;justify-content:center;gap:.8rem}
+.podie > div{width:10.5rem;display:flex;flex-direction:column;align-items:center}
+.podie .fig{width:8.4rem;margin-bottom:-.5rem;position:relative}
+.podie .etta .fig{width:11rem;animation:hoppa .6s cubic-bezier(.3,0,.5,1) infinite alternate}
+.podie .steg{width:100%;background:var(--felt-3);border:.15rem solid var(--line);border-radius:.8rem .8rem 0 0;font-family:var(--f-display);font-size:2.6rem;display:flex;align-items:center;justify-content:center;height:4rem}
+.podie .steg.s2{height:5.6rem}.podie .steg.s1{height:8rem;background:var(--brass);border-color:var(--brass);color:var(--card-ink);font-size:3.6rem}
+
+/* Drama om poängen */
+.rop{align-self:flex-start;background:#c23f22;color:#fff;font-family:var(--f-display);font-size:2.5rem;line-height:1.1;border-radius:1rem;padding:.8rem 1.6rem}
+#ruta.byte .rop{animation:small .5s cubic-bezier(.2,1.7,.4,1) .5s both}
+@keyframes small{from{transform:scale(0) rotate(-8deg)}to{transform:rotate(-1.5deg)}}
+.rop{transform:rotate(-1.5deg)}
+.cent .rop{align-self:center}
+.tal.upp{color:var(--good)}.tal.ned{color:var(--coral)}
+.stallning{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.8rem}
+.stallning h1{font-family:var(--f-display);font-weight:400;font-size:3.8rem;line-height:1.05;color:var(--brass)}
+.stallning .lista{max-width:66rem}
+#ruta.byte .stallning .plats{animation:in .45s ease-out both;animation-delay:calc(var(--n) * .16s)}
+
+/* Snabbast på knappen */
+.stol.sparr{opacity:.55}.stol.sparr .lbl{color:var(--coral)}
+.anslut{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:4rem;align-items:center}
+.anslut .qr{width:25rem;height:25rem}
+.anslut .panel{gap:1.6rem}.anslut .panel h1{font-size:4rem}.anslut .panel p{font-size:2.1rem}
+.anslut .namn{gap:.8rem}.anslut .namn span{font-size:2rem}
+.namn span.med{border-color:var(--good)}
+.namn span.med::after{content:'✓';color:var(--good);margin-left:.6rem}
+.adr{text-align:center;font-weight:700;font-size:1.45rem;color:var(--muted);margin-top:.9rem;white-space:nowrap}
+.tryckpa{align-self:flex-start;font-family:var(--f-display);font-size:2.7rem;color:#c23f22;animation:puls 1s ease-in-out infinite alternate;transform-origin:left}
+@keyframes puls{from{transform:none}to{transform:scale(1.05)}}
+.forst{display:flex;align-items:center;gap:1.4rem;font-family:var(--f-display);font-size:3.4rem;line-height:1.05;color:#256b36}
+.forst .fig{width:7rem;flex:0 0 auto}
+#ruta.byte .forst{animation:vax .35s cubic-bezier(.2,1.6,.4,1) both}
+
+/* Bildfrågor */
+.bildrad{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:44rem minmax(0,1fr);gap:3rem;align-items:center}
+.bildram{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.bildram canvas{max-width:100%;max-height:100%;width:44rem;height:100%;object-fit:contain}
+.mats *:not(svg *){transform:none!important}
+.bildrad .mitt{height:100%}
+.bildrad .val{gap:.8rem}.bildrad .val span{font-size:1.6rem;padding:.6rem 1.3rem}
+.bildkort{padding-block:1.8rem 2rem;gap:1.1rem}
+.bildrad .q{font-size:3rem}
+.bildpoang{font-family:var(--f-display);font-size:6.4rem;line-height:1;color:#c23f22;font-variant-numeric:tabular-nums}
+.bildpoang small{display:block;font-family:var(--f-body);font-weight:800;font-size:1.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--card-label);margin-top:.5rem}
+.foto{font-size:1.35rem;color:var(--card-label)}
 
 /* Val med fjärrkontrollen */
 .val{display:flex;flex-wrap:wrap;gap:1.2rem;flex:0 0 auto}
@@ -156,10 +230,12 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <div id="tips" role="status"></div>
 <script src="qr.js"></script>
 <script src="ljud.js"></script>
+<script src="figur.js"></script>
+<script src="bild.js"></script>
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.13.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.14.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -172,12 +248,33 @@ const klocka = { dur:30, left:0, run:false, last:0, raf:0 };
 const storlek = (t, m, l, xl) => { const n = String(t || '').length; return n > xl ? ' xl' : n > l ? ' l' : n > m ? ' m' : ''; };
 const topp = hoger => `<div class="topp"><span class="brand">Frågekampen</span><span class="omg">${esc(hoger)}</span></div>`;
 
+const figHTML = (s, min) => s && s.fig ? `<div class="fig ${min}">${figurSvg(s.fig, min)}</div>` : '';
+const ropHTML = rop => (rop || []).map(r => `<div class="rop">${esc(r)}</div>`).join('');
+const bildHTML = () => '<div class="bildram"><canvas id="bildc"></canvas></div>';
+const fotoHTML = foto => foto ? `<p class="foto">Foto: ${esc(foto)}, CC BY 2.0</p>` : '';
+/* Listan med placeringar, på ställningen och på grattisskärmen. */
+function listaHTML(o){
+  let pos = 0;
+  return `<div class="lista${o.length > 5 ? ' tat' : ''}">${o.map((s, i) => { if (!i || s.p !== o[i - 1].p) pos = i + 1;
+    return `<div class="plats${pos === 1 ? ' p1' : ''}" style="--n:${o.length - i}"><span class="pos">${pos}:a</span><span class="pn">${s.fig ? figurSvg(s.fig, pos === 1 ? 'glad' : '') : ''}<span>${esc(s.n)} <small>${s.ratt} rätt</small></span></span><span class="ps">${s.p}</span></div>`; }).join('')}</div>`;
+}
+/* Vem som svarar. I Snabbast på knappen: tryck nu, eller den som var först. */
+function vemHTML(q){
+  if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
+  if (q.oppen) return `<div class="tryckpa">${q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
+  return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${esc(q.svarar)} var först!</div></div>`;
+}
+/* Pallen: tvåan till vänster, ettan i mitten, trean till höger. */
+function podieHTML(o){
+  const m = o.slice(0, 3).map(s => ({ s, pos:o.findIndex(x => x.p === s.p) + 1 }));
+  return `<div class="podie">${[m[1], m[0], m[2]].filter(Boolean).map(x => `<div class="${x.pos === 1 ? 'etta' : ''}">${figHTML(x.s, x.pos === 1 ? 'glad' : '')}<div class="steg s${x.pos}">${x.pos}</div></div>`).join('')}</div>`;
+}
 function stolar(){
   const m = L.spelare.length > 5 ? ' manga' : '';
-  return `<div class="stolar${m}">${L.spelare.map(s => `<div class="stol ${s.roll || ''}">
-    <div class="lbl">${s.roll === 'svarar' ? 'Svarar' : ''}</div>
+  return `<div class="stolar${m}">${L.spelare.map((s, i) => `<div class="stol ${s.roll || ''}">
+    ${figHTML(s, '')}<div class="lbl">${s.roll === 'svarar' ? (L.snabb && (L.vy !== 'fraga' || L.fraga.forst == null) ? 'Väljer' : 'Svarar') : s.roll === 'sparr' ? 'Fel svar' : ''}</div>
     <div class="nm">${esc(s.n)}</div>
-    <div class="sc${s.p < 0 ? ' neg' : ''}">${s.p}${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
+    <div class="sc${s.p < 0 ? ' neg' : ''}"><span class="tal" data-i="${i}">${s.p}</span>${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
 }
 function tidHTML(){
   return L.timer ? '<div class="tid"><div class="spar"><div class="fyll" id="fyll"></div></div><div class="sek" id="sek"></div></div>' : '';
@@ -190,15 +287,17 @@ const svarHTML = (a, fakta) => `<div class="svar${String(a).length > 45 ? ' l' :
    någon har tryckt på fjärrkontrollen, så den stör inte den som bara använder telefonen. */
 let fjarrPa = false, valNr = 0, valNyckel = '', saker = 0, sakerTimer = 0, mal = { c:0, r:0 }, sistLage = 0, tipsTimer = 0;
 const kanFjarr = () => !!(app && app.skicka);
-const visadVy = () => L && L.vy === 'plan' && L.res && Date.now() < resSlut ? 'resultat' : L ? L.vy : 'vanta';
+const visadVy = () => !L ? 'vanta' : L.knappQr ? 'knappar' : L.vy !== 'plan' ? L.vy : L.res && Date.now() < resSlut ? 'resultat' : L.plan.klar && !L.plan.sista && L.drama ? 'stallning' : 'plan';
 function valen(){
   if (!L) return [];
   const q = L.fraga, ratt = (act, namn) => [{ t:'Rätt', k:{ act, v:'1' } }, { t:'Fel', k:{ act, v:'0' } }];
   switch (visadVy()) {
     case 'start': return [{ t:'Starta spelet', k:{ act:'start' } }];
-    case 'plan': return L.plan.klar ? [{ t:L.plan.sista ? 'Visa vinnaren' : 'Nästa omgång', k:{ act:'next' } }] : [];
+    case 'over': return L.over.text ? [{ t:'Visa frågan', k:{ act:'dblgo' } }] : L.over.val.map(([v, t]) => ({ t, k:{ act:'over', v } }));
+    case 'stallning': case 'plan': return L.plan.klar ? [{ t:L.plan.sista ? 'Visa vinnaren' : 'Nästa omgång', k:{ act:'next' } }] : [];
     case 'dubbel': return [{ t:'Visa frågan', k:{ act:'dblgo' } }];
-    case 'fraga': return q.a ? ratt('dres') : [{ t:'Visa svaret', k:{ act:'tvsvar' }, saker:true }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
+    case 'fraga': if (L.snabb && q.oppen) return [{ t:'Ingen vet: visa svaret', k:{ act:'ingen' }, saker:true }];
+      return q.a ? ratt('dres') : [q.bild && !q.bild.poang && !L.snabb ? { t:'Stanna bilden', k:{ act:'stopp' } } : { t:'Visa svaret', k:{ act:'tvsvar' }, saker:true }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
     case 'stold': return q.a ? ratt('stold') : [{ t:'Visa svaret', k:{ act:'tvsvar' }, saker:true }];
     case 'slut': return [{ t:'Spela igen', k:{ act:'again' }, saker:true }];
   }
@@ -257,30 +356,54 @@ const VYER = {
       <div class="kod"><div>Adress<b>${esc(adr)}</b></div><div>Kod<b>${esc(i.kod)}</b></div></div></div></div>`;
   },
   start(){
+    if (L.snabb) return VYER.knappar();
     return `${topp('')}<div class="panel in"><h1>${L.jul ? 'God jul! ' : ''}Vilka är med och spelar?</h1>
-      <div class="namn">${L.spelare.map(s => `<span>${esc(s.n)}</span>`).join('')}</div>
+      <div class="namn">${L.spelare.map(s => `<span>${s.fig ? figurSvg(s.fig, 'glad') : ''}${esc(s.n)}</span>`).join('')}</div>
       <p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'}. Flest poäng vinner. Starta spelet på telefonen${kanFjarr() ? ' eller med OK på fjärrkontrollen' : ''}.</p>${valHTML()}</div>`;
   },
   plan(){
     const v = L.spelare.find(s => s.roll === 'svarar'), tagna = new Set(L.plan.tagna);
     const m = fjarrPa && !L.plan.klar ? kursor() : null;
-    let h = `${topp(L.omgang)}<div class="${L.plan.klar ? 'klar' : 'tur'}">${L.plan.klar ? '<div class="tur">' : ''}${L.plan.klar ? `<b>${L.plan.sista ? 'Sista omgången är klar! Vem vann?' : esc(L.omgang) + ' är klar!'}</b>` : `<b>${esc(v.n)}</b> väljer ruta och svarar`}</div>${L.plan.klar ? valHTML() + '</div>' : ''}<div class="plan in">`;
+    let h = `${topp(L.omgang)}<div class="${L.plan.klar ? 'klar' : 'tur'}">${L.plan.klar ? '<div class="tur">' : ''}${L.plan.klar ? `<b>${L.plan.sista ? 'Sista omgången är klar! Vem vann?' : esc(L.omgang) + ' är klar!'}</b>` : `<b>${esc(v.n)}</b> ${L.snabb ? 'väljer ruta' : 'väljer ruta och svarar'}`}</div>${L.plan.klar ? valHTML() + '</div>' : ''}<div class="plan in">`;
     L.plan.kat.forEach(k => { h += `<div class="kat${k.length > 16 ? ' lang' : ''}">${esc(k)}</div>`; });
     L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}${m && m.c === c && m.r === r ? ' mal' : ''}">${t ? '' : p}</div>`; }));
     return h + '</div>' + stolar();
   },
   dubbel(){
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(L.fraga.kat)}</span><span>${L.fraga.poang} poäng</span></div>
-      <div class="mitt cent"><div class="stor">Dubbel!</div><p class="vem">Rätt svar ger <b>${esc(L.fraga.svarar)}</b> dubbla poäng.</p>${valHTML()}</div></div>${stolar()}`;
+      <div class="mitt cent"><div class="stor">Dubbel!</div><p class="vem">Rätt svar ger ${L.fraga.svarar ? `<b>${esc(L.fraga.svarar)}</b> ` : ''}dubbla poäng.</p>${valHTML()}</div></div>${stolar()}`;
+  },
+  over(){
+    const o = L.over, s = L.spelare.find(x => x.roll === 'svarar');
+    return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(L.fraga.kat)}</span><span>${L.fraga.poang} poäng</span></div>
+      <div class="mitt cent"><div class="stor mindre" style="text-align:center">Överraskning!</div>${figHTML(s, o.text ? 'glad' : '').replace('class="fig', 'style="width:11rem" class="fig')}
+      <div class="q l">${esc(o.text || o.fraga)}</div>${ropHTML(o.rop)}</div>${valHTML()}</div>${stolar()}`;
+  },
+  stallning(){
+    return `${topp(L.omgang)}<div class="stallning in"><h1>${esc(L.omgang)} är klar! Så här ligger ni till.</h1>${listaHTML(L.spelare.slice().sort((a, b) => b.p - a.p))}${valHTML()}</div>`;
+  },
+  /* Alla spelare skannar koden, väljer sitt namn och får en knapp på sin telefon. */
+  knappar(){
+    const i = info(), adr = i.knappkod ? `http://${i.ip}:${i.port}/?k=${i.knappkod}` : '';
+    return `${topp(L.omgang || '')}<div class="anslut in"><div class="panel"><h1>Snabbast på knappen</h1>
+      <p>${adr ? 'Skanna koden med telefonens kamera och välj ditt namn. Alla ska vara på samma wifi som tv:n.' : 'Installera den nya tv-appen med Downloader, så får alla en knapp på sin egen telefon: <b>mwennberg8.github.io/spel/tv.apk</b>'}</p>
+      <div class="namn">${L.spelare.map((s, n) => `<span class="${medKnapp.includes(n) ? 'med' : ''}">${s.fig ? figurSvg(s.fig, medKnapp.includes(n) ? 'glad' : '') : ''}${esc(s.n)}</span>`).join('')}</div>
+      ${L.vy === 'start' ? `<p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'}. Starta spelet på telefonen när alla är med.</p>` : ''}${L.vy === 'start' ? valHTML() : ''}</div>
+      ${adr ? `<div><div class="qr">${qrSvg(adr)}</div><div class="adr">${esc(adr.slice(7))}</div></div>` : ''}</div>`;
   },
   fraga(){
     const q = L.fraga;
+    if (q.bild) return `${topp(L.omgang)}<div class="kort bildkort in"><div class="meta"><span>${esc(q.kat)}</span><span>Rutan är värd ${q.bild.varde}</span></div>
+      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="q">${esc(q.q)}</div>${q.a ? svarHTML(q.a, '') + fotoHTML(q.bild.foto) : ledtradHTML(q.ledtrad) + `<div class="bildpoang"><span class="bildp">${q.bild.poang || ''}</span><small>${q.bild.poang ? 'poäng om svaret är rätt' : 'poäng just nu'}</small></div>`}
+      ${q.a ? `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : vemHTML(q)}${valHTML()}</div></div>${tidHTML()}</div>${stolar()}`;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng</span></div>
       <div class="mitt">${q.barn || q.ledtrad ? `<div>${q.barn ? '<span class="marke barn">Barnfråga</span> ' : ''}${q.ledtrad ? '<span class="marke">Joker: hälften av bokstäverna</span>' : ''}</div>` : ''}
-      <div class="q${storlek(q.q, 70, 120, 200)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}${q.a ? svarHTML(q.a, q.fakta) + `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`}</div>${valHTML()}${tidHTML()}</div>${stolar()}`;
+      <div class="q${storlek(q.q, 70, 120, 200)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}${q.a ? svarHTML(q.a, q.fakta) + `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : vemHTML(q)}</div>${valHTML()}${tidHTML()}</div>${stolar()}`;
   },
   stold(){
     const q = L.fraga;
+    if (q.bild) return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
+      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="stor mindre">Stöld!</div>${q.a ? svarHTML(q.a) + fotoHTML(q.bild.foto) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : ledtradHTML(q.ledtrad) + `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div></div>${valHTML()}</div>${stolar()}`;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
       <div class="mitt"><div class="stor mindre">Stöld!</div><div class="q${storlek(q.q, 0, 90, 170)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}
       ${q.a ? svarHTML(q.a) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div>${valHTML()}</div>${stolar()}`;
@@ -288,19 +411,17 @@ const VYER = {
   resultat(){
     const r = L.res;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(r.kat)}</span><span></span></div>
-      <div class="mitt"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>
-      <div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>${svarHTML(r.a, r.fakta)}</div></div>${stolar()}`;
+      ${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
+      ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`;
   },
   slut(){
     const o = L.spelare.map(s => s).sort((a, b) => b.p - a.p);
     const vinnare = o.filter(s => s.p === o[0].p), langst = Math.max(...vinnare.map(s => s.n.length));
     const st = vinnare.length > 3 ? ' xl' : vinnare.length > 1 || langst > 12 ? ' l' : langst > 8 ? ' m' : '';
-    let pos = 0;
-    return `${topp('Slutställning')}<div class="vinst in"><div class="segrare">${POKAL}
+    return `${topp('Slutställning')}<div class="vinst in"><div class="segrare${o[0].fig ? ' medpodie' : ''}">${o[0].fig ? podieHTML(o) : POKAL}
       <div class="g">${L.jul ? 'God jul och grattis' : 'Grattis'}</div><div class="v${st}">${vinnare.map(s => esc(s.n)).join('<br>')}</div>
       <div class="p">${vinnare.length > 1 ? 'Delad seger med' : 'Vinner med'} ${o[0].p} poäng</div>${valHTML()}</div>
-      <div class="lista${o.length > 5 ? ' tat' : ''}">${o.map((s, i) => { if (!i || s.p !== o[i - 1].p) pos = i + 1;
-        return `<div class="plats${pos === 1 ? ' p1' : ''}"><span class="pos">${pos}:a</span><span class="pn">${esc(s.n)} <small>${s.ratt} rätt</small></span><span class="ps">${s.p}</span></div>`; }).join('')}</div></div>`;
+      ${listaHTML(o)}</div>`;
   }
 };
 
@@ -315,26 +436,55 @@ function qrSvg(text){
 }
 
 function rita(){
-  let vy = L ? L.vy : 'vanta';
-  if (vy === 'plan' && L.res && Date.now() < resSlut) vy = 'resultat';
+  const vy = visadVy();
   if (!VYER[vy]) return;
   fest(vy === 'slut');
   const h = VYER[vy]();
   if (h !== ritat) {
     /* Bara byte av vy tonas in. Ett nytt poängtal eller en använd ruta ska inte få allt att blinka. */
-    const nyckel = vy + '|' + (L && L.fraga ? L.fraga.q || '' : '') + '|' + (vy === 'resultat' ? L.res.id : '');
+    const nyckel = vy + '|' + (L && L.fraga ? L.fraga.q || '' : '') + '|' + (vy === 'resultat' ? L.res.id : '') + '|' + (L && L.fraga && L.snabb ? L.fraga.forst + '-' + L.fraga.sparr.length : '') + '|' + (vy === 'over' ? !!L.over.text : '');
     ruta.classList.toggle('byte', nyckel !== vyNyckel);
     vyNyckel = nyckel; ritat = h; ruta.innerHTML = h;
-    malaKlocka(); passa();      /* sekunderna tar plats, så de ska stå där först */
-  } else malaKlocka();
+    malaKlocka(); malaBild(); raknaUpp(); passa();      /* sekunderna tar plats, så de ska stå där först */
+  } else { malaKlocka(); malaBild(); }
 }
 
 /* En ovanligt lång fråga eller fakta krymps tills allt ryms på kortet. */
 function passa(){
   const m = ruta.querySelector('.mitt'); if (!m) return;
+  m.classList.add('mats');      /* mät utan pågående rörelser, de ändrar höjden */
   for (let z = 1; z >= .5; z -= .05) { for (const e of m.children) e.style.zoom = z; if (m.scrollHeight <= m.clientHeight) break; }
+  m.classList.remove('mats');
 }
 if (document.fonts) document.fonts.ready.then(passa);
+
+/* Bildfrågan blir skarpare med klockan. Svaret visas alltid med skarp bild. */
+let bildTid = 0;
+function malaBild(){
+  const c = document.getElementById('bildc'); if (!c || !L) return;
+  const res = visadVy() === 'resultat', b = res ? L.res.bild : L.fraga && L.fraga.bild; if (!b) return;
+  const left = b.poang ? b.left : klocka.left, dur = b.dur || klocka.dur;
+  Bild.rita(c, 'bild/' + b.fil, res || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
+  if (!res && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
+}
+Bild.narKlar(() => malaBild());
+
+/* Poängen räknas upp i stället för att bara bytas. visat = det som står på tv:n just nu. */
+let visat = [], raknarRaf = 0;
+function raknaUpp(){
+  cancelAnimationFrame(raknarRaf);
+  const mot = L ? L.spelare.map(s => s.p) : [];
+  if (!L || !L.drama || visat.length !== mot.length) { visat = mot; return; }
+  const fran = visat.slice(), start = performance.now();
+  if (fran.every((p, i) => p === mot[i])) return;
+  const steg = nu => {
+    const t = Math.max(0, Math.min(1, (nu - start) / 1100)), e = 1 - Math.pow(1 - t, 3);
+    visat = mot.map((m, i) => t >= 1 ? m : Math.round((fran[i] + (m - fran[i]) * e) / 10) * 10);
+    ruta.querySelectorAll('.tal').forEach(x => { const i = +x.dataset.i; x.textContent = visat[i]; x.classList.toggle('upp', t < 1 && mot[i] > fran[i]); x.classList.toggle('ned', t < 1 && mot[i] < fran[i]); });
+    if (t < 1) raknarRaf = requestAnimationFrame(steg);
+  };
+  steg(start);
+}
 
 /* Klockan går på tv:n själv och rättas bara när telefonen säger något annat. */
 function stallKlocka(t){
@@ -350,6 +500,7 @@ function ticka(nu){
   const forr = Math.ceil(klocka.left);
   klocka.left = Math.max(0, klocka.left - (nu - klocka.last) / 1000); klocka.last = nu;
   malaKlocka();
+  if (nu - bildTid > 90 || klocka.left <= 0) { bildTid = nu; malaBild(); }
   if (klocka.left <= 0) { klocka.run = false; ljud('tidslut'); return; }
   if (klocka.left <= 5 && forr !== Math.ceil(klocka.left)) ljud('tick');
   klocka.raf = requestAnimationFrame(ticka);
@@ -395,16 +546,34 @@ window.visaLage = function(json, gammalt){
   if (!gammalt) sistLage = Date.now();
   let n; try { n = typeof json === 'string' ? JSON.parse(json) : json; } catch(e) { return; }
   if (!n || typeof n !== 'object') return;
-  if (n.vy === 'vanta') { L = null; resId = null; stallKlocka(null); rita(); return; }      /* telefonen kopplade från */
+  if (n.vy === 'vanta') { L = null; resId = null; visat = []; stallKlocka(null); rita(); skickaKnappar(); return; }      /* telefonen kopplade från */
   nyVersion(n.app);
-  L = n; jul(!!L.jul);
+  L = n; jul(!!L.jul); (L.forladda || []).forEach(f => Bild.hamta('bild/' + f));
   if (L.ljud && L.ljud.id !== ljudId) { ljudId = L.ljud.id; if (!gammalt) ljud(L.ljud.namn); }
   /* Svaret på förra frågan ligger kvar en stund, sedan kommer spelplanen fram av sig själv. */
   if (!L.res) { resId = null; resSlut = 0; }
   else if (L.res.id !== resId) { resId = L.res.id; resSlut = Date.now() + L.res.sek * 1000; clearTimeout(resTimer); resTimer = setTimeout(rita, L.res.sek * 1000 + 50); }
   stallKlocka(L.timer);
-  rita();
+  rita(); skickaKnappar();
 };
+
+/* Snabbast på knappen. Tv-appen lämnar ut läget till spelarnas telefoner, som bara får veta
+   namnen, om det går att trycka och vem som var först. */
+let knappSkickat = '', medKnapp = [];
+function skickaKnappar(){
+  if (!app || !app.knappar) return;
+  const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && q.oppen);
+  const nyckel = oppen ? L.nyckel : '';
+  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], slut:L.vy === 'slut' });
+  if (json === knappSkickat) return;
+  knappSkickat = json; app.knappar(nyckel, json);
+}
+if (app && app.knappsida) fetch('knapp.html', { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(h => { if (h) app.knappsida(h); }).catch(() => {});
+setInterval(() => {
+  if (!L || !L.snabb || !app || !app.kopplade) return;
+  let m; try { m = JSON.parse(app.kopplade()); } catch(e) { return; }
+  if (Array.isArray(m) && m.join() !== medKnapp.join()) { medKnapp = m; rita(); }
+}, 1000);
 
 rita();
 /* Laddas sidan om mitt i ett spel har appen kvar det senaste läget. */
