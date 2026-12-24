@@ -1,0 +1,21 @@
+# Frågekampen på tv:n
+
+Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara på telefonen tills frågan är avgjord.
+
+- `index.html` – tv-vyn. Ritar det läge telefonen skickar (`visaLage(json)`). Ligger på webben, så ändringar syns på tv:n utan att appen installeras om.
+- `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
+- `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv).
+
+## Så pratar de med varandra
+
+Telefonen gör `POST http://<tv-ip>:8765/lage?k=<kod>` med hela läget vid varje ändring och var femte sekund. Det går direkt på hemnätet, utan Homey och utan någon tjänst på nätet. Tv:n skickar inget tillbaka.
+
+- Från en https-sida kräver det **Chrome 142+** (Local Network Access). Chrome frågar en gång om lov. Safari på iPhone kan inte.
+- QR-koden på tv:n är `https://mwennberg8.github.io/spel/?tv=192.168.50.61-K7PD`. Koden slumpas när appen installeras.
+- Servern godtar bara anrop från `https://mwennberg8.github.io` med rätt kod.
+- `tvLageData()` i spelets `index.html` bygger läget. Lägg aldrig svaret där innan det får synas; `e2e.js` kontrollerar det.
+
+## Ny version av tv-appen
+
+Behövs bara när något i `app/` ändras. Höj `versionCode` och `versionName` i `AndroidManifest.xml` och bygg med samma nyckel som förut. Nyckeln ligger inte i repot utan i projektets filer (`fragekampen-tv/`). Med en annan nyckel måste den gamla appen avinstalleras först.

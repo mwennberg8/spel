@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frågekampen på tv:n</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Tv-vyn för Frågekampen. Visas av Google TV-appen (tv/app) och styrs helt av telefonen.
+   Alla mått är i rem: 1rem = 1 % av bildbredden, så vyn ser likadan ut på alla tv-apparater.
+   5 % luft runt om, för tv-apparater som skär i kanterna. */
+:root{
+  --felt:#0f2a26; --felt-2:#16362f; --felt-3:#1f4a41; --line:#2c564c;
+  --card:#f1e4c3; --card-ink:#2b2014; --brass:#d9a845; --coral:#ec6a4c;
+  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --card-edge:#b89c62; --card-label:#7a5a24;
+  --f-display:'Bungee','Impact','Arial Black',system-ui,sans-serif;
+  --f-body:'Figtree',system-ui,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{font-size:min(1vw,1.7778vh);background:var(--felt)}
+body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);line-height:1.25;cursor:none;
+  background:radial-gradient(ellipse 80% 55% at 50% -5%,var(--felt-3) 0%,transparent 70%) var(--felt);display:flex;align-items:center;justify-content:center}
+#ruta{width:100rem;height:56.25rem;padding:2.6rem 4.6rem;display:flex;flex-direction:column;gap:1.5rem;position:relative}
+#ruta.byte > .in{animation:in .32s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+
+.topp{display:flex;align-items:baseline;justify-content:space-between;gap:2rem;flex:0 0 auto}
+.brand{font-family:var(--f-display);font-size:2.5rem;color:var(--brass);line-height:1}
+.omg{font-family:var(--f-display);font-size:2rem;line-height:1}
+.tur{font-size:2.1rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tur b{color:var(--brass);font-weight:800}
+
+/* Spelplanen */
+.plan{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:5rem repeat(5,minmax(0,1fr));gap:.7rem}
+.kat{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
+  font-size:1.55rem;line-height:1.1;border-bottom:.3rem solid var(--brass);padding:.2rem .3rem;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+.kat.lang{font-size:1.25rem}
+.cell{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--card-ink);border-radius:.8rem;
+  font-family:var(--f-display);font-size:2.9rem;line-height:1;box-shadow:0 .3rem 0 var(--card-edge);font-variant-numeric:tabular-nums}
+.cell.tagen{background:transparent;box-shadow:none;border:.12rem dashed var(--line)}
+
+/* Spelarna */
+.stolar{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8rem}
+.stol{background:var(--felt-2);border:.15rem solid var(--line);border-radius:1rem;padding:.6rem 1rem .7rem;min-width:0}
+.stol.svarar{border-color:var(--brass);box-shadow:0 0 0 .15rem var(--brass)}
+.stol.fragar{border-style:dashed;border-color:var(--muted)}
+.stol .lbl{font-size:1.15rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);height:1.4rem;line-height:1.2}
+.stol.svarar .lbl{color:var(--brass)}
+.stol .nm{font-size:1.75rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stol .sc{font-family:var(--f-display);font-size:2.4rem;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:.6rem}
+.stol .sc.neg{color:var(--coral)}
+.stolar.manga .stol{padding-inline:.7rem}
+.stolar.manga .nm{font-size:1.45rem}
+.stolar.manga .sc{font-size:1.9rem}
+.jok{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;border-radius:.4rem;background:var(--brass);color:var(--card-ink);font-size:1.15rem}
+.jok.slut{background:transparent;color:var(--muted);border:.1rem dashed var(--line)}
+
+/* Frågekortet */
+.kort{flex:1 1 auto;min-height:0;background:var(--card);color:var(--card-ink);border-radius:1.8rem;padding:2.4rem 3.4rem;display:flex;flex-direction:column;gap:1.4rem;box-shadow:0 1.2rem 3.5rem rgba(0,0,0,.45)}
+.meta{display:flex;justify-content:space-between;gap:2rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:1.7rem;color:var(--card-label)}
+.mitt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
+.q{font-weight:800;font-size:4.6rem;line-height:1.14;text-wrap:balance;overflow-wrap:anywhere}
+.q.m{font-size:3.7rem}.q.l{font-size:3rem}.q.xl{font-size:2.4rem}
+.vem{font-size:2rem;font-weight:600}
+.vem b{font-weight:800}
+.tid{display:flex;align-items:center;gap:1.8rem;flex:0 0 auto}
+.spar{flex:1;height:1.5rem;border-radius:99px;background:#d9c9a3;overflow:hidden}
+.fyll{height:100%;width:100%;background:var(--felt-3);transform-origin:left;will-change:transform}
+.fyll.brattom{background:var(--coral)}
+.sek{font-family:var(--f-display);font-size:4rem;line-height:1;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.sek.brattom{color:#c23f22}
+.marke{display:inline-block;background:var(--brass);color:var(--card-ink);border-radius:.6rem;padding:.3rem .9rem;font-weight:800;font-size:1.6rem}
+.marke.barn{background:var(--good)}
+.stor{font-family:var(--f-display);color:#c23f22;font-size:9rem;line-height:1;text-align:center}
+.stor.mindre{font-size:5rem;text-align:left}
+.cent{align-items:center;text-align:center}
+.svar{background:var(--felt);color:var(--ink);border-radius:1.2rem;padding:1.4rem 2rem;font-size:3.6rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.svar.l{font-size:2.5rem}
+.svar span{display:block;font-size:1.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:.3rem}
+.fakta{font-size:2rem;line-height:1.35;border-left:.5rem solid var(--brass);padding-left:1.4rem}
+.fakta.l{font-size:1.65rem}
+.dom{font-family:var(--f-display);font-size:3.4rem;line-height:1.05}
+.dom.ratt{color:#256b36}.dom.fel{color:#c23f22}
+
+/* Mörka paneler: start, final, slut */
+.panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2rem}
+.panel h1{font-family:var(--f-display);font-weight:400;font-size:5rem;line-height:1.05;color:var(--brass);text-wrap:balance}
+.panel p{font-size:2.3rem;max-width:34em}
+.panel .dov{color:var(--muted)}
+.namn{display:flex;flex-wrap:wrap;gap:1rem}
+.namn span{background:var(--felt-2);border:.15rem solid var(--line);border-radius:1rem;padding:.8rem 1.6rem;font-size:2.4rem;font-weight:800}
+.plats{display:grid;grid-template-columns:7rem minmax(0,1fr) auto;align-items:center;gap:1.4rem;background:var(--felt-2);border:.15rem solid var(--line);border-radius:1.2rem;padding:.9rem 2rem;font-size:2.4rem;font-weight:800}
+.plats .pos,.plats .ps{font-family:var(--f-display);font-weight:400}
+.plats .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plats small{font-size:1.6rem;font-weight:600;opacity:.75}
+.plats.p1{background:var(--brass);border-color:var(--brass);color:var(--card-ink);font-size:3.2rem}
+.lista{display:flex;flex-direction:column;gap:.8rem}
+.lista.tat{gap:.5rem}.lista.tat .plats{padding-block:.4rem;font-size:1.9rem}.lista.tat .plats.p1{font-size:2.5rem}
+.dommar{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
+.dommar div{display:flex;justify-content:space-between;gap:1rem;background:var(--felt-2);border:.15rem solid var(--line);border-radius:1rem;padding:.7rem 1.4rem;font-size:1.8rem;font-weight:800}
+.dommar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dommar .j{border-color:var(--good)}.dommar .j b{color:var(--good)}
+.dommar .x{border-color:var(--coral)}.dommar .x b{color:var(--coral)}
+
+/* Väntar på telefonen */
+.koppla{flex:1 1 auto;display:grid;grid-template-columns:27rem minmax(0,1fr);gap:5rem;align-items:center}
+.qr{background:#fff;border-radius:1.6rem;padding:1.6rem;width:27rem;height:27rem;display:flex}
+.qr svg{width:100%;height:100%;display:block}
+.koppla h1{font-family:var(--f-display);font-weight:400;font-size:4.2rem;line-height:1.05;color:var(--brass);margin-bottom:1.8rem}
+.koppla ol{padding:0;list-style:none;display:flex;flex-direction:column;gap:1.1rem;font-size:2.1rem}
+.kod{margin-top:2.2rem;display:flex;gap:3.5rem;font-size:1.6rem;color:var(--muted);font-weight:600}
+.kod b{display:block;font-family:var(--f-display);font-weight:400;font-size:2.7rem;color:var(--ink);letter-spacing:.04em}
+
+/* Jultema, styrs av telefonen */
+html.jul{--felt:#0c2216;--felt-2:#13301f;--felt-3:#1d4a2c;--line:#2e5a3b;--brass:#f0c75e;--coral:#e0443a;--card:#fbf5e8;--card-edge:#c8352c;--card-label:#a3261f;--muted:#b4c9b8}
+html.jul .brand::before{content:'★ '}
+html.jul .kat{border-bottom-color:var(--coral)}
+#sno{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#sno i{position:absolute;top:-4rem;color:#fff;font-style:normal;opacity:.45;animation:sno linear infinite;will-change:transform}
+@keyframes sno{to{transform:translate3d(var(--dx),64rem,0)}}
+</style>
+</head>
+<body>
+<div id="ruta"></div>
+<div id="sno" aria-hidden="true"></div>
+<script src="qr.js"></script>
+<script>
+/* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
+   Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
+const SPEL = 'https://mwennberg8.github.io/spel/';
+const app = window.TvApp || null;
+const ruta = document.getElementById('ruta');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L = null;                 /* senaste läget från telefonen */
+let ritat = '', vyNyckel = '';
+let resId = null, resSlut = 0, resTimer = 0;
+const klocka = { dur:30, left:0, run:false, last:0, raf:0, pep:false };
+
+const storlek = (t, m, l, xl) => { const n = String(t || '').length; return n > xl ? ' xl' : n > l ? ' l' : n > m ? ' m' : ''; };
+const topp = hoger => `<div class="topp"><span class="brand">Frågekampen</span><span class="omg">${esc(hoger)}</span></div>`;
+
+function stolar(){
+  const m = L.spelare.length > 5 ? ' manga' : '';
+  return `<div class="stolar${m}">${L.spelare.map(s => `<div class="stol ${s.roll || ''}">
+    <div class="lbl">${s.roll === 'svarar' ? 'Svarar' : s.roll === 'fragar' ? 'Frågar' : ''}</div>
+    <div class="nm">${esc(s.n)}</div>
+    <div class="sc${s.p < 0 ? ' neg' : ''}">${s.p}${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
+}
+function tidHTML(){
+  return L.timer ? '<div class="tid"><div class="spar"><div class="fyll" id="fyll"></div></div><div class="sek" id="sek"></div></div>' : '';
+}
+const svarHTML = (a, fakta) => `<div class="svar${String(a).length > 45 ? ' l' : ''}"><span>Svar</span>${esc(a)}</div>${fakta ? `<p class="fakta${fakta.length > 170 ? ' l' : ''}">${esc(fakta)}</p>` : ''}`;
+
+const VYER = {
+  vanta(){
+    const i = info();
+    if (!i.ip) return `${topp('')}<div class="panel in"><h1>Tv:n har inget nätverk</h1><p>Anslut tv:n till samma wifi som telefonen. Sidan uppdateras av sig själv.</p></div>`;
+    const adr = i.ip + (i.port === 8765 ? '' : ':' + i.port);
+    return `${topp('')}<div class="koppla in"><div class="qr">${qrSvg(SPEL + '?tv=' + adr + '-' + i.kod)}</div>
+      <div><h1>Koppla telefonen</h1>
+      <ol><li>Rikta telefonens kamera mot rutan och öppna länken.</li><li>Tillåt att spelet ansluter till enheter på det lokala nätverket.</li><li>Spela. Telefonen är fjärrkontroll och visar svaren.</li></ol>
+      <div class="kod"><div>Adress<b>${esc(adr)}</b></div><div>Kod<b>${esc(i.kod)}</b></div></div></div></div>`;
+  },
+  start(){
+    return `${topp('')}<div class="panel in"><h1>${L.jul ? 'God jul! ' : ''}Vilka sitter vid bordet?</h1>
+      <div class="namn">${L.spelare.map(s => `<span>${esc(s.n)}</span>`).join('')}</div>
+      <p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'} och en final. Starta spelet på telefonen.</p></div>`;
+  },
+  plan(){
+    const f = L.spelare.find(s => s.roll === 'fragar'), v = L.spelare.find(s => s.roll === 'svarar'), tagna = new Set(L.plan.tagna);
+    let h = `${topp(L.omgang)}<div class="tur">${L.plan.klar ? `<b>${esc(L.omgang)} är klar!</b>` : `<b>${esc(v.n)}</b> väljer ruta och svarar · ${esc(f.n)} frågar`}</div><div class="plan in">`;
+    L.plan.kat.forEach(k => { h += `<div class="kat${k.length > 16 ? ' lang' : ''}">${esc(k)}</div>`; });
+    L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}">${t ? '' : p}</div>`; }));
+    return h + '</div>' + stolar();
+  },
+  dubbel(){
+    return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(L.fraga.kat)}</span><span>${L.fraga.poang} poäng</span></div>
+      <div class="mitt cent"><div class="stor">Dubbel!</div><p class="vem">Rätt svar ger <b>${esc(L.fraga.svarar)}</b> dubbla poäng.</p></div></div>${stolar()}`;
+  },
+  fraga(){
+    const q = L.fraga;
+    return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng</span></div>
+      <div class="mitt">${q.barn || q.bordet ? `<div>${q.barn ? '<span class="marke barn">Barnfråga</span> ' : ''}${q.bordet ? '<span class="marke">Joker: fråga bordet</span>' : ''}</div>` : ''}
+      <div class="q${storlek(q.q, 70, 120, 200)}">${esc(q.q)}</div><p class="vem"><b>${esc(q.svarar)}</b> svarar</p></div>${tidHTML()}</div>${stolar()}`;
+  },
+  stold(){
+    const q = L.fraga;
+    return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
+      <div class="mitt"><div class="stor mindre">Stöld!</div><div class="q${storlek(q.q, 0, 90, 170)}">${esc(q.q)}</div>
+      <p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p></div></div>${stolar()}`;
+  },
+  resultat(){
+    const r = L.res;
+    return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(r.kat)}</span><span></span></div>
+      <div class="mitt"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>
+      <div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>${svarHTML(r.a, r.fakta)}</div></div>${stolar()}`;
+  },
+  satsa(){
+    return `${topp('Final')}<div class="panel in"><h1>${esc(L.final.kat)}</h1>
+      <p>Alla svarar på finalfrågan. Skriv din insats i hemlighet på en lapp innan frågan visas.</p>
+      <p class="dov">Du får satsa upp till dina poäng, eller upp till 500 om du har mindre. Fel svar kostar insatsen.</p></div>${stolar()}`;
+  },
+  finalfraga(){
+    const f = L.final;
+    return `${topp('Final')}<div class="kort in"><div class="meta"><span>${esc(f.kat)}</span><span>Alla svarar</span></div>
+      <div class="mitt"><div class="q${storlek(f.q, f.barn ? 0 : 70, f.barn ? 70 : 120, 200)}">${esc(f.q)}</div>
+      ${f.barn ? `<div><span class="marke barn">Barnfråga till ${esc(f.barn.vem)}</span></div><div class="q l">${esc(f.barn.q)}</div>` : ''}</div>${tidHTML()}</div>${stolar()}`;
+  },
+  finalsvar(){
+    const f = L.final;
+    return `${topp('Final')}<div class="kort in"><div class="meta"><span>${esc(f.kat)}</span><span></span></div>
+      <div class="mitt"><div class="q${f.q.length > 110 || f.barn ? ' xl' : ' l'}">${esc(f.q)}</div>${svarHTML(f.a, f.barn ? '' : f.fakta)}
+      ${f.barn ? `<div class="q xl">${esc(f.barn.q)}</div><div class="svar l"><span>Svar till ${esc(f.barn.vem)}</span>${esc(f.barn.a)}</div>` : ''}</div></div>
+      <div class="dommar">${L.spelare.map((s, i) => { const r = f.res[i]; return `<div class="${r === true ? 'j' : r === false ? 'x' : ''}"><span class="n">${esc(s.n)}</span><b>${r === true ? '+' : r === false ? '−' : ''}${f.satsat[i]}</b></div>`; }).join('')}</div>`;
+  },
+  slut(){
+    const o = L.spelare.map(s => s).sort((a, b) => b.p - a.p);
+    const vinnare = o.filter(s => s.p === o[0].p).map(s => s.n).join(' och ');
+    let pos = 0;
+    return `${topp('Slutställning')}<div class="panel in" style="gap:1.6rem"><h1 style="font-size:4rem">${L.jul ? 'God jul och grattis' : 'Grattis'} ${esc(vinnare)}!</h1>
+      <div class="lista${o.length > 5 ? ' tat' : ''}">${o.map((s, i) => { if (!i || s.p !== o[i - 1].p) pos = i + 1;
+        return `<div class="plats${pos === 1 ? ' p1' : ''}"><span class="pos">${pos}:a</span><span class="pn">${esc(s.n)} <small>${s.ratt} rätt</small></span><span class="ps">${s.p}</span></div>`; }).join('')}</div></div>`;
+  }
+};
+
+function info(){
+  try { return app ? JSON.parse(app.info()) : { ip:'192.168.50.61', port:8765, kod:'K7PD' }; } catch(e) { return {}; }
+}
+function qrSvg(text){
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-kod"><path d="${d}" fill="#000"/></svg>`;
+}
+
+function rita(){
+  let vy = L ? L.vy : 'vanta';
+  if (vy === 'plan' && L.res && Date.now() < resSlut) vy = 'resultat';
+  if (!VYER[vy]) return;
+  const h = VYER[vy]();
+  if (h !== ritat) {
+    /* Bara byte av vy tonas in. Ett nytt poängtal eller en använd ruta ska inte få allt att blinka. */
+    const nyckel = vy + '|' + (L && L.fraga ? L.fraga.q || '' : '') + '|' + (vy === 'resultat' ? L.res.id : '');
+    ruta.classList.toggle('byte', nyckel !== vyNyckel);
+    vyNyckel = nyckel; ritat = h; ruta.innerHTML = h; passa();
+  }
+  malaKlocka();
+}
+
+/* En ovanligt lång fråga eller fakta krymps tills allt ryms på kortet. */
+function passa(){
+  const m = ruta.querySelector('.mitt'); if (!m) return;
+  for (let z = 1; z >= .5; z -= .05) { for (const e of m.children) e.style.zoom = z; if (m.scrollHeight <= m.clientHeight) break; }
+}
+if (document.fonts) document.fonts.ready.then(passa);
+
+/* Klockan går på tv:n själv och rättas bara när telefonen säger något annat. */
+function stallKlocka(t){
+  if (!t) { klocka.run = false; return; }
+  if (t.dur !== klocka.dur || t.run !== klocka.run || Math.abs(t.left - klocka.left) > .8) { klocka.dur = t.dur; klocka.left = t.left; }
+  if (t.left > 1) klocka.pep = false;
+  klocka.run = t.run && klocka.left > 0; klocka.last = performance.now();
+  cancelAnimationFrame(klocka.raf); if (klocka.run) klocka.raf = requestAnimationFrame(ticka);
+}
+function ticka(nu){
+  if (!klocka.run) return;
+  klocka.left = Math.max(0, klocka.left - (nu - klocka.last) / 1000); klocka.last = nu;
+  malaKlocka();
+  if (klocka.left <= 0) { klocka.run = false; if (!klocka.pep) { klocka.pep = true; pip(); } return; }
+  klocka.raf = requestAnimationFrame(ticka);
+}
+function malaKlocka(){
+  const f = document.getElementById('fyll'), s = document.getElementById('sek'); if (!f) return;
+  const brattom = klocka.left <= 5;
+  f.style.transform = `scaleX(${klocka.left / klocka.dur})`;
+  const t = klocka.left <= 0 ? 'Slut' : String(Math.ceil(klocka.left));
+  if (s.textContent !== t) s.textContent = t;
+  f.classList.toggle('brattom', brattom); s.classList.toggle('brattom', brattom);
+}
+let ljud = null;
+function pip(){
+  try {
+    ljud = ljud || new AudioContext();
+    const o = ljud.createOscillator(), g = ljud.createGain();
+    o.frequency.value = 330; o.type = 'square'; g.gain.value = .12;
+    o.connect(g); g.connect(ljud.destination); o.start(); o.stop(ljud.currentTime + .6);
+  } catch(e) {}
+}
+
+let julNu = false;
+function jul(pa){
+  if (pa === julNu) return; julNu = pa;
+  document.documentElement.classList.toggle('jul', pa);
+  document.getElementById('sno').innerHTML = pa ? Array.from({ length:16 }, () => {
+    const tid = 12 + Math.random() * 12;
+    return `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(1 + Math.random() * 1.4).toFixed(1)}rem;animation-duration:${tid.toFixed(1)}s;animation-delay:-${(Math.random() * tid).toFixed(1)}s;--dx:${(Math.random() * 6 - 3).toFixed(1)}rem">❄</i>`;
+  }).join('') : '';
+}
+
+window.visaLage = function(json){
+  let n; try { n = typeof json === 'string' ? JSON.parse(json) : json; } catch(e) { return; }
+  if (!n || typeof n !== 'object') return;
+  if (n.vy === 'vanta') { L = null; resId = null; stallKlocka(null); rita(); return; }      /* telefonen kopplade från */
+  L = n; jul(!!L.jul);
+  /* Svaret på förra frågan ligger kvar en stund, sedan kommer spelplanen fram av sig själv. */
+  if (!L.res) { resId = null; resSlut = 0; }
+  else if (L.res.id !== resId) { resId = L.res.id; resSlut = Date.now() + L.res.sek * 1000; clearTimeout(resTimer); resTimer = setTimeout(rita, L.res.sek * 1000 + 50); }
+  stallKlocka(L.timer);
+  rita();
+};
+
+rita();
+/* Laddas sidan om mitt i ett spel har appen kvar det senaste läget. */
+if (app) { try { const s = app.senaste(); if (s) window.visaLage(s); } catch(e) {} }
+/* Adressen kan ändras när tv:n vaknar eller byter nät. */
+setInterval(() => { if (!L) rita(); }, 4000);
+</script>
+</body>
+</html>
