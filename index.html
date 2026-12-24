@@ -228,6 +228,17 @@ td.lag{color:var(--coral);font-weight:800}
 .undo .ar{font-family:var(--f-display);font-size:18px;line-height:1}
 .undo .tx{font-weight:600;color:#5b5240;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(42vw,260px)}
 .qundo{align-self:flex-start;background:transparent;color:#6b5634;border:1px solid var(--card-edge);padding:6px 10px;font-size:14px;font-weight:700}
+/* Tv:n */
+.tvknapp{display:inline-flex;align-items:center;gap:7px}
+.tvknapp svg{width:19px;height:19px;display:block}
+.tvknapp.pa{color:var(--card-ink);background:var(--brass);border-color:var(--brass)}
+.tvknapp.pa:hover{color:var(--card-ink)}
+.tvknapp.fel{color:var(--coral);border-color:var(--coral)}
+.barahar{border:2px dashed var(--card-edge);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.steg{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+.steg code{font-family:var(--f-body);font-weight:800;color:var(--brass);overflow-wrap:anywhere}
+details.tvinst summary{cursor:pointer;font-weight:700;color:var(--brass);padding:6px 0}
+details.tvinst[open] summary{margin-bottom:8px}
 main{display:flex;flex-direction:column;gap:20px;min-width:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--felt-3);color:var(--ink);border:1px solid var(--brass);
   padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
@@ -743,7 +754,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1302,7 +1313,7 @@ function tick(now){
   if (!T.run) return;
   T.left = Math.max(0, T.left - (now - T.last)/1000); T.last = now;
   paintTimer();
-  if (T.left <= 0) { T.run = false; beep(); paintTimer(); return; }
+  if (T.left <= 0) { T.run = false; beep(); paintTimer(); tvSkicka(); return; }
   T.raf = requestAnimationFrame(tick);
 }
 function paintTimer(){
@@ -1316,6 +1327,162 @@ function paintTimer(){
 function timerHTML(){
   return `<div class="timer"><div class="track"><div class="fill" id="tfill"></div></div>
     <span class="secs" id="tsecs">${QSECS}</span><button class="tbtn" id="tbtn" data-act="timer">Pausa</button></div>`;
+}
+
+/* ===================== Tv:n ===================== */
+/* Telefonen är fjärrkontroll och tv:n visar en egen storbildsvy (tv/index.html).
+   Tv-appen (tv/app) lyssnar på hemnätet, och telefonen skickar hela läget dit vid
+   varje ändring och var femte sekund. Allt går direkt mellan telefonen och tv:n.
+   Från en https-sida kräver det Chrome 142 eller senare, som frågar en gång om
+   spelet får ansluta till enheter på det lokala nätverket.
+   Svaret skickas aldrig förrän det får synas på tv:n. */
+const TV_PORT = 8765, TV_APK = 'mwennberg8.github.io/spel/tv.apk';
+const TV_RESSEK = 15;          /* så länge ligger svaret kvar på tv:n innan spelplanen kommer fram */
+let TVK = lsGet('fk-tv', null);        /* { ip, port, kod, pa, sist } */
+let TVS = 'av', TVFEL = '';            /* av | ansl | ok | fel */
+let TVRES = null, tvResTimer = 0, tvMiss = 0, tvSander = false, tvIgen = false, tvLas = null, tvCtl = null;
+const tvPa = () => !!(TVK && TVK.pa);
+const tvLage = () => tvPa() && TVS === 'ok';
+function tvTolka(text){
+  const m = String(text || '').trim().toUpperCase().match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{2,5}))?-([A-Z0-9]{4})$/);
+  if (!m || !tvPrivat(m[1])) return null;
+  return { ip:m[1], port:+m[2] || TV_PORT, kod:m[3] };
+}
+/* Bara adresser på hemnätet (eller den egna enheten, för tester). */
+function tvPrivat(ip){
+  const d = ip.split('.').map(Number);
+  return d.every(x => x <= 255) && (d[0] === 10 || d[0] === 127 || (d[0] === 192 && d[1] === 168) || (d[0] === 172 && d[1] >= 16 && d[1] <= 31));
+}
+function tvSpara(){ lsSet('fk-tv', TVK); }
+function tvAnslut(k){
+  TVK = Object.assign({}, k, { pa:true, sist:Date.now() }); tvSpara();
+  TVS = 'ansl'; TVFEL = ''; tvMiss = 0;
+  if (tvCtl) tvCtl.abort();      /* ett försök mot en gammal adress ska inte stå i vägen */
+  render(true);
+}
+function tvKoppla(){
+  tvPost({ v:1, vy:'vanta' }, 3000).catch(() => {});
+  TVK.pa = false; tvSpara(); TVS = 'av'; TVFEL = ''; TVRES = null; tvVaken(); render(true);
+}
+async function tvPost(lage, ms){
+  const ctl = tvCtl = new AbortController(), tid = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(`http://${TVK.ip}:${TVK.port}/lage?k=${encodeURIComponent(TVK.kod)}`, {
+      method:'POST', cache:'no-store', signal:ctl.signal, body:JSON.stringify(lage),
+      targetAddressSpace: TVK.ip.startsWith('127.') ? 'loopback' : 'local' });
+    if (r.status === 403) throw felMed('kod', 'Koden stämmer inte. Skanna QR-koden på tv:n igen.');
+    if (!r.ok) throw felMed('svar', 'Tv:n svarade ' + r.status);
+  } finally { clearTimeout(tid); }
+}
+/* Ett anrop i taget. Ändras något under tiden skickas det nyaste läget direkt efter. */
+async function tvSkicka(){
+  if (!tvPa() || document.visibilityState === 'hidden') return;
+  if (tvSander) { tvIgen = true; return; }
+  tvSander = true; tvIgen = false;
+  const till = TVK;
+  try {
+    /* Första gången väntar Chrome på att någon trycker Tillåt, så då får det ta tid. */
+    const fragar = TVS !== 'ok' && await tvBehorighet() === 'prompt';
+    await tvPost(tvLageData(), fragar ? 60000 : 4000);
+    if (till === TVK && tvPa()) {
+      tvMiss = 0;
+      if (Date.now() - (TVK.sist || 0) > 60000) { TVK.sist = Date.now(); tvSpara(); }
+      if (TVS !== 'ok') { TVS = 'ok'; TVFEL = ''; if (VIEW === 'tv') VIEW = null; toast('Spelet visas på tv:n'); tvVaken(); render(true); }
+    }
+  } catch(e) {
+    if (till === TVK && tvPa()) {
+      tvMiss++;
+      /* Ett enstaka missat anrop ska inte byta läge mitt i en fråga. */
+      if (e.kod === 'kod' || TVS !== 'ok' || tvMiss >= 3) {
+        const nytt = e.kod === 'kod' ? e.message : await tvVarfor();
+        if (till === TVK && tvPa() && (TVS !== 'fel' || TVFEL !== nytt)) { TVS = 'fel'; TVFEL = nytt; tvVaken(); render(true); }
+      }
+    }
+  } finally {
+    tvSander = false;
+    if (tvIgen) tvSkicka();
+  }
+}
+async function tvBehorighet(){
+  try { return (await navigator.permissions.query({ name:'local-network' })).state; } catch(e) { return ''; }
+}
+async function tvVarfor(){
+  if (await tvBehorighet() === 'denied') return 'Chrome får inte ansluta till enheter på det lokala nätverket. Tillåt det i webbplatsinställningarna för spelet och försök igen.';
+  return 'Tv:n svarar inte. Kolla att Frågekampen är öppen på tv:n och att telefonen är på samma wifi.';
+}
+/* Skärmen hålls tänd medan telefonen är fjärrkontroll. */
+async function tvVaken(){
+  try {
+    if (tvLage() && document.visibilityState === 'visible') { if (!tvLas || tvLas.released) tvLas = await navigator.wakeLock.request('screen'); }
+    else if (tvLas) { const l = tvLas; tvLas = null; await l.release(); }
+  } catch(e) {}
+}
+/* Det som visas på tv:n när en fråga är avgjord: svaret och vem som fick poängen. */
+function tvResultat(rubrik, ratt){
+  if (!tvLage()) return;
+  const o = S.open, kat = curRound().cats[o.c], [q,a,id,egenKat] = o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : kat.q[o.r];
+  TVRES = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt };
+  clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, TV_RESSEK * 1000);
+}
+function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; render(true); }
+function tvLageData(){
+  const l = { v:1, jul:julAktiv(), rundor:antalRundor(), timer:null };
+  const o = S.open, bord = S.screen === 'board';
+  l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0],
+    roll: bord ? (i === ans() ? 'svarar' : i === S.turn ? 'fragar' : '') : '', joker: bord && regler().joker ? jokerKvar(i) : null }));
+  const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
+  if (S.screen === 'setup') l.vy = 'start';
+  else if (bord) {
+    l.omgang = curRound().name;
+    if (o) {
+      const kat = curRound().cats[o.c], [q,,,egenKat] = o.barn ? [o.barn.q,, , 'Barnfråga'] : kat.q[o.r], dbl = isDbl(o.c, o.r), pts = val(o.r) * (dbl ? 2 : 1);
+      l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'stold' ? 'stold' : 'fraga';
+      l.fraga = { kat: o.barn ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:S.names[ans()], fragar:S.names[S.turn] };
+      if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn, bordet:!!o.bordet });
+      if (o.phase === 'stold') Object.assign(l.fraga, { tjuv:S.names[tjuv()], halva:halva(pts) });
+      if (o.phase === 'q') l.timer = klockan();
+    } else {
+      l.vy = 'plan';
+      l.plan = { kat:curRound().cats.map(c => c.t), varden:[0,1,2,3,4].map(val), tagna:S.used[S.round], klar:roundDone() };
+      if (TVRES) l.res = TVRES;
+    }
+  } else if (S.screen === 'end') l.vy = 'slut';
+  else {
+    const f = S.game.final, b = S.finalBarn, vem = S.names.filter((n,i) => arBarn(i)).join(', ');
+    l.final = { kat:f.cat };
+    if (S.screen === 'final-bet') l.vy = 'satsa';
+    else if (S.screen === 'final-q') { l.vy = 'finalfraga'; l.final.q = f.q; if (b) l.final.barn = { vem, q:b.q }; l.timer = klockan(); }
+    else { l.vy = 'finalsvar'; Object.assign(l.final, { q:f.q, a:f.a, fakta:faktaFor(f.id), satsat:S.bets, res:S.fres }); if (b) l.final.barn = { vem, q:b.q, a:b.a }; }
+  }
+  return l;
+}
+const TVIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM1 18v3h3a3 3 0 0 0-3-3zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 1 10z"/></svg>';
+function tvKnappHTML(){
+  const kl = !tvPa() ? '' : TVS === 'ok' ? ' pa' : TVS === 'fel' ? ' fel' : '';
+  const t = !tvPa() ? 'Tv' : TVS === 'ok' ? 'På tv:n' : TVS === 'fel' ? 'Tv svarar inte' : 'Ansluter…';
+  return `<button class="ghost tvknapp${kl}" data-act="view" data-v="tv" title="Visa spelet på tv:n">${TVIKON}${t}</button>`;
+}
+function tvHTML(){
+  const k = TVK || {}, adr = k.ip ? k.ip + (k.port === TV_PORT ? '' : ':' + k.port) : '';
+  const installera = `<details class="tvinst"${k.ip ? '' : ' open'}><summary>Första gången: installera tv-appen</summary><ol class="steg">
+      <li>Installera appen <b>Downloader</b> från Play Butik på tv:n.</li>
+      <li>Ge Downloader lov att installera appar. Det brukar ligga under Inställningar, Appar, Säkerhet och begränsningar, Okända källor.</li>
+      <li>Öppna Downloader, skriv <code>${TV_APK}</code> och välj Installera.</li></ol></details>`;
+  if (tvPa() && TVS === 'ok') return `<section class="panel"><h2>Spelet visas på tv:n</h2>
+    <p class="note good" role="status">Ansluten till ${esc(adr)}</p>
+    <p class="note">Telefonen är fjärrkontroll. När en fråga öppnas ser du svaret direkt här, men på tv:n syns det först när du har tryckt Rätt eller Fel.</p>
+    <div class="row"><button class="cta" data-act="view" data-v="">Till spelet</button><button class="ghost" data-act="tvbort">Koppla från tv:n</button></div></section>`;
+  return `<section class="panel"><h2>Spela på tv:n</h2>
+    ${tvPa() && TVS === 'ansl' ? '<p class="note" role="status">Ansluter till tv:n. Frågar Chrome om enheter på det lokala nätverket, välj <b>Tillåt</b>.</p>' : ''}
+    ${tvPa() && TVS === 'fel' ? `<p class="note warn" role="status">${esc(TVFEL)}</p>` : ''}
+    ${k.ip ? `<div class="row"><button class="cta" data-act="tvigen">${tvPa() ? 'Försök igen' : 'Anslut till tv:n'}</button>${tvPa() ? '<button class="ghost" data-act="tvbort">Spela utan tv</button>' : ''}</div>` : ''}
+    <ol class="steg"><li>Öppna <b>Frågekampen</b> på tv:n. Telefonen ska vara på samma wifi.</li>
+      <li>Rikta telefonens kamera mot QR-koden på tv:n och öppna länken.</li></ol>
+    <h3>Eller skriv av det som står på tv:n</h3>
+    <div class="fields"><label class="field" for="tv-ip">Adress<input id="tv-ip" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(adr)}" placeholder="192.168.50.61"></label>
+      <label class="field" for="tv-kod">Kod<input id="tv-kod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" value="${esc(k.kod || '')}" placeholder="K7PD"></label></div>
+    <div class="row"><button class="ghost" data-act="tvskriv">Anslut med koden</button></div>
+    ${installera}</section>`;
 }
 
 /* ===================== Rendering ===================== */
@@ -1395,6 +1562,7 @@ function boardHTML(){
     h += `<button class="cell${u?' used':''}" id="cell-${c}-${r}" ${u?'disabled aria-label="Använd"':`data-act="cell" data-c="${c}" data-r="${r}" aria-label="${esc(R.cats[c].t)} för ${val(r)}"`}>${u?'':val(r)}</button>`;
   }
   h += `</section>`;
+  if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
   if (roundDone()) h += `<div class="banner"><p>${R.name} är klar!</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
   return h + seatsHTML(true);
 }
@@ -1490,21 +1658,25 @@ function modalHTML(){
       <button class="cta coral" data-act="dblgo">Visa frågan</button></div>`;
   } else {
     body = `<p class="qtext">${esc(q)}</p>`;
+    const doma = `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pts}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
+    const slang = D.slangda.has(id)
+        ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
+        : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
+    const barahar = tvLage() ? `<div class="barahar"><p class="who">Syns bara här, inte på tv:n</p>${svarHTML(q, a, id)}</div>` : '';
     if (o.phase === 'q') {
-      body += timerHTML() + `<div class="row"><button class="cta" data-act="reveal">Visa svaret</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
+      body += timerHTML() + (tvLage() ? barahar + doma
+        : `<div class="row"><button class="cta" data-act="reveal">Visa svaret</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
       if (jokerKvar(ans()) && !o.bordet) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="bordet">Fråga bordet</button></div>`;
+      if (tvLage()) body += slang;
     } else if (o.phase === 'stold') {
       const t = esc(S.names[tjuv()]), h = halva(pts);
       body += `<div class="stold"><p class="big">Stöld!</p>
         <p>${who} svarade fel. <b>${t}</b> får försöka för <b>${h}</b> poäng.</p>
-        <p class="who">Läs inte upp svaret ännu</p></div>
+        <p class="who">Läs inte upp svaret ännu</p></div>${barahar}
         <div class="row"><button class="pbtn" data-act="stold" data-v="1">Rätt, +${h} till ${t}</button><button class="pbtn alt" data-act="stold" data-v="0">Fel</button></div>`;
     } else {
-      body += svarHTML(q, a, id);
-      body += `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pts}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
-      body += D.slangda.has(id)
-        ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
-        : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
+      body += barahar || svarHTML(q, a, id);
+      body += doma + slang;
     }
   }
   const angra = UNDO.length ? `<button class="qundo" data-act="undo" title="Ångra: ${esc(UNDO[UNDO.length-1].l)}">↶ Ångra</button>` : '';
@@ -1650,7 +1822,7 @@ function homeyHTML(){
 }
 
 function toolsHTML(){
-  const b = [undoHTML(), pillHTML()].filter(Boolean);
+  const b = [undoHTML(), VIEW ? '' : tvKnappHTML(), pillHTML()].filter(Boolean);
   if (VIEW) { b.push(`<button class="ghost" data-act="view" data-v="">← Till spelet</button>`); return b.join(''); }
   b.push(`<button class="ghost" data-act="view" data-v="bank">Frågebanken</button>`,
     `<button class="ghost kugg" data-act="view" data-v="installningar" aria-label="Inställningar" title="Inställningar">⚙</button>`);
@@ -1673,7 +1845,7 @@ function render(bevaraFalt){
   const falt = {};
   if (bevaraFalt) document.querySelectorAll('#main input, #main select').forEach(e => { falt[e.id] = e.type === 'checkbox' ? { kryss:e.checked } : e.value; });
   const m = document.getElementById('main');
-  m.innerHTML = VIEW ? ({ stats:statsHTML, bank:bankHTML, homey:homeyHTML, installningar:installningarHTML })[VIEW]()
+  m.innerHTML = VIEW ? ({ stats:statsHTML, bank:bankHTML, homey:homeyHTML, installningar:installningarHTML, tv:tvHTML })[VIEW]()
     : ({ setup:setupHTML, board:boardHTML, 'final-bet':finalBetHTML, 'final-q':finalQHTML, 'final-judge':finalJudgeHTML, end:endHTML })[S.screen]();
   for (const id in falt) { const e = document.getElementById(id); if (!e || e.type === 'password') continue; if (e.type === 'checkbox') e.checked = falt[id].kryss; else e.value = falt[id]; }
   if (fokus) { const e = document.getElementById(fokus); if (e) e.focus(); }
@@ -1692,6 +1864,7 @@ function render(bevaraFalt){
     lastOpenKey = openKey;
     paintTimer();
   }
+  tvSkicka();
 }
 /* Varje ändring av spelet går hit: tidsstämpel, lokalt, till Homey, resultat. */
 function commit(){
@@ -1741,8 +1914,15 @@ document.addEventListener('click', e => {
       if (T.left <= 0) timerStart(T.dur);
       else if (T.run) timerStop();
       else { T.run = true; T.last = performance.now(); T.raf = requestAnimationFrame(tick); }
-      paintTimer(); return;
+      paintTimer(); tvSkicka(); return;
     case 'view': VIEW = el.dataset.v || null; confirmArm = null; render(); window.scrollTo(0,0); if (VIEW === 'homey' || VIEW === 'stats') pull(); return;
+    case 'tvbort': tvKoppla(); return;
+    case 'tvigen': tvAnslut(TVK); return;
+    case 'tvplan': tvPlan(); return;
+    case 'tvskriv': {
+      const k = tvTolka(document.getElementById('tv-ip').value.trim() + '-' + document.getElementById('tv-kod').value.trim());
+      if (!k) { toast('Skriv adressen och de fyra tecknen som står på tv:n'); return; }
+      tvAnslut(k); return; }
     case 'hspara': {
       const c = { homeyId:document.getElementById('h-id').value.trim(), token:document.getElementById('h-tok').value.trim(), lan:document.getElementById('h-lan').value.trim() };
       lsSet(CRED_KEY, c); lsSet('fk-vag', ''); sattStatus('wait', 'Ansluter…'); render(true); pull(); return; }
@@ -1777,7 +1957,7 @@ document.addEventListener('click', e => {
     case 'slangq':
       if (confirmArm !== 'slangq') { arm('slangq'); render(); return; }
       confirmArm = null; slangFraga(el.dataset.id); toast('Frågan är slängd'); render(); return;
-    case 'undo': undo(); commit(); return;
+    case 'undo': TVRES = null; undo(); commit(); return;
     case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }
     case 'sparanyckel': {
@@ -1829,6 +2009,7 @@ document.addEventListener('click', e => {
     case 'cell': {
       const c = +el.dataset.c, r = +el.dataset.r;
       snap(`Öppnade ${curRound().cats[c].t} ${val(r)}`);
+      TVRES = null;
       S.open = { c, r, phase: isDbl(c,r) ? 'dbl' : 'q' };
       if (arBarn(ans())) S.open.barn = valjBarn(null, curRound().cats[c].t);
       S.game.recycled = false; break; }
@@ -1844,11 +2025,13 @@ document.addEventListener('click', e => {
       /* Fel och stöld påslagen: nästa runt bordet får chansen innan frågan stängs.
          Barnfrågor stjäls inte, och barn stjäl inte vuxnas frågor. */
       if (!ratt && stoldGar() && !o.barn && !arBarn(tjuv())) { o.phase = 'stold'; break; }
+      tvResultat(ratt ? `Rätt! +${pts} till ${S.names[vem]}` : `Fel svar av ${S.names[vem]}`, ratt);
       S.turn = vem; closeQ(); break; }
     case 'stold': {
       const o = S.open, pts = val(o.r) * (isDbl(o.c,o.r) ? 2 : 1), h = halva(pts), t = tjuv(), ratt = el.dataset.v === '1';
       snap(ratt ? `Stöld, +${h} till ${S.names[t]}` : `Stölden misslyckades för ${S.names[t]}`);
       if (ratt) { S.scores[t] += h; S.rf[t][0]++; }
+      tvResultat(ratt ? `Stöld! +${h} till ${S.names[t]}` : `Fel svar av ${S.names[t]} också`, ratt);
       S.turn = ans(); closeQ(); break; }
     case 'joker': {
       const o = S.open, vem = ans();
@@ -1955,11 +2138,29 @@ document.addEventListener('click', e => {
   }
   commit();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+document.addEventListener('visibilitychange', () => { tvVaken(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
+/* QR-koden kan öppna spelet i ett eget fönster. Då tar det här fönstret över både
+   tv:n och spelläget därifrån, så att de två inte visar olika saker. */
+window.addEventListener('storage', e => {
+  if (e.key === 'fk-tv') { const k = lsGet('fk-tv', null); if (JSON.stringify(k) !== JSON.stringify(TVK)) { TVK = k; TVS = tvPa() ? 'ansl' : 'av'; render(true); } }
+  if (e.key === KEY) { const n = lsGet(KEY, null); if (n && n.v === 3 && (n.t || 0) > (S.t || 0)) { S = n; UNDO = lsGet('fk-angra', []) || []; TVRES = null; render(true); } }
+});
+setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });
 
 /* ===================== Start ===================== */
 if (migrerad && S.used.every(u => !u.length) && (S.screen === 'setup' || S.screen === 'board')) { S.game = buildGame(S.game.rounds.length); saveS(); }
+/* Öppnat via QR-koden på tv:n: ?tv=192.168.50.61-K7PD */
+(function tvStarta(){
+  let ny = null;
+  try {
+    const u = new URL(location.href), v = u.searchParams.get('tv');
+    if (v) { ny = tvTolka(v); u.searchParams.delete('tv'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  } catch(e) {}
+  if (ny) { tvAnslut(ny); return; }
+  /* Samma kväll återansluter spelet själv. Ett gammalt val glöms, så att spelet inte letar efter en tv någon annanstans. */
+  if (tvPa()) { if (Date.now() - (TVK.sist || 0) < 6 * 3600e3) TVS = 'ansl'; else { TVK.pa = false; tvSpara(); } }
+})();
 render();
 pull();
 (function swStarta(){

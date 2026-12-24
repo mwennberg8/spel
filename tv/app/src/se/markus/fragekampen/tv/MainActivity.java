@@ -1,0 +1,150 @@
+package se.markus.fragekampen.tv;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.security.SecureRandom;
+import java.util.Collections;
+
+/**
+ * Visar tv-vyn i helskärm och tar emot spelläget från telefonen.
+ * Själva vyn ligger på webben, så den uppdateras utan att appen installeras om.
+ * Går den inte att nå används kopian som följer med appen.
+ */
+public final class MainActivity extends Activity implements TvServer.Lyssnare {
+    private static final String ORIGIN = "https://mwennberg8.github.io";
+    private static final String VY = ORIGIN + "/spel/tv/";
+    private static final String KOPIA = "file:///android_asset/index.html";
+    /* Utan tecken som är lätta att blanda ihop: 0/O, 1/I/L, 2/Z, 5/S, 8/B. */
+    private static final String TECKEN = "ACDEFGHJKMNPQRTUVWXY34679";
+
+    /* Statiskt, så att spelet finns kvar om någon råkar trycka Tillbaka och öppnar appen igen. */
+    private static volatile String senaste = "";
+
+    private WebView webb;
+    private TvServer server;
+    private volatile int port;
+    private String kod;
+
+    @Override protected void onCreate(Bundle sparat) {
+        super.onCreate(sparat);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        kod = hamtaKod();
+        server = new TvServer(kod, ORIGIN, this);
+
+        webb = new WebView(this);
+        webb.setBackgroundColor(Color.rgb(15, 42, 38));
+        webb.setVerticalScrollBarEnabled(false);
+        webb.setHorizontalScrollBarEnabled(false);
+        WebSettings s = webb.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        webb.addJavascriptInterface(new Bro(), "TvApp");
+        webb.setWebViewClient(new Klient());
+        setContentView(webb);
+        webb.loadUrl(VY);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        try { port = server.starta(TvServer.PORT); } catch (IOException e) { port = 0; }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        webb.onResume();
+        webb.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
+    @Override protected void onPause() {
+        webb.onPause();
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        server.stoppa();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        webb.destroy();
+        super.onDestroy();
+    }
+
+    @Override public void nyttLage(String json) {
+        senaste = json;
+        runOnUiThread(new Runnable() {
+            /* Sidan hämtar själva texten via bryggan, så inget från nätet körs som kod. */
+            @Override public void run() {
+                if (!isDestroyed()) webb.evaluateJavascript("window.visaLage && visaLage(TvApp.senaste())", null);
+            }
+        });
+    }
+
+    private String hamtaKod() {
+        SharedPreferences p = getSharedPreferences("tv", MODE_PRIVATE);
+        String k = p.getString("kod", "");
+        if (k.length() == 4) return k;
+        SecureRandom slump = new SecureRandom();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 4; i++) b.append(TECKEN.charAt(slump.nextInt(TECKEN.length())));
+        p.edit().putString("kod", b.toString()).apply();
+        return b.toString();
+    }
+
+    /** Tv:ns adress på hemnätet. Kabel och wifi går före vpn och liknande. */
+    private static String ip() {
+        String reserv = "";
+        try {
+            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!n.isUp() || n.isLoopback()) continue;
+                for (InetAddress a : Collections.list(n.getInetAddresses())) {
+                    if (!(a instanceof Inet4Address) || !a.isSiteLocalAddress()) continue;
+                    if (n.getName().startsWith("eth") || n.getName().startsWith("wlan")) return a.getHostAddress();
+                    reserv = a.getHostAddress();
+                }
+            }
+        } catch (SocketException e) { /* inget nätverk just nu */ }
+        return reserv;
+    }
+
+    /** Det enda sidan kan fråga appen om. */
+    public final class Bro {
+        @JavascriptInterface public String info() {
+            return "{\"ip\":\"" + (port == 0 ? "" : ip()) + "\",\"port\":" + port + ",\"kod\":\"" + kod + "\"}";
+        }
+        @JavascriptInterface public String senaste() { return senaste; }
+    }
+
+    private static final class Klient extends WebViewClient {
+        /* Finns från Android 7. Bygget använder Android 6-biblioteket, därför utan @Override. */
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            return !r.getUrl().toString().startsWith(VY);
+        }
+        @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { reserv(v, r); }
+        @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse s) { reserv(v, r); }
+        private void reserv(WebView v, WebResourceRequest r) {
+            if (r.isForMainFrame() && !r.getUrl().toString().equals(KOPIA)) v.loadUrl(KOPIA);
+        }
+    }
+}
