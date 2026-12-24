@@ -3,9 +3,12 @@
 Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara på telefonen tills frågan är avgjord.
 
 - `index.html` – tv-vyn. Ritar det läge telefonen skickar (`visaLage(json)`). Ligger på webben, så ändringar syns på tv:n utan att appen installeras om.
+- `ljud.js` – ljudeffekterna, uträknade med Web Audio. Används av både spelet och tv-vyn. Med tv på hörs ljuden bara därifrån.
 - `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
 - `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
-- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv).
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd).
+
+`VERSION` i `tv/index.html` ska vara samma som `APP_VERSION` i spelet. Skiljer de sig laddar tv:n om sidan, så att den alltid får den nya vyn.
 
 ## Så pratar de med varandra
 

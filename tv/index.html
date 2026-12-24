@@ -128,9 +128,11 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <div id="ruta"></div>
 <div id="sno" aria-hidden="true"></div>
 <script src="qr.js"></script>
+<script src="ljud.js"></script>
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
+const VERSION = '2.11.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -138,7 +140,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 let L = null;                 /* senaste läget från telefonen */
 let ritat = '', vyNyckel = '';
 let resId = null, resSlut = 0, resTimer = 0;
-const klocka = { dur:30, left:0, run:false, last:0, raf:0, pep:false };
+const klocka = { dur:30, left:0, run:false, last:0, raf:0 };
 
 const storlek = (t, m, l, xl) => { const n = String(t || '').length; return n > xl ? ' xl' : n > l ? ' l' : n > m ? ' m' : ''; };
 const topp = hoger => `<div class="topp"><span class="brand">Frågekampen</span><span class="omg">${esc(hoger)}</span></div>`;
@@ -166,7 +168,7 @@ const VYER = {
       <div class="kod"><div>Adress<b>${esc(adr)}</b></div><div>Kod<b>${esc(i.kod)}</b></div></div></div></div>`;
   },
   start(){
-    return `${topp('')}<div class="panel in"><h1>${L.jul ? 'God jul! ' : ''}Vilka sitter vid bordet?</h1>
+    return `${topp('')}<div class="panel in"><h1>${L.jul ? 'God jul! ' : ''}Vilka är med och spelar?</h1>
       <div class="namn">${L.spelare.map(s => `<span>${esc(s.n)}</span>`).join('')}</div>
       <p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'} och en final. Starta spelet på telefonen.</p></div>`;
   },
@@ -261,16 +263,19 @@ if (document.fonts) document.fonts.ready.then(passa);
 /* Klockan går på tv:n själv och rättas bara när telefonen säger något annat. */
 function stallKlocka(t){
   if (!t) { klocka.run = false; return; }
+  /* Telefonen hann till noll strax före tv:n. */
+  if (klocka.run && klocka.left < 2 && t.left <= 0) ljud('tidslut');
   if (t.dur !== klocka.dur || t.run !== klocka.run || Math.abs(t.left - klocka.left) > .8) { klocka.dur = t.dur; klocka.left = t.left; }
-  if (t.left > 1) klocka.pep = false;
   klocka.run = t.run && klocka.left > 0; klocka.last = performance.now();
   cancelAnimationFrame(klocka.raf); if (klocka.run) klocka.raf = requestAnimationFrame(ticka);
 }
 function ticka(nu){
   if (!klocka.run) return;
+  const forr = Math.ceil(klocka.left);
   klocka.left = Math.max(0, klocka.left - (nu - klocka.last) / 1000); klocka.last = nu;
   malaKlocka();
-  if (klocka.left <= 0) { klocka.run = false; if (!klocka.pep) { klocka.pep = true; pip(); } return; }
+  if (klocka.left <= 0) { klocka.run = false; ljud('tidslut'); return; }
+  if (klocka.left <= 5 && forr !== Math.ceil(klocka.left)) ljud('tick');
   klocka.raf = requestAnimationFrame(ticka);
 }
 function malaKlocka(){
@@ -281,14 +286,13 @@ function malaKlocka(){
   if (s.textContent !== t) s.textContent = t;
   f.classList.toggle('brattom', brattom); s.classList.toggle('brattom', brattom);
 }
-let ljud = null;
-function pip(){
-  try {
-    ljud = ljud || new AudioContext();
-    const o = ljud.createOscillator(), g = ljud.createGain();
-    o.frequency.value = 330; o.type = 'square'; g.gain.value = .12;
-    o.connect(g); g.connect(ljud.destination); o.start(); o.stop(ljud.currentTime + .6);
-  } catch(e) {}
+function ljud(namn){ if (L && L.ljudPa && typeof Ljud !== 'undefined') Ljud.spela(namn); }
+let ljudId = null;
+/* Telefonen har en annan version än den här sidan: hämta tv-vyn på nytt, högst en gång per version. */
+function nyVersion(v){
+  if (!v || v === VERSION || location.protocol !== 'https:') return;
+  try { if (sessionStorage.getItem('fk-tv-app') === v) return; sessionStorage.setItem('fk-tv-app', v); } catch(e) { return; }
+  location.reload();
 }
 
 let julNu = false;
@@ -301,11 +305,13 @@ function jul(pa){
   }).join('') : '';
 }
 
-window.visaLage = function(json){
+window.visaLage = function(json, gammalt){
   let n; try { n = typeof json === 'string' ? JSON.parse(json) : json; } catch(e) { return; }
   if (!n || typeof n !== 'object') return;
   if (n.vy === 'vanta') { L = null; resId = null; stallKlocka(null); rita(); return; }      /* telefonen kopplade från */
+  nyVersion(n.app);
   L = n; jul(!!L.jul);
+  if (L.ljud && L.ljud.id !== ljudId) { ljudId = L.ljud.id; if (!gammalt) ljud(L.ljud.namn); }
   /* Svaret på förra frågan ligger kvar en stund, sedan kommer spelplanen fram av sig själv. */
   if (!L.res) { resId = null; resSlut = 0; }
   else if (L.res.id !== resId) { resId = L.res.id; resSlut = Date.now() + L.res.sek * 1000; clearTimeout(resTimer); resTimer = setTimeout(rita, L.res.sek * 1000 + 50); }
@@ -315,7 +321,7 @@ window.visaLage = function(json){
 
 rita();
 /* Laddas sidan om mitt i ett spel har appen kvar det senaste läget. */
-if (app) { try { const s = app.senaste(); if (s) window.visaLage(s); } catch(e) {} }
+if (app) { try { const s = app.senaste(); if (s) window.visaLage(s, true); } catch(e) {} }
 /* Adressen kan ändras när tv:n vaknar eller byter nät. */
 setInterval(() => { if (!L) rita(); }, 4000);
 </script>
