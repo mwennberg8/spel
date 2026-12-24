@@ -37,7 +37,6 @@ const Ljud = (() => {
     stold(c, m, t){ [220, 261.63, 311.13, 369.99].forEach((f, i) => ton(c, m, f, t + i * .13, .2, .26, 'square')); ton(c, m, [370, 740], t + .54, .4, .2, 'triangle'); },
     tick(c, m, t){ ton(c, m, 1150, t, .09, .5, 'triangle', .002); },
     tidslut(c, m, t){ surr(c, m, 233, t, .8, .3); ton(c, m, 116.5, t, .8, .2, 'triangle'); },
-    final(c, m, t){ [0, .26, .52].forEach(d => { ton(c, m, [130, 48], t + d, .32, .5, 'sine', .004); }); [146.83, 220, 293.66].forEach(f => klang(c, m, f, t + .78, 1.3, .2)); },
     vinst(c, m, t){ [[G5, 0, .16], [G5, .17, .16], [G5, .34, .16], [C6, .51, .5], [880, .85, .3], [C6, 1.12, 1.4]].forEach(([f, d, l]) => { klang(c, m, f, t + d, l, .28); klang(c, m, f * .75, t + d, l, .14); }); brus(c, m, t + 1.1, 1, .14, 2500, 8000); }
   };
   /* Skilt från spela() så att testerna kan räkna fram ljudet utan högtalare. */

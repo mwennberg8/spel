@@ -8,12 +8,15 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
  * Liten webbserver på hemnätet. Telefonen skickar hela spelläget hit:
  * POST /lage?k=KOD med json i kroppen. Utan rätt kod svarar den 403.
+ * Trycken på tv:ns fjärrkontroll hämtar telefonen med GET /fjarr?k=KOD&efter=N,
+ * som väntar tills någon trycker eller tills VANTA_MS har gått.
  * Klassen använder bara vanlig Java, så att den kan testas utan tv.
  */
 public final class TvServer {
@@ -23,11 +26,20 @@ public final class TvServer {
     private static final int MAX_KROPP = 64 * 1024;
     private static final int MAX_HUVUD = 16 * 1024;
 
+    private static final int VANTA_MS = 20000;
+    private static final int MAX_TRYCK = 20;
+
     private final String kod;
     private final String origin;
     private final Lyssnare lyssnare;
     private ServerSocket socket;
     private ExecutorService arbetare;
+
+    /* Trycken som väntar på telefonen. antal är numret på det senaste. */
+    private final Object las = new Object();
+    private final ArrayDeque<String> tryck = new ArrayDeque<>();
+    private int antal;
+    private int senasteFraga;
 
     public TvServer(String kod, String origin, Lyssnare lyssnare) {
         this.kod = kod;
@@ -49,7 +61,7 @@ public final class TvServer {
                 continue;
             }
             socket = s;
-            arbetare = Executors.newFixedThreadPool(4);
+            arbetare = Executors.newFixedThreadPool(8);
             final ServerSocket min = s;
             final ExecutorService pool = arbetare;
             Thread t = new Thread(new Runnable() {
@@ -60,6 +72,42 @@ public final class TvServer {
             return port;
         }
         throw sist;
+    }
+
+    /** Ett tryck på fjärrkontrollen, som json. Telefonen får det direkt om den lyssnar. */
+    public void nyttTryck(String json) {
+        synchronized (las) {
+            antal++;
+            tryck.addLast(json);
+            if (tryck.size() > MAX_TRYCK) tryck.removeFirst();
+            las.notifyAll();
+        }
+    }
+
+    /** Trycken efter nummer {@code efter}. Ett okänt nummer ger bara det aktuella, så att gamla tryck aldrig spelas upp. */
+    private String hamtaTryck(int efter) throws InterruptedException {
+        synchronized (las) {
+            int min = ++senasteFraga;
+            las.notifyAll();      /* en äldre fråga från samma telefon släpps */
+            long slut = System.nanoTime() + VANTA_MS * 1000000L;
+            while (efter == antal && min == senasteFraga) {
+                long kvar = (slut - System.nanoTime()) / 1000000L;
+                if (kvar <= 0) break;
+                las.wait(kvar);
+            }
+            StringBuilder b = new StringBuilder("{\"n\":").append(antal).append(",\"tryck\":[");
+            if (efter >= 0 && efter < antal) {
+                int nr = antal - tryck.size();
+                boolean forst = true;
+                for (String t : tryck) {
+                    if (++nr <= efter) continue;
+                    if (!forst) b.append(',');
+                    b.append(t);
+                    forst = false;
+                }
+            }
+            return b.append("]}").toString();
+        }
     }
 
     public synchronized void stoppa() {
@@ -120,11 +168,19 @@ public final class TvServer {
                 if (n < 0) return;
                 last += n;
             }
-            if (!metod.equals("POST") || !vag.startsWith("/lage?")) { skicka(klient, 404, ""); return; }
-            if (!vag.equals("/lage?k=" + kod)) {
+            boolean lage = metod.equals("POST") && vag.startsWith("/lage?");
+            boolean fjarr = metod.equals("GET") && vag.startsWith("/fjarr?");
+            if (!lage && !fjarr) { skicka(klient, 404, ""); return; }
+            if (lage ? !vag.equals("/lage?k=" + kod) : !vag.startsWith("/fjarr?k=" + kod + "&efter=")) {
                 /* Bromsa den som gissar koder. */
                 Thread.sleep(400);
                 skicka(klient, 403, "{\"fel\":\"kod\"}");
+                return;
+            }
+            if (fjarr) {
+                int efter;
+                try { efter = Integer.parseInt(vag.substring(vag.lastIndexOf('=') + 1)); } catch (NumberFormatException e) { efter = -1; }
+                skicka(klient, 200, hamtaTryck(efter));
                 return;
             }
             lyssnare.nyttLage(new String(kropp, StandardCharsets.UTF_8));
@@ -153,7 +209,7 @@ public final class TvServer {
         String text = status == 200 ? "OK" : status == 204 ? "No Content" : status == 403 ? "Forbidden" : "Error";
         String huvud = "HTTP/1.1 " + status + " " + text + "\r\n"
                 + "Access-Control-Allow-Origin: " + origin + "\r\n"
-                + "Access-Control-Allow-Methods: POST\r\n"
+                + "Access-Control-Allow-Methods: GET, POST\r\n"
                 + "Access-Control-Allow-Headers: Content-Type\r\n"
                 + "Vary: Origin\r\n"
                 + "Cache-Control: no-store\r\n"

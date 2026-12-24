@@ -112,14 +112,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .obtn.barnbtn.on{background:var(--good);border-color:var(--good);color:var(--card-ink)}
 .btag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--good);color:var(--card-ink);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
 .btag.stor{margin-left:0;font-size:12px;padding:2px 8px}
-.barnfinal{border:1px dashed var(--good);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.barnfinal .bq{font-family:var(--f-display);font-size:clamp(20px,3.2vw,28px);margin:0}
 .onr{font-family:var(--f-display);color:var(--brass);font-size:20px;text-align:center}
 .orow input{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);width:100%;min-width:0}
 .obtn{height:44px;background:var(--felt);color:var(--ink);border:1px solid var(--line);font-size:18px;font-weight:800;padding:0}
 .obtn:hover:not(:disabled){border-color:var(--muted)}
 .names label,.field{display:flex;flex-direction:column;gap:4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;min-width:0}
-.names input,.bets input,.field input,.field select{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
+.names input,.field input,.field select{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
 .field small{font-size:13px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .rules{margin:0;padding-left:1.2em;color:var(--muted);max-width:68ch;display:flex;flex-direction:column;gap:4px}
@@ -178,20 +176,10 @@ td.lag{color:var(--coral);font-weight:800}
 .double{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .double .big{font-family:var(--f-display);font-size:clamp(44px,10vw,90px);color:var(--coral);line-height:1;margin:0}
 
-/* Final */
-.bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.bets label{display:flex;flex-direction:column;gap:4px;font-weight:700}
-.bets small{color:var(--muted);font-weight:400}
-.judge{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.jrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.jrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tog{display:flex;gap:6px}
-.tog button{padding:6px 12px;font-weight:800;background:transparent;border:1px solid var(--line);color:var(--muted)}
-.tog .on.y{background:var(--good);color:var(--card-ink);border-color:var(--good)}
-.tog .on.n{background:var(--bad);color:#fff;border-color:var(--bad)}
-.bigq{font-size:clamp(22px,4vw,36px);font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
 
 /* Slut */
+.panel .grattis{font-family:var(--f-display);color:var(--brass);font-size:clamp(30px,9vw,60px);line-height:1.1;margin:0;text-align:center;overflow-wrap:anywhere}
+.grattis small{display:block;font-size:.5em;color:var(--ink)}
 .podium{display:flex;flex-direction:column;gap:8px}
 .place{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:12px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .place.p1{background:var(--brass);color:var(--card-ink);border-color:var(--brass)}
@@ -213,6 +201,10 @@ td.lag{color:var(--coral);font-weight:800}
 .jokerrad{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:4px;border-top:1px dashed var(--card-edge)}
 .jokerrad span{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--card-label)}
 .jokerinfo{margin:0;background:var(--brass);color:var(--card-ink);border-radius:8px;padding:6px 10px;font-weight:800;align-self:flex-start}
+.ledtrad{margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}
+.ledtrad span{display:inline-flex;flex-wrap:wrap;gap:3px}
+.ledtrad b{width:26px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:var(--felt);color:var(--ink);border-radius:6px;font-size:20px;text-transform:uppercase}
+.ledtrad i{font-style:normal;font-weight:800;font-size:20px;align-self:center}
 .stold{display:flex;flex-direction:column;gap:8px}
 .stold .big{font-family:var(--f-display);font-size:clamp(34px,8vw,64px);color:var(--coral);line-height:1;margin:0}
 .stold p{margin:0;font-size:18px}
@@ -267,7 +259,6 @@ html.jul .cat.bytbar{border-bottom-color:var(--coral)}
 /* Spelkorten som paket med rött band */
 html.jul .cell:not(.used){background:linear-gradient(90deg,transparent calc(50% - 4px),rgba(200,53,44,.16) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),var(--card)}
 html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.35)}
-.julhalsning{font-family:var(--f-display);color:var(--brass);font-size:clamp(20px,4vw,30px);margin:0;text-align:center}
 /* Snö */
 #sno{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #sno i{position:absolute;top:-10px;color:#fff;font-style:normal;opacity:.55;animation:snofall linear infinite;will-change:transform}
@@ -278,7 +269,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">Frågekampen<small id="undertitel">Två omgångar · en final</small></h1>
+    <h1 class="brand">Frågekampen<small id="undertitel">Frågespel runt bordet</small></h1>
     <div class="tools" id="tools"></div>
   </header>
   <main id="main"></main>
@@ -755,7 +746,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -782,7 +773,7 @@ const samma = (a, b) => !!a && norm(a) === norm(b);
 /* "Spelare 3" är bara en platshållare, inget riktigt namn. */
 const ararNamn = n => !n || /^Spelare \d+$/.test(n);
 const nollor = (n, v) => Array.from({ length:n }, () => (typeof v === 'function' ? v() : v));
-const QSECS = 30, FSECS = 60;
+const QSECS = 30;
 const GEMINI_MODELLER = ['gemini-flash-latest','gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -817,6 +808,7 @@ BANK.forEach((c, ci) => c.q.forEach((x, qi) => {
 /* Barnfrågor (3–6 år) kommer aldrig upp på spelplanen. De ersätter frågan i
    rutan när det är ett barns tur att svara. */
 const BARNINB = BARN.map(x => ({ id:'k-' + hash(x[0]), kat:barnKatFor(x[2] || ''), tema:x[2] || '', niva:1, q:x[0], a:x[1], fakta:'' }));
+/* Finalen togs bort i 2.13.0. Frågorna ligger kvar för att gamla id:n ska gå att slå upp. */
 const FINALER = FINALS.map((f, i) => { const id = 'f-' + hash(f.q); LEG['f-' + i] = id; return { id, kat:f.cat, q:f.q, a:f.a, fakta:f.fakta || '' }; });
 /* De 60 frågorna + finalen som fanns i version 1.0 och 1.1, innan frågebanken kom */
 const ORIGINAL = [...Array(12).keys()].flatMap(c => [0,2,4,6,8].map(i => LEG[c+'-'+i])).concat(LEG['f-0']);
@@ -930,12 +922,7 @@ function buildGame(antal){
   })});
   const rundor = [];
   for (let r = 0; r < nR; r++) rundor.push(pick.slice(r * 6, r * 6 + 6).map(mk));
-  let final = shuffle(FINALER.filter(f => !D.spelade.has(f.id)))[0];
-  if (!final) {
-    const svar = shuffle(pool().filter(f => f.niva >= 4 && !D.spelade.has(f.id) && !iSpelet.has(f.id))).sort((a,b) => b.niva - a.niva)[0];
-    final = svar ? { id:svar.id, kat:svar.kat, q:svar.q, a:svar.a } : shuffle(FINALER.slice())[0];
-  }
-  return { rounds:rundor, final:{ id:final.id, cat:final.kat, q:final.q, a:final.a }, recycled };
+  return { rounds:rundor, final:{ id:'', cat:'', q:'', a:'' }, recycled };      /* final, bets och fres är tomma: formatet delas med Homey */
 }
 
 /* ===================== Spelläget ===================== */
@@ -969,7 +956,10 @@ function migreraSpel(g){
   g.game.final.id = LEG[g.game.final.id] || ('f-' + hash(g.game.final.q));
   return Object.assign(g, { v:3, id:uid(), t:0, rf:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]] });
 }
-let S = lsGet(KEY, null);
+/* Ett spel som stod i den gamla finalen avgörs på poängen. */
+let finalBort = false;
+function utanFinal(s){ if (s && /^final/.test(s.screen)) { s.screen = 'end'; finalBort = true; } return s; }
+let S = utanFinal(lsGet(KEY, null));
 if (!S || S.v !== 3) S = migreraSpel(lsGet('fragekampen-v2', null)) || fresh();
 function saveS(){ lsSet(KEY, S); }
 
@@ -977,7 +967,7 @@ const antalRundor = () => S.game.rounds.length;
 const sistaRundan = () => S.round >= antalRundor() - 1;
 const val = r => 100 * (S.round + 1) * (r + 1);
 const curRound = () => ({ name:'Omgång ' + (S.round + 1), step:100 * (S.round + 1), cats:S.game.rounds[S.round] });
-const nastaText = (forb) => sistaRundan() ? (forb ? 'Hoppa till finalen' : 'Till finalen') : `${forb ? 'Hoppa till' : 'Till'} omgång ${S.round + 2}`;
+const nastaText = (forb) => sistaRundan() ? (forb ? 'Avsluta spelet' : 'Visa vinnaren') : `${forb ? 'Hoppa till' : 'Till'} omgång ${S.round + 2}`;
 const isDbl = (c,r) => S.dbl[S.round].includes(c+'-'+r);
 const isUsed = (c,r) => S.used[S.round].includes(c+'-'+r);
 const ans = () => (S.turn + 1) % S.names.length;
@@ -992,7 +982,7 @@ function snap(label){ UNDO.push({ s:JSON.stringify(S), l:label }); if (UNDO.leng
 function undo(){
   const e = UNDO.pop(); if (!e) return;
   lsSet('fk-angra', UNDO);
-  S = JSON.parse(e.s);
+  S = utanFinal(JSON.parse(e.s));
   toast('Ångrade: ' + e.l);
 }
 
@@ -1107,7 +1097,7 @@ async function pull(){
   if (Array.isArray(d.spelare) && d.spelare.length) D.spelare = d.spelare;
   saveD();
   /* Ett spel som fortsatt på en annan enhet tas över. */
-  if (d.spel && d.spel.v === 3 && (d.spelT || 0) > (S.t || 0)) { S = d.spel; saveS(); UNDO = []; lsSet('fk-angra', UNDO); toast('Spelet hämtades från Homey'); }
+  if (d.spel && d.spel.v === 3 && (d.spelT || 0) > (S.t || 0)) { S = utanFinal(d.spel); saveS(); UNDO = []; lsSet('fk-angra', UNDO); toast('Spelet hämtades från Homey'); }
   else if (S.screen === 'setup' && D.spelare.length >= MIN_SPELARE && S.names.every(ararNamn)) { S.names = D.spelare.slice(0, MAX_SPELARE); const bn = barnNamn(); S.barn = S.names.map(n => bn.has(norm(n))); saveS(); }
   sattStatus('ok');
   render(true);
@@ -1360,7 +1350,7 @@ function tvPrivat(ip){
 function tvSpara(){ lsSet('fk-tv', TVK); }
 function tvAnslut(k){
   TVK = Object.assign({}, k, { pa:true, sist:Date.now() }); tvSpara();
-  TVS = 'ansl'; TVFEL = ''; tvMiss = 0;
+  TVS = 'ansl'; TVFEL = ''; tvMiss = 0; tvFjarr = null;
   if (tvCtl) tvCtl.abort();      /* ett försök mot en gammal adress ska inte stå i vägen */
   render(true);
 }
@@ -1390,6 +1380,7 @@ async function tvSkicka(){
     await tvPost(tvLageData(), fragar ? 60000 : 4000);
     if (till === TVK && tvPa()) {
       tvMiss = 0;
+      setTimeout(tvLyssna, 0);
       if (Date.now() - (TVK.sist || 0) > 60000) { TVK.sist = Date.now(); tvSpara(); }
       if (TVS !== 'ok') { TVS = 'ok'; TVFEL = ''; if (VIEW === 'tv') VIEW = null; toast('Spelet visas på tv:n'); tvVaken(); render(true); }
     }
@@ -1429,11 +1420,47 @@ function tvResultat(rubrik, ratt){
   clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, TV_RESSEK * 1000);
 }
 function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; render(true); }
+/* Tv:ns fjärrkontroll. Telefonen håller en fråga öppen mot tv:n, som svarar när någon
+   trycker. Varje tryck bär nyckeln för det läge som syntes på tv:n. Har spelet hunnit
+   vidare stämmer den inte, och trycket kastas. */
+const tvNyckel = () => S.id + '-' + S.t;
+const TV_FJARR = { start:'setup', cell:'board', dblgo:'board', tvsvar:'board', joker:'board', timer:'board', dres:'board', stold:'board', tvplan:'board', next:'board', again:'end' };
+let tvFjarr = null, tvLyssnar = false;      /* tvFjarr: null = vet inte, false = tv-appen är för gammal */
+async function tvLyssna(){
+  if (tvLyssnar || tvFjarr === false) return;
+  tvLyssnar = true;
+  const till = TVK; let n = -1;
+  try {
+    while (till === TVK && tvLage() && document.visibilityState !== 'hidden') {
+      const ctl = new AbortController(), tid = setTimeout(() => ctl.abort(), 26000);
+      let r;
+      try {
+        r = await fetch(`http://${till.ip}:${till.port}/fjarr?k=${encodeURIComponent(till.kod)}&efter=${n}`, { cache:'no-store', signal:ctl.signal, targetAddressSpace: till.ip.startsWith('127.') ? 'loopback' : 'local' });
+        if (r.status === 404) { tvFjarr = false; if (VIEW === 'tv') render(true); return; }
+        if (!r.ok) return;
+        r = await r.json();
+      } finally { clearTimeout(tid); }
+      tvFjarr = true; n = r.n;
+      if (till === TVK && tvLage()) r.tryck.forEach(tvTryck);
+    }
+  } catch(e) { /* tv:n försvann. Nästa lyckade sändning börjar lyssna igen. */ }
+  finally { tvLyssnar = false; }
+}
+function tvTryck(t){
+  if (!t || t.nyckel !== tvNyckel() || TV_FJARR[t.act] !== S.screen) return;
+  const o = S.open, a = t.act;
+  if (a === 'cell' && (o || !(t.c >= 0 && t.c < 6 && t.r >= 0 && t.r < 5) || isUsed(t.c, t.r))) return;
+  if (['dblgo','tvsvar','joker','timer','dres','stold'].includes(a) && !o) return;
+  if (a === 'dblgo' && o.phase !== 'dbl' || a === 'stold' && o.phase !== 'stold' || a === 'dres' && (o.phase === 'dbl' || o.phase === 'stold') || a === 'joker' && (o.phase !== 'q' || !jokerKvar(ans()) || o.ledtrad)) return;
+  if (a === 'next' && (o || !roundDone())) return;
+  VIEW = null; BYTKAT = null;
+  tryck({ dataset:{ act:a, c:t.c, r:t.r, v:t.v, typ:t.typ } });
+}
 function tvLageData(){
-  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD };
+  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel() };
   const o = S.open, bord = S.screen === 'board';
   l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0],
-    roll: bord ? (i === ans() ? 'svarar' : i === S.turn ? 'fragar' : '') : '', joker: bord && regler().joker ? jokerKvar(i) : null }));
+    roll: bord ? (i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : i === S.turn ? 'fragar' : '') : '', joker: bord && regler().joker ? jokerKvar(i) : null }));
   const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
   if (S.screen === 'setup') l.vy = 'start';
   else if (bord) {
@@ -1442,22 +1469,17 @@ function tvLageData(){
       const kat = curRound().cats[o.c], [q,,,egenKat] = o.barn ? [o.barn.q,, , 'Barnfråga'] : kat.q[o.r], dbl = isDbl(o.c, o.r), pts = val(o.r) * (dbl ? 2 : 1);
       l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'stold' ? 'stold' : 'fraga';
       l.fraga = { kat: o.barn ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:S.names[ans()], fragar:S.names[S.turn] };
-      if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn, bordet:!!o.bordet });
+      if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn, ledtrad:o.ledtrad || '' });
       if (o.phase === 'stold') Object.assign(l.fraga, { tjuv:S.names[tjuv()], halva:halva(pts) });
-      if (o.phase === 'q') l.timer = klockan();
+      if (o.phase === 'q' && !o.tvsvar) l.timer = klockan();
+      if (o.tvsvar) { const id = o.barn ? o.barn.id : kat.q[o.r][2]; Object.assign(l.fraga, { a:o.barn ? o.barn.a : kat.q[o.r][1], fakta:faktaFor(id) }); }
+      l.fraga.jokerKvar = !o.ledtrad && o.phase === 'q' && !o.tvsvar && jokerKvar(ans());
     } else {
       l.vy = 'plan';
-      l.plan = { kat:curRound().cats.map(c => c.t), varden:[0,1,2,3,4].map(val), tagna:S.used[S.round], klar:roundDone() };
+      l.plan = { kat:curRound().cats.map(c => c.t), varden:[0,1,2,3,4].map(val), tagna:S.used[S.round], klar:roundDone(), sista:sistaRundan() };
       if (TVRES) l.res = TVRES;
     }
-  } else if (S.screen === 'end') l.vy = 'slut';
-  else {
-    const f = S.game.final, b = S.finalBarn, vem = S.names.filter((n,i) => arBarn(i)).join(', ');
-    l.final = { kat:f.cat };
-    if (S.screen === 'final-bet') l.vy = 'satsa';
-    else if (S.screen === 'final-q') { l.vy = 'finalfraga'; l.final.q = f.q; if (b) l.final.barn = { vem, q:b.q }; l.timer = klockan(); }
-    else { l.vy = 'finalsvar'; Object.assign(l.final, { q:f.q, a:f.a, fakta:faktaFor(f.id), satsat:S.bets, res:S.fres }); if (b) l.final.barn = { vem, q:b.q, a:b.a }; }
-  }
+  } else l.vy = 'slut';
   return l;
 }
 const TVIKON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM1 18v3h3a3 3 0 0 0-3-3zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 1 10z"/></svg>';
@@ -1475,6 +1497,7 @@ function tvHTML(){
   if (tvPa() && TVS === 'ok') return `<section class="panel"><h2>Spelet visas på tv:n</h2>
     <p class="note good" role="status">Ansluten till ${esc(adr)}</p>
     <p class="note">Telefonen är fjärrkontroll. Tryck Visa svaret två gånger för att se svaret här. På tv:n syns det först när du har tryckt Rätt eller Fel.</p>
+    <p class="note">${tvFjarr === false ? `Vill ni styra med tv:ns fjärrkontroll också? Installera den nya tv-appen med Downloader: <b>${TV_APK}</b>` : 'Tv:ns fjärrkontroll fungerar också: välj med pilarna och tryck OK. Då visas svaret för alla på tv:n. Telefonen måste vara på med spelet öppet.'}</p>
     <div class="row"><button class="cta" data-act="view" data-v="">Till spelet</button><button class="ghost" data-act="tvbort">Koppla från tv:n</button></div></section>`;
   return `<section class="panel"><h2>Spela på tv:n</h2>
     ${tvPa() && TVS === 'ansl' ? '<p class="note" role="status">Ansluter till tv:n. Frågar Chrome om enheter på det lokala nätverket, välj <b>Tillåt</b>.</p>' : ''}
@@ -1501,9 +1524,11 @@ function toast(t){
 function armBtn(namn, text, sakerText){ return confirmArm === namn ? (sakerText || 'Säker? Tryck igen') : text; }
 
 function seatsHTML(highlight){
+  /* På tv:n läser alla frågan själva, så då spelar det ingen roll vem som frågar. */
+  const fragar = i => highlight && i === S.turn && !tvLage();
   return `<section class="seats" aria-label="Poängställning">${S.names.map((n,i)=>`
-    <div class="seat${highlight && i===ans() ? ' active' : ''}${highlight && i===S.turn ? ' asking' : ''}">
-      <span class="lbl">${!highlight ? '' : i===S.turn ? 'Frågar' : i===ans() ? 'Svarar' : ''}</span>
+    <div class="seat${highlight && i===ans() ? ' active' : ''}${fragar(i) ? ' asking' : ''}">
+      <span class="lbl">${fragar(i) ? 'Frågar' : highlight && i===ans() ? 'Svarar' : ''}</span>
       <span class="nm">${esc(n)}${arBarn(i) ? '<small class="btag">Barn</small>' : ''}</span>
       <span class="sc${S.scores[i]<0?' neg':''}">${S.scores[i]}${highlight && regler().joker ? `<span class="jchip${jokerKvar(i) ? '' : ' slut'}" title="${jokerKvar(i) ? 'Jokern finns kvar' : 'Jokern är använd'}">J</span>` : ''}</span>
       ${S.adjust ? `<div class="adj"><button data-act="adj" data-p="${i}" data-d="-100">−100</button><button data-act="adj" data-p="${i}" data-d="100">+100</button></div>` : ''}
@@ -1514,7 +1539,7 @@ function setupHTML(){
   const egna = D.egna.filter(f => !D.slangda.has(f.id)).length;
   return `<section class="panel">
     <h2>Vilka är med och spelar?</h2>
-    <p class="note">Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor. Tryck <b>Barn</b> för barn i åldern 3–6 år.</p>
+    <p class="note">${tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'} Tryck <b>Barn</b> för barn i åldern 3–6 år.</p>
     <ol class="order">${S.names.map((n,i)=>`<li class="orow">
       <label class="onr" for="p${i}">${i+1}</label>
       <input id="p${i}" value="${ararNamn(n) ? '' : esc(n)}" placeholder="Spelare ${i+1}" maxlength="18" autocomplete="off" list="kanda">
@@ -1529,18 +1554,21 @@ function setupHTML(){
       <span class="note">${S.names.length} spelare${30 % S.names.length ? ' · frågorna går inte jämnt ut, så några svarar på en fråga mer per omgång' : ''}</span>
     </div>
     <div class="rval"><span class="rlbl">Antal omgångar</span><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div>
-      <span class="note">${antalRundor() * 30} frågor + final · högsta ruta ${antalRundor() * 500} poäng</span></div>
+      <span class="note">${antalRundor() * 30} frågor · högsta ruta ${antalRundor() * 500} poäng</span></div>
     <ul class="rules">
-      <li>Sätt er i stolsordning runt bordet. <b>En frågar, och den som sitter efter svarar.</b></li>
+      ${tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
+      <li>Alla läser frågan på tv:n. Den som håller i telefonen visar svaret och trycker Rätt eller Fel.</li>
+      <li>Rätt svar ger poängen, fel svar ger noll. Sedan är det nästa persons tur.</li>`
+      : `<li>Sätt er i stolsordning runt bordet. <b>En frågar, och den som sitter efter svarar.</b></li>
       <li>Den som svarar väljer kategori och poäng. Den som frågar håller i skärmen, läser upp frågan och visar svaret.</li>
-      <li>Rätt svar ger poängen, fel svar ger noll. Sedan går frågandet ett steg vidare: den som nyss svarade frågar nästa person.</li>
+      <li>Rätt svar ger poängen, fel svar ger noll. Sedan går frågandet ett steg vidare: den som nyss svarade frågar nästa person.</li>`}
       <li>Två rutor per omgång är <b>Dubbel</b> och ger dubbla poäng.</li>
       <li>Vill ni inte ha en kategori? Tryck på dess rubrik och välj en annan. Använda rutor påverkas inte.</li>
-      <li>Varje ny omgång ger högre värden: 100–500, sedan 200–1000 och så vidare. I <b>finalen</b> svarar alla och satsar poäng innan frågan visas. Fel svar kostar insatsen.</li>
+      <li>Varje ny omgång ger högre värden: 100–500, sedan 200–1000 och så vidare. <b>Flest poäng efter sista omgången vinner.</b></li>
       ${regler().stold ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen (minst tre spelare).</li>' : ''}
-      ${regler().joker ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller fråga bordet om hjälp. Ett J vid poängen visar att den finns kvar.</li>' : ''}
+      ${regler().joker ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
-        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan. Barnfrågor kan inte stjälas, och barn får en egen finalfråga.</li>`; })() : ''}
+        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan. Barnfrågor kan inte stjälas.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
     </ul>
     <p class="note">Frågebanken: <b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade${egna ? `, varav ${egna} egna` : ''}. Varje spel drar ${antalRundor() * 30} nya.${S.game.recycled ? ' Alla frågor hade använts, så banken har börjat om.' : ''}</p>
@@ -1553,7 +1581,7 @@ function setupHTML(){
 function boardHTML(){
   const R = curRound();
   let h = `<div class="status"><span class="round">${R.name}</span>
-    <span class="turn">${esc(S.names[S.turn])} frågar → <b>${esc(S.names[ans()])}</b> svarar och väljer ruta</span></div>
+    <span class="turn">${tvLage() ? '' : esc(S.names[S.turn]) + ' frågar → '}<b>${esc(S.names[ans()])}</b> svarar och väljer ruta</span></div>
     <section class="board" aria-label="Spelplan">`;
   R.cats.forEach((c, ci) => {
     const kvar = [0,1,2,3,4].some(r => !isUsed(ci, r));
@@ -1567,54 +1595,17 @@ function boardHTML(){
   }
   h += `</section>`;
   if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
-  if (roundDone()) h += `<div class="banner"><p>${R.name} är klar!</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
+  if (roundDone()) h += `<div class="banner"><p>${sistaRundan() ? 'Sista omgången är klar!' : R.name + ' är klar!'}</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
   return h + seatsHTML(true);
 }
 
-function finalBetHTML(){
-  return `<section class="panel">
-    <h2>Finalen · ${esc(S.game.final.cat)}</h2>
-    <p class="note">Alla satsar i hemlighet (skriv på en lapp), sedan fyller programledaren i insatserna. Max är dina poäng – den som har under 500 får satsa upp till 500.</p>
-    <div class="bets">${S.names.map((n,i)=>{const mx=Math.max(S.scores[i],500);return `<label for="bet${i}">${esc(n)} <small>har ${S.scores[i]} · max ${mx}</small><input id="bet${i}" type="number" inputmode="numeric" min="0" max="${mx}" step="100" value="${S.bets[i]||0}"></label>`}).join('')}</div>
-    <div class="row"><button class="cta coral" data-act="fshow">Visa finalfrågan</button></div>
-  </section>${seatsHTML(false)}`;
-}
-
-function finalQHTML(){
-  return `<section class="panel">
-    <h2>Finalfrågan · ${esc(S.game.final.cat)}</h2>
-    <p class="bigq">${esc(S.game.final.q)}</p>
-    ${barnFinalHTML(false)}
-    ${timerHTML()}
-    <div class="row"><button class="cta${confirmArm === 'freveal' ? ' coral' : ''}" data-act="freveal">${armBtn('freveal', 'Visa svaret', 'Säker? Tryck igen')}</button><button class="ghost" data-act="nyfinal">Redan fått – ny fråga</button>${S.finalBarn ? '<button class="ghost" data-act="nybarnfinal">Ny barnfråga</button>' : ''}</div>
-  </section>`;
-}
-
-/* Barnen svarar på en egen finalfråga. */
-function barnFinalHTML(svar){
-  const b = S.finalBarn; if (!b) return '';
-  const vem = S.names.filter((n,i) => arBarn(i)).join(', ');
-  return `<div class="barnfinal"><p class="who"><span class="btag stor">Barnfråga</span> till ${esc(vem)}</p>
-    <p class="bq">${esc(b.q)}</p>${svar ? svarHTML(b.q, b.a, b.id) : ''}</div>`;
-}
-function finalJudgeHTML(){
-  const ready = S.fres.every(x => x !== null);
-  return `<section class="panel">
-    <h2>Finalfrågan · ${esc(S.game.final.cat)}</h2>
-    <p class="bigq">${esc(S.game.final.q)}</p>
-    ${svarHTML(S.game.final.q, S.game.final.a, S.game.final.id)}
-    ${barnFinalHTML(true)}
-    <div class="judge">${S.names.map((n,i)=>`<div class="jrow"><span>${esc(n)}${arBarn(i) && S.finalBarn ? '<small class="btag">Barn</small>' : ''} · ${S.bets[i]}</span>
-      <div class="tog"><button class="${S.fres[i]===true?'on y':''}" data-act="fres" data-p="${i}" data-v="1">Rätt</button>
-      <button class="${S.fres[i]===false?'on n':''}" data-act="fres" data-p="${i}" data-v="0">Fel</button></div></div>`).join('')}</div>
-    <div class="row"><button class="cta" data-act="fscore" ${ready?'':'disabled'}>Räkna ihop</button></div>
-  </section>`;
-}
-
+const radaUpp = n => n.length > 1 ? n.slice(0, -1).join(', ') + ' och ' + n[n.length - 1] : n[0];
 function endHTML(){
   const order = S.names.map((n,i)=>({n, s:S.scores[i], r:S.rf[i]})).sort((a,b)=>b.s-a.s);
+  const vinnare = order.filter(p => p.s === order[0].s).map(p => p.n);
   let pos = 0;
-  return `<section class="panel"><h2>Slutställning</h2>${julAktiv() ? `<p class="julhalsning">God jul och grattis ${esc(order.filter(p => p.s === order[0].s).map(p => p.n).join(' och '))}!</p>` : ''}<div class="podium">${order.map((p,i)=>{
+  return `<section class="panel"><p class="grattis"><small>${julAktiv() ? 'God jul och grattis' : 'Grattis'}</small>${esc(radaUpp(vinnare))}!</p>
+    <p class="note" style="text-align:center">${vinnare.length > 1 ? 'Delad seger' : 'Vinner'} med ${order[0].s} poäng</p><div class="podium">${order.map((p,i)=>{
       if (i===0 || p.s !== order[i-1].s) pos = i+1;
       return `<div class="place${pos===1?' p1':''}"><span class="pos">${pos}:a</span><span class="pn">${esc(p.n)} <small style="font-weight:600;opacity:.7">· ${p.r[0]} rätt</small></span><span class="ps">${p.s}</span></div>`;
     }).join('')}</div>
@@ -1649,12 +1640,21 @@ function bytKategori(c, namn){
   }) };
   return true;
 }
+/* Jokerns ledtråd: hälften av bokstäverna och siffrorna i svaret, slumpvis valda. Resten blir _.
+   Det som står inom parentes är bara ett alternativt svar och tas inte med. */
+function ledtrad(svar){
+  const t = [...(String(svar).replace(/\s*\([^)]*\)/g, '').trim() || String(svar))], dolj = /[\p{L}\p{N}]/u;
+  const plats = shuffle(t.map((x, i) => dolj.test(x) ? i : -1).filter(i => i >= 0));
+  plats.slice(Math.floor(plats.length / 2)).forEach(i => { t[i] = '_'; });
+  return t.join('');
+}
+const ledtradHTML = l => `<p class="ledtrad" aria-label="Ledtråd: ${esc(l)}">${l.split(/\s+/).map(o => `<span>${[...o].map(x => /[\p{L}\p{N}_]/u.test(x) ? `<b>${x === '_' ? '' : esc(x)}</b>` : `<i>${esc(x)}</i>`).join('')}</span>`).join('')}</p>`;
 function modalHTML(){
   const o = S.open; if (!o) return '';
   const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : cat.q[o.r], v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = dbl ? v*2 : v;
   const meta = `<div class="qmeta"><span>${o.barn ? `<span class="btag stor">Barnfråga</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · '+pts : pts} poäng</span></div>
-    <p class="who">${asker} läser upp för ${who}</p>
-    ${o.bordet ? `<p class="jokerinfo">Joker: ${who} får ta hjälp av bordet</p>` : ''}`;
+    <p class="who">${tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
+    ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body;
   if (o.phase === 'dbl') {
     body = `<div class="double"><p class="big">Dubbel!</p>
@@ -1668,11 +1668,11 @@ function modalHTML(){
         : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
     /* Svaret kräver två tryck, så att ingen råkar se det i förväg. */
     const visa = `<button class="cta${confirmArm === 'reveal:' + id ? ' coral' : ''}" data-act="reveal" data-id="${esc(id)}">${armBtn('reveal:' + id, 'Visa svaret', 'Säker? Tryck igen')}</button>`;
-    const barahar = tvLage() ? `<div class="barahar"><p class="who">Syns bara här, inte på tv:n</p>${svarHTML(q, a, id)}</div>` : '';
+    const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här, inte på tv:n'}</p>${svarHTML(q, a, id)}</div>` : '';
     if (o.phase === 'q') {
-      body += timerHTML() + (o.sett ? (barahar || svarHTML(q, a, id)) + doma
+      body += (o.tvsvar ? '' : timerHTML()) + (o.sett ? (barahar || svarHTML(q, a, id)) + doma
         : `<div class="row">${visa}<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
-      if (jokerKvar(ans()) && !o.bordet) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="bordet">Fråga bordet</button></div>`;
+      if (jokerKvar(ans()) && !o.ledtrad && !o.tvsvar) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="halva">Halva svaret</button></div>`;
       if (o.sett) body += slang;
     } else if (o.phase === 'stold') {
       const t = esc(S.names[tjuv()]), h = halva(pts);
@@ -1697,7 +1697,7 @@ function statsHTML(){
   return `<section class="panel"><h2>Statistik</h2>
     ${st.length ? `<div class="tblwrap"><table><thead><tr><th>Spelare</th><th class="num">Spel</th><th class="num">Vinster</th><th class="num">Snitt</th><th class="num">Bästa</th><th class="num">Rätt svar</th></tr></thead><tbody>
       ${st.map((e,i) => `<tr><td class="${i===0?'first':''}">${esc(e.namn)}</td><td class="num">${e.spel}</td><td class="num">${e.vinster}</td><td class="num">${Math.round(e.summa/e.spel)}</td><td class="num">${e.basta}</td><td class="num">${e.ratt+e.fel ? Math.round(100*e.ratt/(e.ratt+e.fel))+' %' : '–'}</td></tr>`).join('')}
-    </tbody></table></div>` : '<p class="note">Inga spel är avslutade än. Statistiken fylls i när ni trycker Räkna ihop i finalen.</p>'}
+    </tbody></table></div>` : '<p class="note">Inga spel är avslutade än. Statistiken fylls i när ni trycker Visa vinnaren efter sista omgången.</p>'}
     ${senaste.length ? `<h3>Senaste spelen</h3><div class="tblwrap"><table><thead><tr><th>Datum</th><th>Vinnare</th><th class="num">Poäng</th><th>Spelare</th></tr></thead><tbody>
       ${senaste.map(r => { const max = Math.max(...r.rader.map(x=>x.poang)); const v = r.rader.filter(x=>x.poang===max).map(x=>x.namn);
         return `<tr><td>${dag(r.at)}</td><td class="first">${esc(v.join(' & '))}</td><td class="num">${max}</td><td>${esc(r.rader.map(x=>x.namn).join(', '))}</td></tr>`; }).join('')}
@@ -1766,7 +1766,7 @@ function julTema(){
   julVisas = pa;
   document.documentElement.classList.toggle('jul', pa);
   const u = document.getElementById('undertitel');
-  if (u) u.innerHTML = pa ? '<span class="god">God jul</span> · två omgångar · en final' : 'Två omgångar · en final';
+  if (u) u.innerHTML = pa ? '<span class="god">God jul</span> · frågespel runt bordet' : 'Frågespel runt bordet';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', pa ? '#0c2216' : '#0f2a26');
   const sno = document.getElementById('sno');
   if (sno) sno.innerHTML = pa ? Array.from({ length:28 }, () => {
@@ -1785,7 +1785,7 @@ function installningarHTML(){
         <button class="ghost" data-act="view" data-v="stats">Visa statistik</button></div>
       <div class="instrad"><div><b>Stöld</b><span>Svarar någon fel får nästa runt bordet försöka för halva poängen. Kräver minst tre spelare.</span></div>
         <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
-      <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller fråga bordet om hjälp.</span></div>
+      <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.</span></div>
         <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
         <button class="ghost tog2${ljudPa() ? ' on' : ''}" data-act="ljud" aria-pressed="${ljudPa()}">${ljudPa() ? 'På' : 'Av'}</button></div>
@@ -1854,7 +1854,7 @@ function render(bevaraFalt){
   if (bevaraFalt) document.querySelectorAll('#main input, #main select').forEach(e => { falt[e.id] = e.type === 'checkbox' ? { kryss:e.checked } : e.value; });
   const m = document.getElementById('main');
   m.innerHTML = VIEW ? ({ stats:statsHTML, bank:bankHTML, homey:homeyHTML, installningar:installningarHTML, tv:tvHTML })[VIEW]()
-    : ({ setup:setupHTML, board:boardHTML, 'final-bet':finalBetHTML, 'final-q':finalQHTML, 'final-judge':finalJudgeHTML, end:endHTML })[S.screen]();
+    : ({ setup:setupHTML, board:boardHTML, end:endHTML })[S.screen]();
   for (const id in falt) { const e = document.getElementById(id); if (!e || e.type === 'password') continue; if (e.type === 'checkbox') e.checked = falt[id].kryss; else e.value = falt[id]; }
   if (fokus) { const e = document.getElementById(fokus); if (e) e.focus(); }
   document.getElementById('tools').innerHTML = toolsHTML();
@@ -1865,8 +1865,8 @@ function render(bevaraFalt){
   document.getElementById('foot').innerHTML = `Frågekampen ${APP_VERSION} · ${fotSpar()} · ${arApp() ? 'körs som app' : 'körs i webbläsaren'}`
     + (installEvent && !arApp() ? ` <button class="ghost" data-act="installera" style="margin-left:8px">Installera som app</button>` : '');
   if (!VIEW) {
-    const openKey = S.screen === 'final-q' ? 'final' : (S.open && S.open.phase === 'q' ? `${S.round}-${S.open.c}-${S.open.r}` : null);
-    if (openKey && (openKey !== lastOpenKey || nyTimer)) timerStart(openKey === 'final' ? FSECS : QSECS);
+    const openKey = S.open && S.open.phase === 'q' && !S.open.tvsvar ? `${S.round}-${S.open.c}-${S.open.r}` : null;
+    if (openKey && (openKey !== lastOpenKey || nyTimer)) timerStart(QSECS);
     else if (!openKey) timerStop();
     nyTimer = false;
     lastOpenKey = openKey;
@@ -1898,8 +1898,7 @@ window.addEventListener('appinstalled', () => { installEvent = null; toast('Frå
    byts mot en ospelad fråga – helst i samma kategori och på samma nivå, annars
    närmaste nivå, annars en ospelad fråga från en annan kategori. */
 function idnISpelet(){
-  const s = new Set(S.game.rounds.flat().flatMap(c => c.q.map(x => x[2])));
-  s.add(S.game.final.id); return s;
+  return new Set(S.game.rounds.flat().flatMap(c => c.q.map(x => x[2])));
 }
 function ersattning(katNamn, niva, utom){
   const narmast = lista => { if (!lista.length) return null; const b = Math.min(...lista.map(f => Math.abs(f.niva - niva))); return shuffle(lista.filter(f => Math.abs(f.niva - niva) === b))[0]; };
@@ -1908,6 +1907,10 @@ function ersattning(katNamn, niva, utom){
   return (k && narmast(k.fr.filter(ny))) || narmast(pool().filter(ny));
 }
 let nyTimer = false;
+/* Efter sista omgången vinner den med flest poäng. */
+function avsluta(){ TVRES = null; ljud('vinst'); S.screen = 'end'; S.adjust = false; }
+/* Med tv finns ingen som frågar, så då börjar den som står först i listan. */
+function forstaTur(){ if (tvLage()) S.turn = S.names.length - 1; }
 function closeQ(){ S.used[S.round].push(S.open.c+'-'+S.open.r); S.open = null; }
 /* Sant när knappen är tryckt en andra gång. Ett snabbt dubbeltryck räknas som ett. */
 let armTid = 0;
@@ -1920,8 +1923,9 @@ function arm(name){ confirmArm = name; clearTimeout(confirmTimer); confirmTimer 
 function markeraSpelad(id){ if (id && !D.spelade.has(id)) { D.spelade.add(id); saveD(); enq('POST', '/spelade', { ids:[id] }); } }
 
 /* ===================== Tryck ===================== */
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled) tryck(el); });
+/* el är knappen, eller { dataset } när trycket kommer från tv:ns fjärrkontroll. */
+function tryck(el){
   const act = el.dataset.act, p = +el.dataset.p;
   /* Sådant som inte ändrar spelet: ingen ångra-punkt, ingen synk. */
   switch (act) {
@@ -2018,7 +2022,8 @@ document.addEventListener('click', e => {
       lasNamn();
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
-        S.barn = S.names.map((x,i) => arBarn(i)); S.barnAnv = []; S.finalBarn = null; }
+        S.barn = S.names.map((x,i) => arBarn(i)); S.barnAnv = []; }
+      forstaTur();
       minnsBarn();
       D.spelare = S.names.slice(); saveD(); enq('PUT', '/spelare', { namn:S.names }, 'spelare');
       S.screen = 'board'; break; }
@@ -2037,6 +2042,8 @@ document.addEventListener('click', e => {
       /* Med tv på syns svaret bara här, och klockan på tv:n går vidare. */
       if (tvLage()) S.open.sett = true; else S.open.phase = 'a';
       break;
+    /* Bara från tv:ns fjärrkontroll: svaret visas för alla på tv:n. */
+    case 'tvsvar': snap('Visa svaret på tv:n'); S.open.tvsvar = S.open.sett = true; break;
     case 'dres': {
       const o = S.open, pts = val(o.r) * (isDbl(o.c,o.r) ? 2 : 1), ratt = el.dataset.v === '1', vem = ans();
       snap(ratt ? `Rätt, +${pts} till ${S.names[vem]}` : `Fel för ${S.names[vem]}`);
@@ -2046,7 +2053,7 @@ document.addEventListener('click', e => {
       else markeraSpelad(curRound().cats[o.c].q[o.r][2]);
       /* Fel och stöld påslagen: nästa runt bordet får chansen innan frågan stängs.
          Barnfrågor stjäls inte, och barn stjäl inte vuxnas frågor. */
-      if (!ratt && stoldGar() && !o.barn && !arBarn(tjuv())) { o.phase = 'stold'; ljud('stold'); break; }
+      if (!ratt && !o.tvsvar && stoldGar() && !o.barn && !arBarn(tjuv())) { o.phase = 'stold'; ljud('stold'); break; }
       ljud(ratt ? 'ratt' : 'fel');
       tvResultat(ratt ? `Rätt! +${pts} till ${S.names[vem]}` : `Fel svar av ${S.names[vem]}`, ratt);
       S.turn = vem; closeQ(); break; }
@@ -2065,7 +2072,7 @@ document.addEventListener('click', e => {
         if (!b) { toast('Det finns inga fler barnfrågor att byta till.'); return; }
         snap(`Joker: ${S.names[vem]} bytte fråga`);
         markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id);
-        o.barn = b; o.sett = false; nyTimer = true;
+        o.barn = b; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
       } else if (el.dataset.typ === 'byt') {
         const kat = curRound().cats[o.c], gammal = kat.q[o.r];
         const f = ersattning(kat.t, o.r + 1, idnISpelet());
@@ -2073,10 +2080,10 @@ document.addEventListener('click', e => {
         snap(`Joker: ${S.names[vem]} bytte fråga`);
         markeraSpelad(gammal[2]);
         kat.q[o.r] = [f.q, f.a, f.id].concat(norm(f.kat) !== norm(kat.t) ? [f.kat] : []);
-        o.sett = false; nyTimer = true;
+        o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
       } else {
-        snap(`Joker: ${S.names[vem]} frågar bordet`);
-        o.bordet = true;
+        snap(`Joker: ${S.names[vem]} fick halva svaret`);
+        o.ledtrad = ledtrad(o.barn ? o.barn.a : curRound().cats[o.c].q[o.r][1]);
       }
       S.jokerAnv = (S.jokerAnv || []).slice(); S.jokerAnv[vem] = true;
       break; }
@@ -2100,7 +2107,7 @@ document.addEventListener('click', e => {
         if (!b) { toast('Det finns inga fler barnfrågor. Skapa fler i Frågebanken.'); return; }
         snap('Ny barnfråga i stället för: ' + o.barn.q);
         markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id);
-        o.barn = b; o.phase = 'q'; o.sett = false; nyTimer = true;
+        o.barn = b; o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
         toast('Ny barnfråga'); break;
       }
       const o = S.open, kat = curRound().cats[o.c], gammal = kat.q[o.r];
@@ -2109,51 +2116,21 @@ document.addEventListener('click', e => {
       snap('Ny fråga i stället för: ' + gammal[0]);
       markeraSpelad(gammal[2]);
       kat.q[o.r] = [f.q, f.a, f.id].concat(norm(f.kat) !== norm(kat.t) ? [f.kat] : []);
-      o.phase = 'q'; o.sett = false; nyTimer = true;
+      o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
       toast('Ny fråga – den förra kommer inte tillbaka'); break; }
-    case 'nyfinal': {
-      const utom = idnISpelet(), gammal = S.game.final;
-      let f = shuffle(FINALER.filter(x => !D.spelade.has(x.id) && !utom.has(x.id)))[0];
-      if (!f) { const p = ersattning(null, 5, utom); f = p && p.niva >= 3 ? p : null; }
-      if (!f) { toast('Det finns inga ospelade frågor kvar. Skapa fler i Frågebanken.'); return; }
-      snap('Ny finalfråga i stället för: ' + gammal.q);
-      markeraSpelad(gammal.id);
-      S.game.final = { id:f.id, cat:f.kat, q:f.q, a:f.a }; nyTimer = true;
-      toast('Ny finalfråga – den förra kommer inte tillbaka'); break; }
     case 'adjust': if (S.screen !== 'board') return; snap(S.adjust ? 'Klar med poängen' : 'Justera poäng'); S.adjust = !S.adjust; VIEW = null; break;
     case 'adj': snap(`${+el.dataset.d > 0 ? '+' : '−'}100 för ${S.names[p]}`); S.scores[p] += +el.dataset.d; break;
     case 'next':
       snap(nastaText(false));
-      if (!sistaRundan()) { S.round++; } else { S.screen = 'final-bet'; S.adjust = false; }
+      if (!sistaRundan()) S.round++; else avsluta();
       break;
     case 'skip':
       if (confirmArm !== 'skip') { arm('skip'); render(); return; }
       confirmArm = null;
       snap(nastaText(true));
-      if (!sistaRundan()) S.round++; else { S.screen = 'final-bet'; S.adjust = false; }
+      if (!sistaRundan()) S.round++; else avsluta();
       break;
-    case 'fshow':
-      ljud('final');
-      snap('Visa finalfrågan');
-      S.bets = S.names.map((n,i) => {
-        const mx = Math.max(S.scores[i], 500), v = Math.round(+document.getElementById('bet'+i).value || 0);
-        return Math.min(Math.max(v, 0), mx);
-      });
-      S.fres = nollor(S.names.length, null); S.screen = 'final-q';
-      S.finalBarn = S.names.some((n,i) => arBarn(i)) ? valjBarn(null, S.game.final.cat) : null; break;
-    case 'nybarnfinal': {
-      const gammal = S.finalBarn, b = gammal && valjBarn([gammal.id], S.game.final.cat);
-      if (!b) { toast('Det finns inga fler barnfrågor.'); return; }
-      snap('Ny barnfråga i finalen'); markeraSpelad(gammal.id); S.barnAnv = (S.barnAnv || []).concat(gammal.id);
-      S.finalBarn = b; break; }
-    case 'freveal': if (!bekraftad('freveal')) return; snap('Visa finalsvaret'); S.screen = 'final-judge'; markeraSpelad(S.game.final.id); if (S.finalBarn) markeraSpelad(S.finalBarn.id); break;
-    case 'fres': snap(`${S.names[p]} ${el.dataset.v === '1' ? 'rätt' : 'fel'} i finalen`); S.fres[p] = el.dataset.v === '1'; ljud(S.fres[p] ? 'ratt' : 'fel'); break;
-    case 'fscore':
-      snap('Räkna ihop');
-      S.scores = S.scores.map((s,i) => s + (S.fres[i] ? S.bets[i] : -S.bets[i]));
-      S.rf = S.rf.map((x,i) => [x[0] + (S.fres[i] ? 1 : 0), x[1] + (S.fres[i] ? 0 : 1)]);
-      ljud('vinst'); S.screen = 'end'; break;
-    case 'again': snap('Nytt spel'); S = fresh(S.names, antalRundor(), S.barn); S.screen = 'board'; break;
+    case 'again': snap('Nytt spel'); S = fresh(S.names, antalRundor(), S.barn); S.screen = 'board'; forstaTur(); break;
     case 'nyaspelare': snap('Ändra spelare'); S = fresh(S.names, antalRundor(), S.barn); break;
     case 'markold': snap('Markera de första frågorna'); ORIGINAL.forEach(id => D.spelade.add(id)); saveD(); enq('POST', '/spelade', { ids:ORIGINAL }); S.game = buildGame(); break;
     case 'reset':
@@ -2162,13 +2139,13 @@ document.addEventListener('click', e => {
     default: return;
   }
   commit();
-});
+}
 document.addEventListener('visibilitychange', () => { tvVaken(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
 /* QR-koden kan öppna spelet i ett eget fönster. Då tar det här fönstret över både
    tv:n och spelläget därifrån, så att de två inte visar olika saker. */
 window.addEventListener('storage', e => {
   if (e.key === 'fk-tv') { const k = lsGet('fk-tv', null); if (JSON.stringify(k) !== JSON.stringify(TVK)) { TVK = k; TVS = tvPa() ? 'ansl' : 'av'; render(true); } }
-  if (e.key === KEY) { const n = lsGet(KEY, null); if (n && n.v === 3 && (n.t || 0) > (S.t || 0)) { S = n; UNDO = lsGet('fk-angra', []) || []; TVRES = null; render(true); } }
+  if (e.key === KEY) { const n = lsGet(KEY, null); if (n && n.v === 3 && (n.t || 0) > (S.t || 0)) { S = utanFinal(n); UNDO = lsGet('fk-angra', []) || []; TVRES = null; render(true); } }
 });
 setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });
@@ -2186,7 +2163,7 @@ if (migrerad && S.used.every(u => !u.length) && (S.screen === 'setup' || S.scree
   /* Samma kväll återansluter spelet själv. Ett gammalt val glöms, så att spelet inte letar efter en tv någon annanstans. */
   if (tvPa()) { if (Date.now() - (TVK.sist || 0) < 6 * 3600e3) TVS = 'ansl'; else { TVK.pa = false; tvSpara(); } }
 })();
-render();
+if (finalBort) commit(); else render();
 pull();
 (function swStarta(){
   try {

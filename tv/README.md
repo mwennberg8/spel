@@ -12,7 +12,9 @@ Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara p
 
 ## Så pratar de med varandra
 
-Telefonen gör `POST http://<tv-ip>:8765/lage?k=<kod>` med hela läget vid varje ändring och var femte sekund. Det går direkt på hemnätet, utan Homey och utan någon tjänst på nätet. Tv:n skickar inget tillbaka.
+Telefonen gör `POST http://<tv-ip>:8765/lage?k=<kod>` med hela läget vid varje ändring och var femte sekund. Det går direkt på hemnätet, utan Homey och utan någon tjänst på nätet. 
+
+Tv:ns fjärrkontroll går åt andra hållet (tv-appen 1.1.0): tv-vyn lägger valet i serverns kö (`TvApp.skicka`), och telefonen hämtar det med `GET /fjarr?k=<kod>&efter=<n>`, som svarar när någon trycker eller efter 20 sekunder. Telefonen utför trycket (`tvTryck`), så allt om reglerna ligger kvar på ett ställe. Varje tryck bär lägets nyckel och kastas om spelet har hunnit vidare.
 
 - Från en https-sida kräver det **Chrome 142+** (Local Network Access). Chrome frågar en gång om lov. Safari på iPhone kan inte.
 - QR-koden på tv:n är `https://mwennberg8.github.io/spel/?tv=192.168.50.61-K7PD`. Koden slumpas när appen installeras.

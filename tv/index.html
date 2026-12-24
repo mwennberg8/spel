@@ -47,7 +47,6 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .stolar{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8rem}
 .stol{background:var(--felt-2);border:.15rem solid var(--line);border-radius:1rem;padding:.6rem 1rem .7rem;min-width:0}
 .stol.svarar{border-color:var(--brass);box-shadow:0 0 0 .15rem var(--brass)}
-.stol.fragar{border-style:dashed;border-color:var(--muted)}
 .stol .lbl{font-size:1.15rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);height:1.4rem;line-height:1.2}
 .stol.svarar .lbl{color:var(--brass)}
 .stol .nm{font-size:1.75rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -86,7 +85,7 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .dom{font-family:var(--f-display);font-size:3.4rem;line-height:1.05}
 .dom.ratt{color:#256b36}.dom.fel{color:#c23f22}
 
-/* Mörka paneler: start, final, slut */
+/* Mörka paneler: start och slut */
 .panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2rem}
 .panel h1{font-family:var(--f-display);font-weight:400;font-size:5rem;line-height:1.05;color:var(--brass);text-wrap:balance}
 .panel p{font-size:2.3rem;max-width:34em}
@@ -100,11 +99,37 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .plats.p1{background:var(--brass);border-color:var(--brass);color:var(--card-ink);font-size:3.2rem}
 .lista{display:flex;flex-direction:column;gap:.8rem}
 .lista.tat{gap:.5rem}.lista.tat .plats{padding-block:.4rem;font-size:1.9rem}.lista.tat .plats.p1{font-size:2.5rem}
-.dommar{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
-.dommar div{display:flex;justify-content:space-between;gap:1rem;background:var(--felt-2);border:.15rem solid var(--line);border-radius:1rem;padding:.7rem 1.4rem;font-size:1.8rem;font-weight:800}
-.dommar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dommar .j{border-color:var(--good)}.dommar .j b{color:var(--good)}
-.dommar .x{border-color:var(--coral)}.dommar .x b{color:var(--coral)}
+.vinst{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4rem;align-items:center}
+.segrare{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.segrare svg{width:13rem;height:auto;animation:gunga 2.6s ease-in-out infinite}
+@keyframes gunga{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.segrare .g{font-size:2.8rem;font-weight:800}
+.segrare .v{font-family:var(--f-display);color:var(--brass);line-height:1.02;font-size:7.4rem;overflow-wrap:anywhere}
+#ruta.byte .segrare .v{animation:vax .7s cubic-bezier(.2,1.6,.4,1) both}
+.segrare .v.m{font-size:5rem}.segrare .v.l{font-size:3.5rem}.segrare .v.xl{font-size:2.6rem}
+@keyframes vax{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.segrare .p{font-size:2.6rem;font-weight:800;color:var(--ink)}
+#konfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#konfetti i{position:absolute;top:-3rem;width:1.1rem;height:1.8rem;border-radius:.2rem;animation:konfetti linear infinite;will-change:transform}
+@keyframes konfetti{to{transform:translate3d(var(--dx),62rem,0) rotate(var(--r))}}
+
+/* Jokerns ledtråd: en ruta per bokstav */
+.ledtrad{display:flex;flex-wrap:wrap;gap:.9rem 2.2rem}
+.ledtrad span{display:inline-flex;flex-wrap:wrap;gap:.4rem}
+.ledtrad b{width:3.8rem;height:4.8rem;display:inline-flex;align-items:center;justify-content:center;background:var(--felt);color:var(--ink);border-radius:.6rem;font-size:3.1rem;font-weight:800;text-transform:uppercase}
+.ledtrad i{font-style:normal;font-weight:800;font-size:3rem;align-self:center}
+.ledtrad.l{gap:.6rem 1.6rem}.ledtrad.l b{width:2.8rem;height:3.5rem;font-size:2.3rem}.ledtrad.l i{font-size:2.3rem}
+
+/* Val med fjärrkontrollen */
+.val{display:flex;flex-wrap:wrap;gap:1.2rem;flex:0 0 auto}
+.val span{padding:.8rem 2rem;border-radius:1rem;font-size:2rem;font-weight:800;background:var(--felt);color:var(--ink);border:.3rem solid transparent}
+.panel .val span,.vinst .val span,.klar .val span{background:var(--felt-2);border-color:var(--line)}
+.val span.mal{background:var(--brass);color:var(--card-ink);border-color:#fff;box-shadow:0 0 0 .35rem var(--felt)}
+.val span.mal.saker{background:#c23f22;color:#fff}
+.cell.mal{outline:.55rem solid var(--coral);outline-offset:.1rem;transform:scale(1.06);z-index:1}
+.klar{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+#tips{position:fixed;left:50%;bottom:2.6rem;transform:translateX(-50%);background:var(--felt-3);border:.2rem solid var(--brass);border-radius:1rem;padding:1rem 2rem;font-size:1.9rem;font-weight:700;z-index:5}
+#tips:empty{display:none}
 
 /* Väntar på telefonen */
 .koppla{flex:1 1 auto;display:grid;grid-template-columns:27rem minmax(0,1fr);gap:5rem;align-items:center}
@@ -127,12 +152,14 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <body>
 <div id="ruta"></div>
 <div id="sno" aria-hidden="true"></div>
+<div id="konfetti" aria-hidden="true"></div>
+<div id="tips" role="status"></div>
 <script src="qr.js"></script>
 <script src="ljud.js"></script>
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.12.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.13.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -148,7 +175,7 @@ const topp = hoger => `<div class="topp"><span class="brand">Frågekampen</span>
 function stolar(){
   const m = L.spelare.length > 5 ? ' manga' : '';
   return `<div class="stolar${m}">${L.spelare.map(s => `<div class="stol ${s.roll || ''}">
-    <div class="lbl">${s.roll === 'svarar' ? 'Svarar' : s.roll === 'fragar' ? 'Frågar' : ''}</div>
+    <div class="lbl">${s.roll === 'svarar' ? 'Svarar' : ''}</div>
     <div class="nm">${esc(s.n)}</div>
     <div class="sc${s.p < 0 ? ' neg' : ''}">${s.p}${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
 }
@@ -157,6 +184,68 @@ function tidHTML(){
 }
 const svarHTML = (a, fakta) => `<div class="svar${String(a).length > 45 ? ' l' : ''}"><span>Svar</span>${esc(a)}</div>${fakta ? `<p class="fakta${fakta.length > 170 ? ' l' : ''}">${esc(fakta)}</p>` : ''}`;
 
+/* ===== Fjärrkontrollen =====
+   Appen anropar knapp('upp' | 'ned' | 'vanster' | 'hoger' | 'ok' | 'paus'). Valet skickas till
+   telefonen, som ändrar spelet och skickar tillbaka det nya läget. Markeringen syns först när
+   någon har tryckt på fjärrkontrollen, så den stör inte den som bara använder telefonen. */
+let fjarrPa = false, valNr = 0, valNyckel = '', saker = 0, sakerTimer = 0, mal = { c:0, r:0 }, sistLage = 0, tipsTimer = 0;
+const kanFjarr = () => !!(app && app.skicka);
+const visadVy = () => L && L.vy === 'plan' && L.res && Date.now() < resSlut ? 'resultat' : L ? L.vy : 'vanta';
+function valen(){
+  if (!L) return [];
+  const q = L.fraga, ratt = (act, namn) => [{ t:'Rätt', k:{ act, v:'1' } }, { t:'Fel', k:{ act, v:'0' } }];
+  switch (visadVy()) {
+    case 'start': return [{ t:'Starta spelet', k:{ act:'start' } }];
+    case 'plan': return L.plan.klar ? [{ t:L.plan.sista ? 'Visa vinnaren' : 'Nästa omgång', k:{ act:'next' } }] : [];
+    case 'dubbel': return [{ t:'Visa frågan', k:{ act:'dblgo' } }];
+    case 'fraga': return q.a ? ratt('dres') : [{ t:'Visa svaret', k:{ act:'tvsvar' }, saker:true }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
+    case 'stold': return q.a ? ratt('stold') : [{ t:'Visa svaret', k:{ act:'tvsvar' }, saker:true }];
+    case 'slut': return [{ t:'Spela igen', k:{ act:'again' }, saker:true }];
+  }
+  return [];
+}
+function valHTML(){
+  if (!fjarrPa) return '';
+  const v = valen(), ny = visadVy() + v.map(x => x.t).join();
+  if (ny !== valNyckel) { valNyckel = ny; valNr = 0; saker = 0; }
+  return v.length ? `<div class="val">${v.map((x, i) => `<span class="${i === valNr ? 'mal' : ''}${i === valNr && saker ? ' saker' : ''}">${i === valNr && saker ? 'Säker? Tryck OK igen' : x.t}</span>`).join('')}</div>` : '';
+}
+/* Den markerade rutan. Är den tagen flyttas markeringen till närmaste lediga. */
+function lediga(){ const t = new Set(L.plan.tagna), ut = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) if (!t.has(c + '-' + r)) ut.push({ c, r }); return ut; }
+function kursor(){
+  const l = lediga(); if (!l.length) return null;
+  if (!l.some(x => x.c === mal.c && x.r === mal.r)) mal = l.slice().sort((a, b) => Math.hypot(a.c - mal.c, a.r - mal.r) - Math.hypot(b.c - mal.c, b.r - mal.r))[0];
+  return mal;
+}
+function flytta(dc, dr){
+  const m = kursor(); if (!m) return;
+  const fram = x => (x.c - m.c) * dc + (x.r - m.r) * dr, sida = x => Math.abs((x.c - m.c) * dr) + Math.abs((x.r - m.r) * dc);
+  const b = lediga().filter(x => fram(x) > 0).sort((x, y) => fram(x) + 3 * sida(x) - fram(y) - 3 * sida(y))[0];
+  if (b) mal = b;
+}
+function tips(text){ document.getElementById('tips').textContent = text; clearTimeout(tipsTimer); tipsTimer = setTimeout(() => { document.getElementById('tips').textContent = ''; }, 5000); }
+function skickaVal(k){ app.skicka(JSON.stringify(Object.assign({ nyckel:L.nyckel }, k))); }
+window.knapp = function(namn){
+  if (!L || !kanFjarr()) return;
+  if (Date.now() - sistLage > 13000) { tips('Telefonen svarar inte. Tänd den och öppna spelet.'); return; }
+  const forsta = !fjarrPa; fjarrPa = true;
+  const vy = visadVy();
+  if (vy === 'resultat') { resSlut = 0; skickaVal({ act:'tvplan' }); rita(); return; }
+  if (namn === 'paus') { if (L.timer) skickaVal({ act:'timer' }); return; }
+  if (forsta) { rita(); return; }      /* första trycket visar bara markeringen */
+  const v = valen(), pil = { upp:[0, -1], ned:[0, 1], vanster:[-1, 0], hoger:[1, 0] }[namn];
+  if (vy === 'plan' && !L.plan.klar) {
+    if (pil) flytta(pil[0], pil[1]); else { const m = kursor(); if (m) skickaVal({ act:'cell', c:m.c, r:m.r }); }
+  } else if (v.length) {
+    if (pil) { valNr = Math.max(0, Math.min(v.length - 1, valNr + pil[0] + pil[1])); saker = 0; }
+    else if (v[valNr].saker && !saker) { saker = Date.now(); clearTimeout(sakerTimer); sakerTimer = setTimeout(() => { saker = 0; rita(); }, 3000); }
+    else if (!saker || Date.now() - saker > 400) { saker = 0; skickaVal(v[valNr].k); }
+  }
+  rita();
+};
+
+const POKAL = '<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#b98a2c" stroke-width="8"><path d="M32 26H12c0 24 8 36 26 38M88 26h20c0 24-8 36-26 38"/></g><path d="M28 14h64c0 40-8 64-32 66C36 78 28 54 28 14z" fill="#f0c75e"/><path d="M38 20h9c0 24 3 40 9 52-12-6-18-24-18-52z" fill="#fff" opacity=".4"/><path d="M54 78h12v14H54z" fill="#d9a845"/><path d="M36 92h48v14H36z" rx="3" fill="#b98a2c"/></svg>';
+const ledtradHTML = l => !l ? '' : `<div class="ledtrad${l.length > 26 ? ' l' : ''}">${l.split(/\s+/).map(o => `<span>${[...o].map(x => /[\p{L}\p{N}_]/u.test(x) ? `<b>${x === '_' ? '' : esc(x)}</b>` : `<i>${esc(x)}</i>`).join('')}</span>`).join('')}</div>`;
 const VYER = {
   vanta(){
     const i = info();
@@ -170,30 +259,31 @@ const VYER = {
   start(){
     return `${topp('')}<div class="panel in"><h1>${L.jul ? 'God jul! ' : ''}Vilka är med och spelar?</h1>
       <div class="namn">${L.spelare.map(s => `<span>${esc(s.n)}</span>`).join('')}</div>
-      <p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'} och en final. Starta spelet på telefonen.</p></div>`;
+      <p class="dov">${L.rundor === 1 ? 'En omgång' : L.rundor + ' omgångar'}. Flest poäng vinner. Starta spelet på telefonen${kanFjarr() ? ' eller med OK på fjärrkontrollen' : ''}.</p>${valHTML()}</div>`;
   },
   plan(){
-    const f = L.spelare.find(s => s.roll === 'fragar'), v = L.spelare.find(s => s.roll === 'svarar'), tagna = new Set(L.plan.tagna);
-    let h = `${topp(L.omgang)}<div class="tur">${L.plan.klar ? `<b>${esc(L.omgang)} är klar!</b>` : `<b>${esc(v.n)}</b> väljer ruta och svarar · ${esc(f.n)} frågar`}</div><div class="plan in">`;
+    const v = L.spelare.find(s => s.roll === 'svarar'), tagna = new Set(L.plan.tagna);
+    const m = fjarrPa && !L.plan.klar ? kursor() : null;
+    let h = `${topp(L.omgang)}<div class="${L.plan.klar ? 'klar' : 'tur'}">${L.plan.klar ? '<div class="tur">' : ''}${L.plan.klar ? `<b>${L.plan.sista ? 'Sista omgången är klar! Vem vann?' : esc(L.omgang) + ' är klar!'}</b>` : `<b>${esc(v.n)}</b> väljer ruta och svarar`}</div>${L.plan.klar ? valHTML() + '</div>' : ''}<div class="plan in">`;
     L.plan.kat.forEach(k => { h += `<div class="kat${k.length > 16 ? ' lang' : ''}">${esc(k)}</div>`; });
-    L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}">${t ? '' : p}</div>`; }));
+    L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}${m && m.c === c && m.r === r ? ' mal' : ''}">${t ? '' : p}</div>`; }));
     return h + '</div>' + stolar();
   },
   dubbel(){
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(L.fraga.kat)}</span><span>${L.fraga.poang} poäng</span></div>
-      <div class="mitt cent"><div class="stor">Dubbel!</div><p class="vem">Rätt svar ger <b>${esc(L.fraga.svarar)}</b> dubbla poäng.</p></div></div>${stolar()}`;
+      <div class="mitt cent"><div class="stor">Dubbel!</div><p class="vem">Rätt svar ger <b>${esc(L.fraga.svarar)}</b> dubbla poäng.</p>${valHTML()}</div></div>${stolar()}`;
   },
   fraga(){
     const q = L.fraga;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng</span></div>
-      <div class="mitt">${q.barn || q.bordet ? `<div>${q.barn ? '<span class="marke barn">Barnfråga</span> ' : ''}${q.bordet ? '<span class="marke">Joker: fråga bordet</span>' : ''}</div>` : ''}
-      <div class="q${storlek(q.q, 70, 120, 200)}">${esc(q.q)}</div><p class="vem"><b>${esc(q.svarar)}</b> svarar</p></div>${tidHTML()}</div>${stolar()}`;
+      <div class="mitt">${q.barn || q.ledtrad ? `<div>${q.barn ? '<span class="marke barn">Barnfråga</span> ' : ''}${q.ledtrad ? '<span class="marke">Joker: hälften av bokstäverna</span>' : ''}</div>` : ''}
+      <div class="q${storlek(q.q, 70, 120, 200)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}${q.a ? svarHTML(q.a, q.fakta) + `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`}</div>${valHTML()}${tidHTML()}</div>${stolar()}`;
   },
   stold(){
     const q = L.fraga;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
-      <div class="mitt"><div class="stor mindre">Stöld!</div><div class="q${storlek(q.q, 0, 90, 170)}">${esc(q.q)}</div>
-      <p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p></div></div>${stolar()}`;
+      <div class="mitt"><div class="stor mindre">Stöld!</div><div class="q${storlek(q.q, 0, 90, 170)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}
+      ${q.a ? svarHTML(q.a) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div>${valHTML()}</div>${stolar()}`;
   },
   resultat(){
     const r = L.res;
@@ -201,29 +291,14 @@ const VYER = {
       <div class="mitt"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>
       <div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>${svarHTML(r.a, r.fakta)}</div></div>${stolar()}`;
   },
-  satsa(){
-    return `${topp('Final')}<div class="panel in"><h1>${esc(L.final.kat)}</h1>
-      <p>Alla svarar på finalfrågan. Skriv din insats i hemlighet på en lapp innan frågan visas.</p>
-      <p class="dov">Du får satsa upp till dina poäng, eller upp till 500 om du har mindre. Fel svar kostar insatsen.</p></div>${stolar()}`;
-  },
-  finalfraga(){
-    const f = L.final;
-    return `${topp('Final')}<div class="kort in"><div class="meta"><span>${esc(f.kat)}</span><span>Alla svarar</span></div>
-      <div class="mitt"><div class="q${storlek(f.q, f.barn ? 0 : 70, f.barn ? 70 : 120, 200)}">${esc(f.q)}</div>
-      ${f.barn ? `<div><span class="marke barn">Barnfråga till ${esc(f.barn.vem)}</span></div><div class="q l">${esc(f.barn.q)}</div>` : ''}</div>${tidHTML()}</div>${stolar()}`;
-  },
-  finalsvar(){
-    const f = L.final;
-    return `${topp('Final')}<div class="kort in"><div class="meta"><span>${esc(f.kat)}</span><span></span></div>
-      <div class="mitt"><div class="q${f.q.length > 110 || f.barn ? ' xl' : ' l'}">${esc(f.q)}</div>${svarHTML(f.a, f.barn ? '' : f.fakta)}
-      ${f.barn ? `<div class="q xl">${esc(f.barn.q)}</div><div class="svar l"><span>Svar till ${esc(f.barn.vem)}</span>${esc(f.barn.a)}</div>` : ''}</div></div>
-      <div class="dommar">${L.spelare.map((s, i) => { const r = f.res[i]; return `<div class="${r === true ? 'j' : r === false ? 'x' : ''}"><span class="n">${esc(s.n)}</span><b>${r === true ? '+' : r === false ? '−' : ''}${f.satsat[i]}</b></div>`; }).join('')}</div>`;
-  },
   slut(){
     const o = L.spelare.map(s => s).sort((a, b) => b.p - a.p);
-    const vinnare = o.filter(s => s.p === o[0].p).map(s => s.n).join(' och ');
+    const vinnare = o.filter(s => s.p === o[0].p), langst = Math.max(...vinnare.map(s => s.n.length));
+    const st = vinnare.length > 3 ? ' xl' : vinnare.length > 1 || langst > 12 ? ' l' : langst > 8 ? ' m' : '';
     let pos = 0;
-    return `${topp('Slutställning')}<div class="panel in" style="gap:1.6rem"><h1 style="font-size:4rem">${L.jul ? 'God jul och grattis' : 'Grattis'} ${esc(vinnare)}!</h1>
+    return `${topp('Slutställning')}<div class="vinst in"><div class="segrare">${POKAL}
+      <div class="g">${L.jul ? 'God jul och grattis' : 'Grattis'}</div><div class="v${st}">${vinnare.map(s => esc(s.n)).join('<br>')}</div>
+      <div class="p">${vinnare.length > 1 ? 'Delad seger med' : 'Vinner med'} ${o[0].p} poäng</div>${valHTML()}</div>
       <div class="lista${o.length > 5 ? ' tat' : ''}">${o.map((s, i) => { if (!i || s.p !== o[i - 1].p) pos = i + 1;
         return `<div class="plats${pos === 1 ? ' p1' : ''}"><span class="pos">${pos}:a</span><span class="pn">${esc(s.n)} <small>${s.ratt} rätt</small></span><span class="ps">${s.p}</span></div>`; }).join('')}</div></div>`;
   }
@@ -243,14 +318,15 @@ function rita(){
   let vy = L ? L.vy : 'vanta';
   if (vy === 'plan' && L.res && Date.now() < resSlut) vy = 'resultat';
   if (!VYER[vy]) return;
+  fest(vy === 'slut');
   const h = VYER[vy]();
   if (h !== ritat) {
     /* Bara byte av vy tonas in. Ett nytt poängtal eller en använd ruta ska inte få allt att blinka. */
     const nyckel = vy + '|' + (L && L.fraga ? L.fraga.q || '' : '') + '|' + (vy === 'resultat' ? L.res.id : '');
     ruta.classList.toggle('byte', nyckel !== vyNyckel);
-    vyNyckel = nyckel; ritat = h; ruta.innerHTML = h; passa();
-  }
-  malaKlocka();
+    vyNyckel = nyckel; ritat = h; ruta.innerHTML = h;
+    malaKlocka(); passa();      /* sekunderna tar plats, så de ska stå där först */
+  } else malaKlocka();
 }
 
 /* En ovanligt lång fråga eller fakta krymps tills allt ryms på kortet. */
@@ -295,6 +371,16 @@ function nyVersion(v){
   location.reload();
 }
 
+/* Konfetti på grattisskärmen. */
+let festNu = false;
+function fest(pa){
+  if (pa === festNu) return; festNu = pa;
+  const farg = ['#f0c75e', '#ec6a4c', '#7fd18e', '#5fb4e8', '#f3eddf', '#c98be0'];
+  document.getElementById('konfetti').innerHTML = pa ? Array.from({ length:44 }, (_, i) => {
+    const tid = 4 + Math.random() * 4;
+    return `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${farg[i % farg.length]};animation-duration:${tid.toFixed(1)}s;animation-delay:-${(Math.random() * tid).toFixed(1)}s;--dx:${(Math.random() * 16 - 8).toFixed(1)}rem;--r:${Math.round(Math.random() * 1400 - 700)}deg"></i>`;
+  }).join('') : '';
+}
 let julNu = false;
 function jul(pa){
   if (pa === julNu) return; julNu = pa;
@@ -306,6 +392,7 @@ function jul(pa){
 }
 
 window.visaLage = function(json, gammalt){
+  if (!gammalt) sistLage = Date.now();
   let n; try { n = typeof json === 'string' ? JSON.parse(json) : json; } catch(e) { return; }
   if (!n || typeof n !== 'object') return;
   if (n.vy === 'vanta') { L = null; resId = null; stallKlocka(null); rita(); return; }      /* telefonen kopplade från */
