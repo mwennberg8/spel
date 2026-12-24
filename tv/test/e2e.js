@@ -74,6 +74,8 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await tills(() => tf.evaluate(() => TVS === 'ok'), 'anslutning');
   kolla(!(await tf.evaluate(() => location.search)), 'koden tas bort ur adressen');
   kolla(await tf.evaluate(ip => [tvTolka(ip + '-K7PD'), tvTolka('8.8.8.8-K7PD'), tvTolka('192.168.1.999-K7PD'), tvTolka('192.168.1.5:9000-k7pd').port], TV).then(r => r[0] && !r[1] && !r[2] && r[3] === 9000), 'bara adresser på hemnätet godtas');
+  kolla(await tf.evaluate(async ip => { const o = { targetAddressSpace:'local', cache:'no-store' }, u = `http://${ip}:8765/knapp?k=KN4P&s=0`;
+    return typeof (await (await fetch(u + '&efter=-1', o)).json()).n === 'number' && (await (await fetch(u + '&nyckel=x', { ...o, method:'POST' })).json()).ok === false; }, TV), 'spelets egen knapp når servern enligt Chromes regler');
   await tryck('[data-act=pbort][data-p="5"]'); await tryck('[data-act=pbort][data-p="4"]');
   await tf.fill('#p0', 'Markus'); await tf.fill('#p1', 'Anna <b>'); await tf.fill('#p2', 'Lisa'); await tf.fill('#p3', 'Olle');
   await tryck('[data-act=pbarn][data-p="3"]');

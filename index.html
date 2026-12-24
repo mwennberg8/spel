@@ -221,6 +221,16 @@ td.lag{color:var(--coral);font-weight:800}
 .undo .tx{font-weight:600;color:#5b5240;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(42vw,260px)}
 .qundo{align-self:flex-start;background:transparent;color:#6b5634;border:1px solid var(--card-edge);padding:6px 10px;font-size:14px;font-weight:700}
 .seg.text button{font-family:var(--f-body);font-weight:800;font-size:15px;padding:10px 12px}
+/* Den egna knappen ligger fast längst ner, så att inget annat hamnar under tummen. */
+.overlay.medknapp{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
+#minval{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);min-height:44px;width:100%;max-width:340px}
+.minrad{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#06140f;border-top:1px solid var(--line);z-index:11}
+#minknapp{display:block;width:100%;max-width:780px;height:120px;margin:0 auto;border-radius:22px;border:4px solid var(--line);background:var(--felt-2);color:var(--muted);font-family:var(--f-display);font-size:32px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#minknapp small{display:block;font-family:var(--f-body);font-weight:800;font-size:16px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#minknapp.oppen,#minknapp.tryckt{background:var(--farg);border-color:#fff6e6;color:#2b2014}
+#minknapp.tryckt{opacity:.75}
+#minknapp.forst{background:var(--good,#7fd18e);border-color:#fff6e6;color:#2b2014}
+#minknapp.sparr{border-color:var(--coral);color:var(--coral)}
 .knapprad{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .knapprad .pbtn{display:flex;align-items:center;gap:8px;min-height:52px;font-size:17px;overflow:hidden}
 .knapprad .figur{width:34px;flex:0 0 auto}
@@ -777,14 +787,14 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.15.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
 const DEF = ['Spelare 1','Spelare 2','Spelare 3','Spelare 4','Spelare 5','Spelare 6'];
 const MIN_SPELARE = 2, MAX_SPELARE = 8;
-/* Valbara regler, sparade per enhet. Alla på från början. */
-const regler = () => Object.assign({ stold:true, joker:true, figur:true, drama:true, over:true, bild:true }, lsGet('fk-regler', {}) || {});
+/* Valbara regler, sparade per enhet. Alla utom figurerna är på från början. */
+const regler = () => Object.assign({ stold:true, joker:true, figurer:false, drama:true, over:true, bild:true }, lsGet('fk-regler', {}) || {});
 /* Stöld kräver minst tre spelare: med två är nästa i tur den som frågar och redan sett svaret. */
 const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3;
 const tjuv = () => (ans() + 1) % S.names.length;
@@ -1089,7 +1099,7 @@ if (typeof Bild !== 'undefined') Bild.narKlar(url => { if (!S.open || !S.open.bi
 /* ===================== Figurer och drama ===================== */
 const figMinne = () => lsGet('fk-figurer', {}) || {};
 const figurFor = i => (S.fig || [])[i] || figMinne()[norm(S.names[i] || '')] || { f:i % FIGURER.length, c:i % FIGFARGER.length };
-const visaFigurer = () => regler().figur && typeof figurSvg !== 'undefined';
+const visaFigurer = () => regler().figurer && typeof figurSvg !== 'undefined';
 const figHTML = (i, min) => visaFigurer() ? figurSvg(figurFor(i), min) : '';
 function minnsFigurer(){ const m = figMinne(); S.names.forEach((n, i) => { if (!ararNamn(n)) m[norm(n)] = figurFor(i); }); lsSet('fk-figurer', m); }
 let FIGVAL = null;      /* spelaren vars figur håller på att väljas */
@@ -1494,7 +1504,7 @@ function tvPrivat(ip){
 function tvSpara(){ lsSet('fk-tv', TVK); }
 function tvAnslut(k){
   TVK = Object.assign({}, k, { pa:true, sist:Date.now() }); tvSpara();
-  TVS = 'ansl'; TVFEL = ''; tvMiss = 0; tvFjarr = tvKnapp = null;
+  TVS = 'ansl'; TVFEL = ''; tvMiss = 0; tvFjarr = tvKnapp = KNAPPKOD = null;
   if (tvCtl) tvCtl.abort();      /* ett försök mot en gammal adress ska inte stå i vägen */
   render(true);
 }
@@ -1549,6 +1559,88 @@ async function tvVarfor(){
   if (await tvBehorighet() === 'denied') return 'Chrome får inte ansluta till enheter på det lokala nätverket. Tillåt det i webbplatsinställningarna för spelet och försök igen.';
   return 'Tv:n svarar inte. Kolla att Frågekampen är öppen på tv:n och att telefonen är på samma wifi.';
 }
+/* ----- Min knapp i Snabbast på knappen -----
+   Den som styr spelet har sin knapp här. Den tänds av tv-appens server och trycker mot den,
+   på samma sätt som de andras telefoner (tv/knapp.html), så att servern avgör vem som var
+   först och ingen får försprång. Trycket kommer sedan tillbaka som act 'knapp' (tvTryck). */
+let KNAPPKOD = null;                   /* kommer från tv-vyn, se villKnapp */
+let MK = null, mkTryckt = '', mkVarv = 0, mkCtl = null, mkFor = '';
+let UTANKNAPP = false;                 /* namnen på dem som saknar knapp visas */
+const knappViaTv = () => snabbt() && tvLage() && !!tvKnapp && !!KNAPPKOD;
+const namnPa = i => S.names[i] || `Spelare ${i + 1}`;
+/* Vem den här telefonen är: en plats i listan, -1 = spelar inte med, null = inte valt. */
+function minSpelare(){
+  const j = lsGet('fk-jag', null); if (!j) return null;
+  if (j.i < 0) return -1;
+  if (j.i < S.names.length && namnPa(j.i) === j.n) return j.i;
+  const i = S.names.findIndex((n, k) => namnPa(k) === j.n);
+  return i < 0 ? null : i;
+}
+const sattMig = i => lsSet('fk-jag', i == null ? null : { i, n:i < 0 ? '' : namnPa(i) });
+function minvalHTML(){
+  if (!snabbt() || !tvLage() || tvKnapp === false) return '';
+  const j = minSpelare();
+  return `<div class="rval"><label class="rlbl" for="minval">Din egen knapp</label><select id="minval"><option value=""${j == null ? ' selected' : ''}>Välj ditt namn</option>${S.names.map((n, i) => `<option value="${i}"${j === i ? ' selected' : ''}>${esc(namnPa(i))}</option>`).join('')}<option value="-1"${j === -1 ? ' selected' : ''}>Jag spelar inte med</option></select>
+    <span class="note">Knappen kommer längst ner på skärmen när en fråga visas. Skanna inte QR-koden med den här telefonen.</span></div>`;
+}
+/* Har man sett svaret när någon annan svarat fel får man stå över resten av frågan. */
+const harSett = i => { const o = S.open; return !!o && !!o.sett && o.snabb == null && i === minSpelare() && knappViaTv(); };
+function minKnappHTML(){
+  const o = S.open;
+  if (!o || o.phase !== 'q' || o.tvsvar || !knappViaTv() || !(minSpelare() >= 0)) return '';
+  return '<div class="minrad"><button id="minknapp"></button></div>';
+}
+function malaMinKnapp(){
+  const e = document.getElementById('minknapp'), o = S.open; if (!e || !o) return;
+  const jag = minSpelare(), nyckel = tvNyckel(), l = MK && MK.lage, tand = !!(l && l.oppen && l.nyckel === nyckel);
+  const [k, t, u] = o.snabb === jag ? ['forst', 'Du var först!', 'Säg svaret högt'] : (o.sparr || []).includes(jag) ? ['sparr', 'Spärrad', 'Du har redan svarat'] : o.snabb != null ? ['', 'Vänta', `${namnPa(o.snabb)} var först`]
+    : harSett(jag) ? ['sparr', 'Spärrad', 'Du har sett svaret'] : mkTryckt === nyckel ? ['tryckt', 'Tryckt!', namnPa(jag)] : tand ? ['oppen', 'Tryck!', namnPa(jag)] : ['', 'Vänta', namnPa(jag)];
+  e.className = k; e.style.setProperty('--farg', regler().figurer ? FIGFARGER[figurFor(jag).c] : 'var(--brass)');
+  e.innerHTML = `${esc(t)}<small>${esc(u)}</small>`; e.setAttribute('aria-disabled', k !== 'oppen');
+}
+const knappUrl = (till, rest) => `http://${till.ip}:${till.port}/knapp?k=${encodeURIComponent(KNAPPKOD)}&${rest}`;
+/* Trycker för spelare i hos tv-appens server. Når det inte fram får man trycka igen. */
+async function tryckHosTv(i){
+  const nyckel = tvNyckel(), till = TVK, min = i === minSpelare();
+  if (min) { mkTryckt = nyckel; malaMinKnapp(); if (navigator.vibrate) navigator.vibrate(60); }
+  const ctl = new AbortController(), tid = setTimeout(() => ctl.abort(), 4000);
+  let gick = false;
+  try {
+    const r = await fetch(knappUrl(till, `s=${i}&nyckel=${encodeURIComponent(nyckel)}`), { method:'POST', cache:'no-store', signal:ctl.signal, targetAddressSpace: till.ip.startsWith('127.') ? 'loopback' : 'local' });
+    gick = r.ok && (await r.json()).ok;
+  } catch(e) {} finally { clearTimeout(tid); }
+  if (!gick && nyckel === tvNyckel() && S.open && S.open.snabb == null) { if (min) { mkTryckt = ''; malaMinKnapp(); } toast('Trycket kom inte fram till tv:n. Tryck igen.'); }
+}
+/* Håller ett anrop öppet hos tv:n, så att knappen tänds samtidigt som de andras. */
+function mkLyssna(){
+  const jag = minSpelare(), vill = knappViaTv() && jag >= 0 && document.visibilityState !== 'hidden' ? `${TVK.ip}:${TVK.port}-${KNAPPKOD}-${jag}` : '';
+  if (vill === mkFor) return;
+  mkFor = vill; MK = null; const mitt = ++mkVarv; if (mkCtl) mkCtl.abort();
+  if (vill) mkSlinga(mitt, TVK, jag);
+}
+async function mkSlinga(mitt, till, jag){
+  while (mitt === mkVarv) {
+    const ctl = mkCtl = new AbortController(), tid = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(knappUrl(till, `s=${jag}&efter=${MK ? MK.n : -1}`), { cache:'no-store', signal:ctl.signal, targetAddressSpace: till.ip.startsWith('127.') ? 'loopback' : 'local' });
+      if (mitt !== mkVarv) return;
+      if (r.status === 403) { KNAPPKOD = null; mkFor = ''; render(true); return; }      /* ny kod: be tv:n om den igen */
+      const j = await r.json(); if (mitt !== mkVarv) return;
+      MK = j; malaMinKnapp();
+    } catch(e) {
+      if (mitt !== mkVarv) return;
+      MK = null; malaMinKnapp(); await new Promise(f => setTimeout(f, 700));
+    } finally { clearTimeout(tid); }
+  }
+}
+function tryckMin(){
+  const o = S.open, e = document.getElementById('minknapp');
+  if (o && e && e.className === 'oppen') tryckHosTv(minSpelare());
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#minknapp')) { e.preventDefault(); tryckMin(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'minknapp' && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tryckMin(); } });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#minknapp')) e.preventDefault(); });
+document.addEventListener('change', e => { if (e.target.id !== 'minval') return; if (S.screen === 'setup') lasNamn(); sattMig(e.target.value === '' ? null : +e.target.value); render(true); });
 /* Skärmen hålls tänd medan telefonen är fjärrkontroll. */
 async function tvVaken(){
   try {
@@ -1586,7 +1678,7 @@ async function tvLyssna(){
         if (!r.ok) return;
         r = await r.json();
       } finally { clearTimeout(tid); }
-      if (tvKnapp !== !!r.knapp) { tvKnapp = !!r.knapp; if (S.screen === 'setup' && snabbt()) render(true); }
+      if (tvKnapp !== !!r.knapp) { tvKnapp = !!r.knapp; if (snabbt()) render(true); }
       tvFjarr = true; n = r.n;
       if (till === TVK && tvLage()) r.tryck.forEach(tvTryck);
     }
@@ -1594,6 +1686,7 @@ async function tvLyssna(){
   finally { tvLyssnar = false; }
 }
 function tvTryck(t){
+  if (t && t.act === 'knappkod') { if (/^[A-Z0-9]{4}$/.test(t.kod) && KNAPPKOD !== t.kod) { KNAPPKOD = t.kod; render(true); } return; }
   if (!t || t.nyckel !== tvNyckel() || TV_FJARR[t.act] !== S.screen) return;
   const o = S.open, a = t.act;
   if (a === 'cell' && (o || !(t.c >= 0 && t.c < 6 && t.r >= 0 && t.r < 5) || isUsed(t.c, t.r))) return;
@@ -1607,7 +1700,7 @@ function tvTryck(t){
 function tvLageData(){
   const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel(), drama:regler().drama, forladda:forladda() };
   const o = S.open, bord = S.screen === 'board', vantar = !!o && snabbt() && o.phase === 'q' && o.snabb == null;
-  l.snabb = snabbt(); l.knappQr = snabbt() && KNAPPQR;
+  l.snabb = snabbt(); l.villKnapp = snabbt() && !KNAPPKOD; l.knappQr = snabbt() && KNAPPQR;
   l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0], fig:visaFigurer() ? figurFor(i) : null,
     roll: !bord ? '' : vantar ? ((o.sparr || []).includes(i) ? 'sparr' : '') : i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : snabbt() ? (o && (o.sparr || []).includes(i) ? 'sparr' : '') : i === S.turn ? 'fragar' : '', joker: bord && jokerPa() ? jokerKvar(i) : null }));
   const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
@@ -1717,12 +1810,13 @@ function setupHTML(){
       <span class="note">${antalRundor() * 30} frågor · högsta ruta ${antalRundor() * 500} poäng</span></div>
     <div class="rval"><span class="rlbl">Spelvariant</span><div class="seg text" role="group" aria-label="Spelvariant">${[['tur', 'Turas om'], ['snabb', 'Snabbast på knappen']].map(([v, t]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}">${t}</button>`).join('')}</div>
       ${snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Koppla tv:n först, så får alla en knapp på sin egen telefon. Utan tv trycker du på namnen här.'
-        : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'Alla skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
+        : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
+    ${minvalHTML()}
     <ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
       <li>Fel svar ger noll poäng och spärrar knappen för den frågan. De andra får trycka igen.</li>
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
-      <li>Du som styr visar svaret här när någon har svarat. Var det fel har du sett svaret, så låt bli att trycka på den frågan sedan.</li>` : tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
+      <li>Du som styr visar svaret här när någon har svarat. Var det fel har du sett svaret, ${tvLage() ? 'så din knapp spärras för den frågan' : 'så låt bli att trycka på den frågan sedan'}.</li>` : tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
       <li>Alla läser frågan på tv:n. Den som håller i telefonen visar svaret och trycker Rätt eller Fel.</li>
       <li>Rätt svar ger poängen, fel svar ger noll. Sedan är det nästa persons tur.</li>`
       : `<li>Sätt er i stolsordning runt bordet. <b>En frågar, och den som sitter efter svarar.</b></li>
@@ -1764,7 +1858,7 @@ function boardHTML(){
   h += `</section>`;
   if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
   if (roundDone()) h += `<div class="banner"><p>${sistaRundan() ? 'Sista omgången är klar!' : R.name + ' är klar!'}</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
-  if (snabbt() && tvLage() && tvKnapp !== false) h += `<div class="row"><button class="ghost" data-act="knappqr" aria-pressed="${KNAPPQR}">${KNAPPQR ? 'Dölj QR-koden på tv:n' : 'Visa QR-koden till knapparna på tv:n'}</button></div>`;
+  if (snabbt() && tvLage() && tvKnapp !== false) h += `<div class="row"><button class="ghost" data-act="knappqr" aria-pressed="${KNAPPQR}">${KNAPPQR ? 'Dölj QR-koden på tv:n' : 'Visa QR-koden till knapparna på tv:n'}</button></div>${minvalHTML()}`;
   return h + seatsHTML(true);
 }
 
@@ -1853,9 +1947,13 @@ function modalHTML(){
       body += o.tvsvar ? '' : timerHTML();
       if (o.sett) body += barahar || svaret;
       if (o.snabb != null) body += o.sett ? doma : `<div class="row">${visa}</div>`;
-      else body += `<p class="who">${tvLage() && tvKnapp ? 'Väntar på knapparna. Du kan också trycka på ett namn:' : 'Tryck på den som var först:'}</p>
-        <div class="knapprad">${kvar.map(i => `<button class="pbtn" data-act="knapp" data-s="${i}">${figHTML(i)}${esc(S.names[i])}</button>`).join('')}</div>
-        <div class="row"><button class="pbtn alt${confirmArm === 'ingen' ? ' saker' : ''}" data-act="ingen">${armBtn('ingen', 'Ingen vet – visa svaret', 'Säker? Tryck igen')}</button>${o.sett ? '' : '<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button>'}</div>`;
+      else {
+        const via = knappViaTv(), jag = via ? minSpelare() : null, namn = kvar.filter(i => i !== jag), oppen = !via || UTANKNAPP || jag == null;
+        body += `<div class="row"><button class="pbtn alt${confirmArm === 'ingen' ? ' saker' : ''}" data-act="ingen">${armBtn('ingen', 'Ingen vet – visa svaret', 'Säker? Tryck igen')}</button>${o.sett ? '' : '<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button>'}</div>`;
+        const lista = `<div class="knapprad">${namn.map(i => `<button class="pbtn" data-act="knapp" data-s="${i}">${figHTML(i)}${esc(S.names[i])}</button>`).join('')}</div>`;
+        if (via && jag != null && namn.length) body += `<div><button class="plain" data-act="utanknapp" aria-expanded="${UTANKNAPP}">${UTANKNAPP ? 'Dölj namnen' : 'Någon saknar knapp'}</button></div>`;
+        if (oppen && namn.length) body += `<p class="who">${via ? 'Tryck åt någon som saknar knapp:' : 'Tryck på den som var först:'}</p>${lista}`;
+      }
       if (o.sett) body += slang;
     } else if (o.ingen) {
       body += svaret + '<div class="row"><button class="cta" data-act="stang">Till spelplanen</button></div>' + slang;
@@ -1876,7 +1974,8 @@ function modalHTML(){
     }
   }
   const angra = UNDO.length ? `<button class="qundo" data-act="undo" title="Ångra: ${esc(UNDO[UNDO.length-1].l)}">↶ Ångra</button>` : '';
-  return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard">${meta}${body}${angra}</div></div>`;
+  const min = minKnappHTML();
+  return `<div class="overlay${min ? ' medknapp' : ''}" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard">${meta}${body}${angra}</div>${min}</div>`;
 }
 
 /* ----- Statistik ----- */
@@ -1977,7 +2076,7 @@ function installningarHTML(){
         <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.</span></div>
         <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
-      ${[['figur','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
+      ${[['figurer','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
         ['bild','Bildfrågor','Fyra rutor per omgång visar en suddig bild som blir skarpare. Snabbt svar ger mer poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
@@ -2067,6 +2166,7 @@ function render(bevaraFalt){
     lastOpenKey = openKey;
     paintTimer();
   }
+  malaMinKnapp(); mkLyssna();
   tvSkicka();
 }
 /* Varje ändring av spelet går hit: tidsstämpel, lokalt, till Homey, resultat. */
@@ -2192,6 +2292,7 @@ function tryck(el){
     case 'undo': TVRES = null; undo(); commit(); return;
     case 'ljud': lsSet('fk-ljud', !ljudPa()); ljud('ratt'); render(); return;
     case 'variant': if (S.screen !== 'setup') return; lasNamn(); S.variant = el.dataset.v; lsSet('fk-variant', S.variant); saveS(); render(); return;
+    case 'utanknapp': UTANKNAPP = !UTANKNAPP; render(true); return;
     case 'knappqr': KNAPPQR = !KNAPPQR; render(); return;
     case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }
@@ -2221,7 +2322,7 @@ function tryck(el){
       if (S.screen !== 'setup') return;
       lasNamn();
       /* Namn och barnmarkering flyttas ihop. */
-      const nm = S.names.map((n,i) => ({ n, b:arBarn(i), g:figurFor(i) }));
+      const jag = minSpelare(), nm = S.names.map((n,i) => ({ n, b:arBarn(i), g:figurFor(i), jag:i === jag }));
       FIGVAL = null;
       if (act === 'pupp' && p > 0) [nm[p-1], nm[p]] = [nm[p], nm[p-1]];
       if (act === 'pned' && p < nm.length-1) [nm[p+1], nm[p]] = [nm[p], nm[p+1]];
@@ -2230,6 +2331,7 @@ function tryck(el){
       if (act === 'pblanda') shuffle(nm);
       if (act === 'pbarn') nm[p].b = !nm[p].b;
       S.names = nm.map(x => x.n); S.barn = nm.map(x => x.b); S.fig = nm.map(x => x.g);
+      if (jag >= 0) { const i = nm.findIndex(x => x.jag); sattMig(i < 0 ? null : i); }
       if (act === 'pbarn') minnsBarn();
       const fokus = act === 'pny' ? 'p' + (nm.length-1) : (act === 'pupp' || act === 'pned') ? 'p' + (act === 'pupp' ? p-1 : p+1) : null;
       saveS(); render();
@@ -2271,6 +2373,8 @@ function tryck(el){
     case 'knapp': {
       const o = S.open, i = +el.dataset.s;
       if (!snabbt() || !o || o.phase !== 'q' || o.tvsvar || o.snabb != null || !(i >= 0 && i < S.names.length) || (o.sparr || []).includes(i)) return;
+      /* Även den som trycks åt någon går via tv:n, så att servern avgör ordningen. */
+      if (!el.dataset.tv && knappViaTv()) { tryckHosTv(i); return; }
       snap(`${S.names[i]} var först`); o.kvar = T.left; frysBild(o); o.snabb = i; ljud('knapp'); break; }
     case 'ingen': {
       const o = S.open; if (!snabbt() || !o || o.phase !== 'q' || o.snabb != null) return;
@@ -2297,7 +2401,8 @@ function tryck(el){
       const rop = ropa(fore, vem, ratt);
       if (snabbt() && !ratt) {
         o.sparr = (o.sparr || []).concat(vem);
-        if (o.tvsvar || o.sparr.length >= S.names.length) { ingenKunde(); break; }
+        const mig = knappViaTv() && o.sett ? minSpelare() : -1;      /* den som styr har sett svaret */
+        if (o.tvsvar || S.names.every((n, i) => i === mig || o.sparr.includes(i))) { ingenKunde(); break; }
         /* Knapparna öppnas igen för de andra, och bilden fortsätter där den stannade. */
         o.snabb = null; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
         ljud('fel'); break;
@@ -2375,7 +2480,7 @@ function tryck(el){
       snap('Ny fråga i stället för: ' + gammal[0]);
       markeraSpelad(gammal[2]);
       kat.q[o.r] = [f.q, f.a, f.id].concat(norm(f.kat) !== norm(kat.t) ? [f.kat] : []);
-      o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
+      o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true; delete o.kvar; delete o.snabb; delete o.sparr;
       toast('Ny fråga – den förra kommer inte tillbaka'); break; }
     case 'adjust': if (S.screen !== 'board') return; snap(S.adjust ? 'Klar med poängen' : 'Justera poäng'); S.adjust = !S.adjust; VIEW = null; break;
     case 'adj': snap(`${+el.dataset.d > 0 ? '+' : '−'}100 för ${S.names[p]}`); S.scores[p] += +el.dataset.d; break;
@@ -2399,7 +2504,7 @@ function tryck(el){
   }
   commit();
 }
-document.addEventListener('visibilitychange', () => { tvVaken(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
+document.addEventListener('visibilitychange', () => { tvVaken(); mkLyssna(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
 /* QR-koden kan öppna spelet i ett eget fönster. Då tar det här fönstret över både
    tv:n och spelläget därifrån, så att de två inte visar olika saker. */
 window.addEventListener('storage', e => {
@@ -2410,7 +2515,10 @@ window.addEventListener('storage', e => {
 let namnTimer = 0;
 document.addEventListener('input', e => {
   if (S.screen !== 'setup' || !/^p\d$/.test(e.target.id || '')) return;
-  lasNamn(); clearTimeout(namnTimer); namnTimer = setTimeout(tvSkicka, 300);
+  const jag = minSpelare(), val = document.getElementById('minval');
+  lasNamn(); if (jag >= 0) sattMig(jag);
+  if (val) S.names.forEach((n, i) => { if (val.options[i + 1]) val.options[i + 1].textContent = namnPa(i); });
+  clearTimeout(namnTimer); namnTimer = setTimeout(tvSkicka, 300);
 });
 setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });

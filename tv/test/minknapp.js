@@ -1,0 +1,96 @@
+/* Den som styr spelet har sin knapp i spelet. Hela kedjan är på riktigt: spelet skickar till
+   tv-appens server, och både den egna knappen och de andras telefoner trycker mot den.
+     node tv/test/minknapp.js [mapp för skärmbilder] */
+const { hamta, tvServer, starta, kor, kolla, tills, vanta } = require('./hjalp.js');
+const PORT = 8792;
+kor(async () => {
+  let h = null, sistaLage = '';
+  const server = await tvServer(PORT, j => { if (h) { h.lage = JSON.parse(j); h.tv.evaluate(x => window.visaLage(x), j).catch(() => {}); } });
+  const TRYCK = [];      /* alla tryck från telefonen som styr, så som servern får dem */
+  h = await starta({ koppla:false, fore: async h => {
+    await h.tv.exposeFunction('tillKnappar', (n, j) => { sistaLage = j; server.skriv(`KNAPPAR ${n} ${j}`); });
+    await h.tv.exposeFunction('tillServern', j => server.skriv(j));
+    await h.tv.addInitScript(p => { window.med = '[]'; Object.assign(window.TvApp, { info:() => JSON.stringify({ ip:'127.0.0.1', port:p, kod:'K7PD', knappkod:'KN4P' }), knappar:(n, j) => window.tillKnappar(n, j), knappsida(){}, kopplade:() => window.med, skicka:j => window.tillServern(j) }); }, PORT);
+    /* Servern godtar bara spelets riktiga adress, så anropen skickas vidare med den. */
+    await h.tf.route(`http://127.0.0.1:${PORT}/**`, async r => { const q = r.request(), u = new URL(q.url()); if (u.pathname === '/knapp' && q.method() === 'POST') TRYCK.push(u.search);
+      try { const s = await new Promise((j, n) => { const x = require('http').request({ host:'127.0.0.1', port:PORT, path:u.pathname + u.search, method:q.method(), headers:{ Origin:'https://mwennberg8.github.io', 'Content-Length':Buffer.byteLength(q.postData() || '') } }, s => { let t = ''; s.setEncoding('utf8'); s.on('data', d => t += d); s.on('end', () => j({ status:s.statusCode, t })); }); x.on('error', n); x.end(q.postData() || ''); });
+        await r.fulfill({ status:s.status, body:s.t, headers:{ 'access-control-allow-origin':'*', 'content-type':'application/json' } }); } catch(e) { await r.abort().catch(() => {}); } });
+  } });
+  h.stopp = () => { clearInterval(mt); server.stopp(); };
+  const { tv, tf } = h, mt = setInterval(() => { server.skriv('KOPPLADE'); tv.evaluate(m => { window.med = m; }, server.med).catch(() => {}); }, 200);
+  const min = () => tf.locator('#minknapp'), minVisar = t => tills(async () => await min().count() && (await min().innerText()).toLowerCase().startsWith(t.toLowerCase()), 'min knapp visar ' + t);
+
+  console.log('Välj sin egen knapp');
+  await tf.evaluate(p => tvAnslut({ ip:'127.0.0.1', port:p, kod:'K7PD' }), PORT);
+  await tills(() => tf.evaluate(() => TVS === 'ok'), 'kopplad');
+  kolla(!await tf.locator('#minval').count(), 'valet finns bara i Snabbast på knappen');
+  await h.tryck('[data-act=variant][data-v=snabb]'); await tf.locator('#minval').waitFor();
+  await tills(() => tf.evaluate(() => KNAPPKOD === 'KN4P'), 'knappkoden', 9000); kolla(true, 'spelet får knappkoden av tv:n');
+  for (const p of ['5', '4', '3']) { const l = tf.locator(`[data-act=pbort][data-p="${p}"]`); if (await l.count()) await l.click(); }
+  await tf.selectOption('#minval', '0');
+  await tf.fill('#p0', 'Markus'); await tf.fill('#p1', 'Anna'); await tf.fill('#p2', 'Lisa');
+  kolla(await tf.evaluate(() => minSpelare() === 0 && document.querySelector('#minval').selectedOptions[0].textContent === 'Markus'), 'valet följer med när namnet skrivs');
+  await h.tryck('[data-act=pned][data-p="0"]'); kolla(await tf.evaluate(() => minSpelare() === 1 && S.names[1] === 'Markus'), 'och när ordningen ändras');
+  await h.tryck('[data-act=pupp][data-p="1"]');
+  await tills(() => tv.evaluate(() => document.querySelectorAll('.namn .med').length === 1), 'bocken'); kolla(true, 'tv:n bockar av den som styr');
+  await tf.locator('#minval').scrollIntoViewIfNeeded(); await h.bild(tf, 'min-1-valj');
+  const G = [];
+  for (const i of [1, 2]) { const s = await (await h.b.newContext({ viewport:{ width:360, height:720 }, isMobile:true, hasTouch:true })).newPage(); s.setDefaultTimeout(4000); await s.goto(`http://127.0.0.1:${PORT}/?k=KN4P`); await s.locator('.namn button').nth(i).tap(); G[i] = s; }
+  const visar = (s, t) => tills(async () => (await s.locator('#knapp').innerText()).toLowerCase() === t.toLowerCase(), 'knappen visar ' + t);
+
+  console.log('Samma väg för alla');
+  await h.tryck('[data-act=start]'); await h.vy('plan');
+  await tf.evaluate(() => { S.spec = [{}, {}, {}]; S.dbl = [[], [], []]; S.turn = 2; render(); });
+  const oppna = async (c, r) => { await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck(`#cell-${c}-${r}`); await minVisar('Tryck!'); await visar(G[1], 'Tryck!'); await visar(G[2], 'Tryck!'); };
+  const ner = s => s.dispatchEvent('pointerdown');
+  await oppna(0, 0); await h.bild(tf, 'min-2-tryck');
+  const lada = await min().boundingBox(), andra = await tf.locator('#modal .qcard button').evaluateAll(e => Math.max(...e.map(x => x.getBoundingClientRect().bottom)));
+  kolla(lada.height >= 110 && lada.width >= 320 && lada.y - andra > 20, 'min knapp är stor och ligger skild från de andra (' + Math.round(lada.y - andra) + ' px)');
+  kolla(!await tf.locator('#modal [data-act=knapp]').count(), 'de andras namn är undangömda');
+  /* Håll kvar trycket på vägen till servern: då får inget hända i spelet. */
+  await tf.evaluate(() => { window.riktig = window.fetch; window.fetch = (u, o) => /\/knapp/.test(u) && o.method === 'POST' ? new Promise(r => setTimeout(r, 400)).then(() => window.riktig(u, o)) : window.riktig(u, o); });
+  await ner(min()); await vanta(150);
+  kolla(await tf.evaluate(() => S.open.snabb == null) && (await min().innerText()).toLowerCase().startsWith('tryckt'), 'mitt tryck räknas inte förrän servern har fått det');
+  await ner(G[1].locator('#knapp')); await visar(G[1], 'Du var först!'); await minVisar('Vänta'); kolla(true, 'når Annas tryck servern före mitt är det Anna som är först');
+  await tf.evaluate(() => { window.fetch = window.riktig; }); await vanta(400); kolla(await tf.evaluate(() => S.open.snabb === 1), 'mitt sena tryck ändrar inget');
+  await h.bild(tf, 'min-3-anna');
+
+  console.log('Fel svar: den som sett svaret spärras');
+  const reveal = async () => { await h.tryck('[data-act=reveal]'); await vanta(450); await h.tryck('[data-act=reveal]'); };
+  const dom = async t => tf.locator('[data-act=dres]', { hasText:t }).first().click();
+  await reveal(); await dom(/fel/i); await minVisar('Spärrad'); await visar(G[2], 'Tryck!'); await h.bild(tf, 'min-4-sparrad');
+  await ner(min()); await vanta(200); kolla(await tf.evaluate(() => S.open.snabb == null), 'spärrad knapp gör inget');
+  await ner(G[2].locator('#knapp')); await visar(G[2], 'Du var först!'); await dom(/fel/i);
+  await h.vy('plan'); kolla(await tf.evaluate(() => !S.open), 'frågan stängs när bara den som sett svaret är kvar');
+
+  console.log('Den som styr är först');
+  await oppna(1, 0); await ner(min()); await minVisar('Du var först!'); await visar(G[1], 'Vänta'); kolla(await tf.evaluate(() => S.open.snabb === 0), 'mitt tryck gick fram');
+  await tills(() => tv.evaluate(() => document.getElementById('ruta').innerText.includes('Markus var först!')), 'tv'); kolla(true, 'tv:n visar det');
+  await h.bild(tf, 'min-5-forst'); await reveal(); await dom(/rätt/i); await h.vy('plan'); kolla(await tf.evaluate(() => S.scores[0] === val(0)), 'och ger poäng');
+
+  console.log('Den som saknar knapp');
+  await oppna(2, 0); await h.tryck('[data-act=utanknapp]'); kolla(await tf.locator('#modal [data-act=knapp]').allInnerTexts().then(t => t.join() === 'Anna,Lisa'), 'namnen kan tas fram, utan mitt eget'); await h.bild(tf, 'min-6-saknar');
+  const fore = TRYCK.length; await tf.locator('#modal [data-act=knapp]', { hasText:'Lisa' }).click(); await tills(() => tf.evaluate(() => S.open.snabb === 2), 'Lisa'); kolla(TRYCK.length === fore + 1, 'trycket åt någon annan går också via servern');
+
+  console.log('Ny fråga nollställer');
+  await h.tryck('[data-act=undo]').catch(() => {}); await tf.evaluate(() => { S.open.snabb = null; S.open.sparr = [1]; S.open.sett = false; commit(); });
+  await h.tryck('[data-act=nyfraga]'); kolla(await tf.evaluate(() => !(S.open.sparr || []).length && S.open.snabb == null), 'Redan fått – ny fråga öppnar knapparna för alla'); await visar(G[1], 'Tryck!');
+
+  console.log('Turordning över många tryck');
+  let ratt = 0; const N = 10;
+  for (let i = 0; i < N; i++) {
+    await minVisar('Tryck!'); await visar(G[1], 'Tryck!');
+    const a = i % 2 ? min() : G[1].locator('#knapp'), b = i % 2 ? G[1].locator('#knapp') : min();
+    await Promise.all([ner(a), vanta(30).then(() => ner(b))]);
+    await tills(() => tf.evaluate(() => S.open.snabb != null), 'någon först'); if (await tf.evaluate(() => S.open.snabb) === (i % 2 ? 0 : 1)) ratt++;
+    await tf.evaluate(() => { S.open.snabb = null; commit(); });
+  }
+  kolla(ratt === N, `den som tryckte 30 ms tidigare var först ${ratt} av ${N} gånger, varannan gång den som styr`);
+
+  kolla(await tf.locator('.figur').count() === 0 && await tv.locator('.figur').count() === 0, 'inga djur vid namnen');
+
+  console.log('Utan tv');
+  await tf.evaluate(() => { TVS = 'fel'; render(); }); kolla(!await min().count() && await tf.locator('#modal [data-act=knapp]').count() === 3, 'försvinner tv:n kommer alla namnen fram');
+  kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ryms på 360 px');
+  await h.klar();
+});
