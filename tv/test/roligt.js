@@ -5,6 +5,8 @@ kor(async () => {
   const h = await starta(), { tf, tv, tryck, bild, vy, knapp, ryms } = h;
 
   console.log('Figurer');
+  kolla(await tf.locator('.figur').count() === 0 && await tv.locator('.figur').count() === 0, 'figurerna är av från början');
+  await tf.evaluate(() => { lsSet('fk-regler', { figurer:true }); render(); });
   await tryck('[data-act=pbort][data-p="5"]'); await tryck('[data-act=pbort][data-p="4"]');
   for (const [i, n] of ['Markus', 'Anna', 'Lisa', 'Olle'].entries()) await tf.fill('#p' + i, n);
   await tryck('[data-act=figur][data-p="1"]'); await tryck('[data-act=figtyp][data-f="7"]'); await tryck('[data-act=figfarg][data-c="5"]');
@@ -61,7 +63,7 @@ kor(async () => {
 
   console.log('Avstängt');
   await tryck('[data-act=view][data-v=installningar]'); await bild(tf, 'rolig-13-installningar'); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'inställningarna ryms på 360 px');
-  for (const k of ['figur', 'drama', 'over', 'bild']) await tryck(`[data-act=regel][data-k=${k}]`);
+  for (const k of ['figurer', 'drama', 'over', 'bild']) await tryck(`[data-act=regel][data-k=${k}]`);
   await tryck('[data-act=view][data-v=""]'); await tills(async () => await tv.locator('.figur').count() === 0, 'att figurerna försvinner'); kolla(await tv.locator('.segrare > svg').count() === 1 && await tf.locator('.figur').count() === 0, 'utan figurer visas pokalen');
   await tryck('[data-act=again]'); await vy('plan'); await nollstall({ '0-0':'sno', '1-0':'bild' }, [100, 500, 0, 0]);
   await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'överraskningen är en vanlig fråga'); await tryck('[data-act=reveal]'); await vanta(450); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'svar'); kolla(!h.lage.res.rop.length && !h.lage.drama, 'inga utrop');

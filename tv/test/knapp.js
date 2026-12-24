@@ -1,33 +1,22 @@
 /* Snabbast på knappen: spelet, tv-vyn, tv-appens riktiga server och tre spelares telefoner.
      node tv/test/knapp.js [mapp för skärmbilder] */
-const { starta, kor, kolla, tills, vanta } = require('./hjalp.js');
-const cp = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
-const ROT = path.resolve(__dirname, '../..'), PORT = 8790, UT = process.argv[2];
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fkk-'));
-const hamta = (vag, o = {}) => new Promise((j, n) => { const r = http.request({ host:'127.0.0.1', port:PORT, path:vag, ...o }, s => { let t = ''; s.on('data', d => t += d); s.on('end', () => j({ status:s.statusCode, t, h:s.headers })); }); r.on('error', n); r.end(); });
+const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
+const PORT = 8790, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {
-  cp.execSync(`javac -nowarn -d ${tmp} ${ROT}/tv/app/src/se/markus/fragekampen/tv/TvServer.java ${ROT}/tv/test/Provserver.java 2>&1`);
-  let java, uppe = false, med = '[]', slut = false;
-  const starta_java = async () => {
-    uppe = false; let buf = '';
-    java = cp.spawn('java', ['-cp', tmp, 'Provserver', String(PORT), path.join(ROT, 'tv/knapp.html')], { stdio:['pipe', 'pipe', 'ignore'] });
-    java.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const r = buf.slice(0, i); buf = buf.slice(i + 1); if (r.startsWith('PORT')) uppe = r === 'PORT ' + PORT; if (r.startsWith('MED ')) med = r.slice(4); } });
-    await tills(() => uppe, 'servern');
-  };
-  process.on('exit', () => java.kill());      /* även när testet misslyckas */
-  await starta_java();
+  let slut = false;
+  const server = await hjalp.tvServer(PORT);
   let sistaLage = '';
   const h = await starta({ fore: async h => {
-    await h.tv.exposeFunction('tillKnappar', (n, j) => { sistaLage = j; java.stdin.write(`KNAPPAR ${n} ${j}\n`); });
+    await h.tv.exposeFunction('tillKnappar', (n, j) => { sistaLage = j; server.skriv(`KNAPPAR ${n} ${j}`); });
     await h.tv.addInitScript(p => { window.med = '[]'; Object.assign(window.TvApp, { info:() => JSON.stringify({ ip:'127.0.0.1', port:p, kod:'K7PD', knappkod:'KN4P' }), knappar:(n, j) => window.tillKnappar(n, j), knappsida(h){ window.sida = h.length; }, kopplade:() => window.med }); }, PORT);
   } });
-  h.stopp = () => { slut = true; java.kill(); };
+  h.stopp = () => { slut = true; server.stopp(); };
   const { tv, tf } = h;
   /* Spelets telefon hämtar trycken från servern, precis som tvLyssna gör. */
   const ORIGIN = { headers:{ Origin:'https://mwennberg8.github.io' } };
   (async () => { let n = -1; while (!slut) { try { const r = JSON.parse((await hamta(`/fjarr?k=K7PD&efter=${n}`, ORIGIN)).t); if (n >= 0) for (const t of r.tryck) await tf.evaluate(x => tvTryck(x), t); n = r.n; } catch(e) { await vanta(100); } } })();
-  const mt = setInterval(() => { if (slut) return clearInterval(mt); java.stdin.write('KOPPLADE\n'); tv.evaluate(m => { window.med = m; }, med).catch(() => {}); }, 200);
+  const mt = setInterval(() => { if (slut) return clearInterval(mt); server.skriv('KOPPLADE'); tv.evaluate(m => { window.med = m; }, server.med).catch(() => {}); }, 200);
 
   console.log('Servern');
   kolla((await hamta('/?k=FEL2')).status === 403 && (await hamta('/knapp?k=K7PD&s=0&efter=-1')).status === 403, 'fel kod ger ingen knapp, inte heller spelets egen kod');
@@ -129,7 +118,7 @@ kor(async () => {
   console.log('Avbrott');
   await h.tryck('[data-act=knappqr]'); await tills(async () => /Skanna koden/.test(await h.tvText()), 'QR mitt i spelet'); await h.bild(tv, 'knapp-tv-10-qr'); await h.ryms('QR mitt i spelet'); await h.tryck('[data-act=knappqr]');
   await G[1].reload(); await visar(G[1], 'Vänta'); kolla((await G[1].locator('#byt').innerText()).startsWith('Anna'), 'laddas sidan om minns den vem man är');
-  java.kill(); await visar(G[0], 'Ingen kontakt'); await h.bild(G[0], 'knapp-5-ingen-kontakt'); await starta_java(); await tv.evaluate(() => { knappSkickat = ''; skickaKnappar(); });
+  server.stopp(); await visar(G[0], 'Ingen kontakt'); await h.bild(G[0], 'knapp-5-ingen-kontakt'); await server.starta(); await tv.evaluate(() => { knappSkickat = ''; skickaKnappar(); });
   await visar(G[0], 'Vänta'); kolla(true, 'knappen hittar tillbaka när tv-appen startas om');
   for (const s of G) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1), 'knappsidan ryms utan scroll');
 

@@ -235,7 +235,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.14.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.15.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -555,6 +555,8 @@ window.visaLage = function(json, gammalt){
   else if (L.res.id !== resId) { resId = L.res.id; resSlut = Date.now() + L.res.sek * 1000; clearTimeout(resTimer); resTimer = setTimeout(rita, L.res.sek * 1000 + 50); }
   stallKlocka(L.timer);
   rita(); skickaKnappar();
+  /* Den som styr spelet har sin knapp i spelet och behöver samma kod som i QR-koden. */
+  if (L.villKnapp && !gammalt && app && app.knappar) { const k = info().knappkod; if (k) app.skicka(JSON.stringify({ act:'knappkod', kod:k })); }
 };
 
 /* Snabbast på knappen. Tv-appen lämnar ut läget till spelarnas telefoner, som bara får veta

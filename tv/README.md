@@ -9,7 +9,7 @@ Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara p
 - `bild.js` och `bild/` – bildfrågorna: hur suddig bilden är, vad den är värd, listan (`bilder.js`) och 73 foton från Open Images, CC BY 2.0. Fotografens namn visas med svaret och måste följa med.
 - `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
 - `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
-- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner). `hjalp.js` är gemensam för de två sista.
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet). `hjalp.js` är gemensam för de tre sista.
 
 `VERSION` i `tv/index.html` ska vara samma som `APP_VERSION` i spelet. Skiljer de sig laddar tv:n om sidan, så att den alltid får den nya vyn.
 
@@ -26,6 +26,7 @@ Tv:n visar en QR-kod till `http://<tv-ip>:8765/?k=<knappkod>`. Knappkoden är en
 - `GET /knapp?k=&s=<spelare>&efter=<n>` svarar när läget ändras, senast efter 10 sekunder: `{n, lage:{spelare, oppen, nyckel, forst, sparr, slut}}`. Varken frågan eller svaret finns med.
 - `POST /knapp?k=&s=&nyckel=` trycker. Servern godtar ett tryck per spelare och läge, och den som når servern först hamnar först i kön till telefonen (`act:'knapp'`), som bestämmer.
 - Tv-vyn lämnar läget till servern (`TvApp.knappar`), hämtar senaste `knapp.html` från webben (`TvApp.knappsida`) och bockar av de som är kopplade (`TvApp.kopplade`).
+- Den som styr spelet har sin knapp i spelet (2.15.0). Den lyssnar och trycker på samma `/knapp`, så att servern avgör vem som var först. Koden får spelet av tv-vyn (`villKnapp` i läget, svaret `act:'knappkod'` i `/fjarr`). Tryck åt någon som saknar telefon går samma väg.
 - `/fjarr` svarar med `"knapp":true`, så spelet vet om tv-appen är ny nog.
 
 - Från en https-sida kräver det **Chrome 142+** (Local Network Access). Chrome frågar en gång om lov. Safari på iPhone kan inte.

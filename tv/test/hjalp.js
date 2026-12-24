@@ -1,7 +1,7 @@
 /* Gemensamt för de snabba testerna: telefonvyn och tv-vyn i samma webbläsare, utan tv-appens
    server. Det telefonen skulle ha skickat går rakt till tv-vyn, och trycken på fjärrkontrollen tillbaka. */
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const cp = require('child_process'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const ROT = path.resolve(__dirname, '../..'), UT = process.argv[2];
 const vanta = ms => new Promise(r => setTimeout(r, ms));
 async function tills(f, vad, ms = 6000){ const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) throw new Error('Väntade förgäves på: ' + vad); await vanta(40); } }
@@ -42,5 +42,21 @@ async function starta({ koppla = true, fore } = {}){
   h.klar = async () => { if (h.stopp) h.stopp(); await b.close(); webb.close(); assert.deepStrictEqual(fel, []); console.log(`\nAlla ${ok} kontroller gick igenom`); process.exit(0); };
   return h;
 }
+const hamta = (port, vag, o = {}) => new Promise((j, n) => { const r = http.request({ host:'127.0.0.1', port, path:vag, ...o }, s => { let t = ''; s.on('data', d => t += d); s.on('end', () => j({ status:s.statusCode, t, h:s.headers })); }); r.on('error', n); r.end(); });
+/* Tv-appens riktiga server (TvServer.java) i en egen process. */
+async function tvServer(port, nyttLage = () => {}){
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fkk-'));
+  cp.execSync(`javac -nowarn -d ${tmp} ${ROT}/tv/app/src/se/markus/fragekampen/tv/TvServer.java ${ROT}/tv/test/Provserver.java 2>&1`);
+  let java = null;
+  const s = { med:'[]', skriv:rad => java.stdin.write(rad + '\n'), stopp:() => { if (java) java.kill(); }, async starta(){
+    let buf = '', uppe = false;
+    java = cp.spawn('java', ['-cp', tmp, 'Provserver', String(port), path.join(ROT, 'tv/knapp.html')], { stdio:['pipe', 'pipe', 'ignore'] });
+    java.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const r = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (r.startsWith('PORT')) uppe = r === 'PORT ' + port; if (r.startsWith('MED ')) s.med = r.slice(4); if (r.startsWith('LAGE ')) nyttLage(r.slice(5)); } });
+    await tills(() => uppe, 'servern');
+  } };
+  process.on('exit', s.stopp);      /* även när testet misslyckas */
+  await s.starta(); return s;
+}
 const kor = f => f().catch(e => { console.error('\nMISSLYCKADES:', e.message); process.exit(1); });
-module.exports = { starta, kor, kolla, tills, vanta, assert };
+module.exports = { hamta, tvServer, starta, kor, kolla, tills, vanta, assert };
