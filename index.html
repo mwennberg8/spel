@@ -787,7 +787,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.15.0';
+const APP_VERSION = '2.16.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -796,7 +796,8 @@ const MIN_SPELARE = 2, MAX_SPELARE = 8;
 /* Valbara regler, sparade per enhet. Alla utom figurerna är på från början. */
 const regler = () => Object.assign({ stold:true, joker:true, figurer:false, drama:true, over:true, bild:true }, lsGet('fk-regler', {}) || {});
 /* Stöld kräver minst tre spelare: med två är nästa i tur den som frågar och redan sett svaret. */
-const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3;
+/* Ingen stöld när något barn är med. */
+const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3 && !S.names.some((n, i) => arBarn(i));
 const tjuv = () => (ans() + 1) % S.names.length;
 const halva = p => Math.round(p / 2 / 50) * 50 || 50;
 /* Svensk genitiv: Annas, men Markus och Max utan extra s. */
@@ -1742,7 +1743,7 @@ function tvHTML(){
       <li>Öppna Downloader, skriv <code>${TV_APK}</code> och välj Installera.</li></ol></details>`;
   if (tvPa() && TVS === 'ok') return `<section class="panel"><h2>Spelet visas på tv:n</h2>
     <p class="note good" role="status">Ansluten till ${esc(adr)}</p>
-    <p class="note">Telefonen är fjärrkontroll. Tryck Visa svaret två gånger för att se svaret här. På tv:n syns det först när du har tryckt Rätt eller Fel.</p>
+    <p class="note">Telefonen är fjärrkontroll. Tryck Visa svaret för att se svaret här. På tv:n syns det först när du har tryckt Rätt eller Fel.</p>
     <p class="note">${tvFjarr === false ? `Vill ni styra med tv:ns fjärrkontroll också? Installera den nya tv-appen med Downloader: <b>${TV_APK}</b>` : 'Tv:ns fjärrkontroll fungerar också: välj med pilarna och tryck OK. Då visas svaret för alla på tv:n. Telefonen måste vara på med spelet öppet.'}</p>
     <div class="row"><button class="cta" data-act="view" data-v="">Till spelet</button><button class="ghost" data-act="tvbort">Koppla från tv:n</button></div></section>`;
   return `<section class="panel"><h2>Spela på tv:n</h2>
@@ -1825,12 +1826,12 @@ function setupHTML(){
       <li>Två rutor per omgång är <b>Dubbel</b> och ger dubbla poäng.</li>
       <li>Vill ni inte ha en kategori? Tryck på dess rubrik och välj en annan. Använda rutor påverkas inte.</li>
       <li>Varje ny omgång ger högre värden: 100–500, sedan 200–1000 och så vidare. <b>Flest poäng efter sista omgången vinner.</b></li>
-      ${regler().stold && !snabbt() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen (minst tre spelare).</li>' : ''}
+      ${stoldGar() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen.</li>' : ''}
       ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
       ${regler().bild ? '<li><b>Bildfråga:</b> fyra rutor per omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. ' + (snabbt() ? 'Bilden stannar när någon trycker.' : 'Tryck <b>Stanna bilden</b> när någon vill svara.') + '</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
-        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan. Barnfrågor kan inte stjälas.</li>`; })() : ''}
+        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
     </ul>
     <p class="note">Frågebanken: <b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade${egna ? `, varav ${egna} egna` : ''}. Varje spel drar ${antalRundor() * 30} nya.${S.game.recycled ? ' Alla frågor hade använts, så banken har börjat om.' : ''}</p>
@@ -1938,8 +1939,7 @@ function modalHTML(){
     const slang = o.bild ? '' : D.slangda.has(id)
         ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
         : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
-    /* Svaret kräver två tryck, så att ingen råkar se det i förväg. */
-    const visa = `<button class="cta${confirmArm === 'reveal:' + id ? ' coral' : ''}" data-act="reveal" data-id="${esc(id)}">${armBtn('reveal:' + id, 'Visa svaret', 'Säker? Tryck igen')}</button>`;
+    const visa = '<button class="cta" data-act="reveal">Visa svaret</button>';
     const svaret = svarHTML(q, a, id) + (o.bild ? fotoHTML(o.bild) : '');
     const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här, inte på tv:n'}</p>${svaret}</div>` : '';
     if (o.phase === 'q' && snabbt()) {
@@ -2072,7 +2072,7 @@ function installningarHTML(){
         <button class="ghost" data-act="adjust" ${kanJustera ? '' : 'disabled'}>${S.adjust ? 'Klar med poängen' : 'Justera poäng'}</button></div>
       <div class="instrad"><div><b>Statistik</b><span>Spel, vinster, snittpoäng och träffsäkerhet per spelare.</span></div>
         <button class="ghost" data-act="view" data-v="stats">Visa statistik</button></div>
-      <div class="instrad"><div><b>Stöld</b><span>Svarar någon fel får nästa runt bordet försöka för halva poängen. Kräver minst tre spelare.</span></div>
+      <div class="instrad"><div><b>Stöld</b><span>Svarar någon fel får nästa runt bordet försöka för halva poängen. Kräver minst tre spelare och är av när något barn är med.</span></div>
         <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.</span></div>
         <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
@@ -2238,8 +2238,12 @@ function markeraSpelad(id){ if (id && !D.spelade.has(id)) { D.spelade.add(id); s
 /* ===================== Tryck ===================== */
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled) tryck(el); });
 /* el är knappen, eller { dataset } när trycket kommer från tv:ns fjärrkontroll. */
+let dubbelskydd = 450;      /* ms */
 function tryck(el){
   const act = el.dataset.act, p = +el.dataset.p;
+  /* När en ruta öppnas eller svaret visas hamnar nya knappar under fingret. Ett dubbeltryck
+     ska inte råka visa svaret eller döma frågan. */
+  if (Date.now() - S.t < dubbelskydd && ['reveal', 'tvsvar', 'dres', 'stold', 'nyfraga'].includes(act)) return;
   /* Sådant som inte ändrar spelet: ingen ångra-punkt, ingen synk. */
   switch (act) {
     case 'timer':
@@ -2385,7 +2389,6 @@ function tryck(el){
       const o = S.open; if (!o || !o.bild || o.bild.poang || o.phase !== 'q') return;
       const p = bildPoang(o); snap(`Stannade bilden på ${p} poäng`); frysBild(o); break; }
     case 'reveal':
-      if (!bekraftad('reveal:' + el.dataset.id)) return;
       snap('Visa svaret'); frysBild(S.open);
       /* Med tv på syns svaret bara här, och klockan på tv:n går vidare. */
       if (tvLage()) S.open.sett = true; else S.open.phase = 'a';
@@ -2409,8 +2412,8 @@ function tryck(el){
       }
       markeraOppen(o);
       /* Fel och stöld påslagen: nästa runt bordet får chansen innan frågan stängs.
-         Barnfrågor stjäls inte, och barn stjäl inte vuxnas frågor. */
-      if (!ratt && !o.tvsvar && stoldGar() && !o.barn && !arBarn(vem) && !arBarn(tjuv())) { o.phase = 'stold'; ljud('stold'); break; }
+         Aldrig när något barn är med. */
+      if (!ratt && !o.tvsvar && stoldGar()) { o.phase = 'stold'; ljud('stold'); break; }
       ljud(rop.some(x => x.includes('ledningen')) ? 'ledning' : ratt ? 'ratt' : 'fel'); ropUtanTv(rop);
       tvResultat(ratt ? `Rätt! +${pts} till ${S.names[vem]}` : `Fel svar av ${S.names[vem]}`, ratt, vem, rop);
       S.turn = snabbt() ? (vem + S.names.length - 1) % S.names.length : vem; closeQ(); break; }

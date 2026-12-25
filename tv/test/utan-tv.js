@@ -9,13 +9,13 @@ const path = require('path'), assert = require('assert');
   await p.goto('file://' + path.resolve(__dirname, '../../index.html'));
   const t = s => p.locator(s).first().click(), text = () => p.innerText('body');
   await p.evaluate(() => { window.spelat = []; Ljud.spela = n => spelat.push(n); }); const hort = async (...n) => { assert.deepEqual(await p.evaluate(() => spelat.splice(0)), n); };
-  await t('[data-act=start]'); await p.evaluate(() => { S.dbl = [['5-1','5-2'],['5-1','5-2']]; S.spec = [{}, {}]; });
+  await t('[data-act=start]'); await p.evaluate(() => { dubbelskydd = 0; S.dbl = [['5-1','5-2'],['5-1','5-2']]; S.spec = [{}, {}]; });
   assert.ok((await p.innerText('main')).includes('Spelare 1 frågar'));
   await t('#cell-0-0'); const a = await p.evaluate(() => S.game.rounds[0][0].q[0][1]);
   assert.ok(!(await p.innerText('#modal')).includes('Svar:')); assert.equal(await p.locator('[data-act=dres]').count(), 0);
   for (const [svar, dolda] of [['Tyskland', 4], ['2010', 2], ['7', 1], ['Karl XII', 4], ['Utvandrarna (Utvandrarserien)', 6]]) { const l = await p.evaluate(x => ledtrad(x), svar); assert.equal([...l].filter(x => x === '_').length, dolda, svar + ' ' + l); }
   await hort('fraga'); await p.evaluate(() => { T.left = 2.3; }); await p.waitForTimeout(2700); await hort('tick', 'tick', 'tidslut');
-  await t('[data-act=reveal]'); await p.waitForTimeout(450); assert.ok(!(await p.innerText('#modal')).includes('Svar:')); await t('[data-act=reveal]'); assert.ok((await p.innerText('#modal .atext')).includes(a)); assert.equal(await p.locator('.barahar').count(), 0);
+  await t('[data-act=reveal]'); assert.ok((await p.innerText('#modal .atext')).includes(a)); assert.equal(await p.locator('.barahar').count(), 0);
   assert.equal(await p.locator('[data-act=slangq]').count(), 1);
   await t('[data-act=dres][data-v="0"]'); assert.ok((await text()).toLowerCase().includes('stöld')); assert.ok(!(await p.innerText('#modal')).includes('Svar:'));
   await hort('stold'); await t('[data-act=stold][data-v="1"]'); await hort('ratt'); assert.deepEqual(await p.evaluate(() => S.scores), [0, 0, 50, 0, 0, 0]);
