@@ -6,12 +6,13 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
 
   /* ----- Bankens innehåll ----- */
   const r = await e(() => {
-    const ids = INBYGGDA.concat(BARNINB).map(f => f.id), per = {}, samma = [];
+    /* spelarfotona har samma id hos vuxna och barn */
+    const ids = INBYGGDA.concat(BARNINB.filter(f => !FRAGEFOTO.has(f.id))).map(f => f.id), per = {}, samma = [];
     INBYGGDA.forEach(f => { (per[f.kat] = per[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
     for (let i = 0; i < INBYGGDA.length; i++) for (let j = i + 1; j < INBYGGDA.length; j++) if (sammaSak(INBYGGDA[i], INBYGGDA[j])) samma.push(INBYGGDA[i].q + ' / ' + INBYGGDA[j].q);
     const kanda = new Set(ids), sedda = new Set(), dubbla = [];
     LIKA.forEach(g => g.split(' ').forEach(id => { if (sedda.has(id)) dubbla.push(id); sedda.add(id); }));
-    return { antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
+    return { foton:[SPELARE.length, SPELARE.filter(s => s[3]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
       avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
@@ -20,7 +21,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 727 && r.barn === 453, 'alla frågor laddas');
+  kolla(r.antal === 727 + 36 + r.foton[0] && r.barn === 453 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   kolla(!r.trasiga.length, 'alla har nivå, svar och fakta ' + r.trasiga);
   kolla(!r.avslojar.length, 'ingen fråga avslöjar sitt svar ' + r.avslojar.join(' | '));

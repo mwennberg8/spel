@@ -107,7 +107,7 @@ function ritaKort(){
     if (bildUrl(r.bild)) ut.push(bildEl());
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
     if (r.fakta) ut.push(el('p', '', r.fakta));
-    if (r.foto) { const s = el('p', '', 'Foto: ' + r.foto + ', CC BY 2.0'); s.style.fontSize = '13px'; ut.push(s); }
+    if (r.foto) { const s = el('p', '', 'Foto: ' + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }
   } else if (f) {
     const m = el('div', 'meta'); m.append(el('span', '', f.kat), el('span', 'poang', (f.dubbel ? 'Dubbel · ' : '') + f.poang + ' poäng')); ut.push(m);
     if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
@@ -131,6 +131,7 @@ function mala(){
   const f = lage.fraga, left = kvarNu(), i = document.querySelector('.spar i'), c = $('bildc');
   if (i && left != null) { i.style.width = left / lage.timer.dur * 100 + '%'; i.className = left <= 5 ? 'lite' : ''; }
   if (c && lage.res) Bild.rita(c, bildUrl(lage.res.bild), 0);
+  else if (c && f && f.bild && f.bild.skarp) Bild.rita(c, bildUrl(f.bild.fil), 0);
   else if (c && f && f.bild) {
     const b = f.bild, l = b.poang ? b.left : left == null ? b.left : left, p = document.querySelector('.poang');
     Bild.rita(c, bildUrl(b.fil), Bild.kvar(l, b.dur));

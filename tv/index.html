@@ -243,7 +243,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.20.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.21.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -267,7 +267,7 @@ function foljKlipp(){
   const e = ruta.querySelector('.klipp'); if (!e) return;
   e.classList.toggle('gar', gar); e.querySelector('.klipptext').textContent = gar ? 'Lyssna!' : '';
 }
-const fotoHTML = foto => foto ? `<p class="foto">Foto: ${esc(foto)}, CC BY 2.0</p>` : '';
+const fotoHTML = (foto, lic) => foto ? `<p class="foto">Foto: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
 /* Listan med placeringar, på ställningen och på grattisskärmen. */
 function listaHTML(o){
   let pos = 0;
@@ -313,7 +313,7 @@ function valen(){
     case 'stallning': case 'plan': return L.plan.klar ? [{ t:L.plan.sista ? 'Visa vinnaren' : 'Nästa omgång', k:{ act:'next' } }] : [];
     case 'dubbel': return [{ t:'Visa frågan', k:{ act:'dblgo' } }];
     case 'fraga': if (L.snabb && q.oppen) return [{ t:'Ingen vet: visa svaret', k:{ act:'ingen' }, saker:true }];
-      return q.a ? ratt('dres') : [q.bild && !q.bild.poang && !L.snabb ? { t:'Stanna bilden', k:{ act:'stopp' } } : { t:'Visa svaret', k:{ act:'tvsvar' } }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
+      return q.a ? ratt('dres') : [q.bild && !q.bild.skarp && !q.bild.poang && !L.snabb ? { t:'Stanna bilden', k:{ act:'stopp' } } : { t:'Visa svaret', k:{ act:'tvsvar' } }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
     case 'stold': return q.a ? ratt('stold') : [{ t:'Visa svaret', k:{ act:'tvsvar' } }];
     case 'slut': return [{ t:'Spela igen', k:{ act:'again' }, saker:true }];
   }
@@ -409,8 +409,8 @@ const VYER = {
   },
   fraga(){
     const q = L.fraga;
-    if (q.bild) return `${topp(L.omgang)}<div class="kort bildkort in"><div class="meta"><span>${esc(q.kat)}</span><span>Rutan är värd ${q.bild.varde}</span></div>
-      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="q">${esc(q.q)}</div>${q.a ? svarHTML(q.a, '') + fotoHTML(q.bild.foto) : ledtradHTML(q.ledtrad) + `<div class="bildpoang"><span class="bildp">${q.bild.poang || ''}</span><small>${q.bild.poang ? 'poäng om svaret är rätt' : 'poäng just nu'}</small></div>`}
+    if (q.bild) return `${topp(L.omgang)}<div class="kort bildkort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.bild.skarp ? `${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng` : `Rutan är värd ${q.bild.varde}`}</span></div>
+      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="q">${esc(q.q)}</div>${q.a ? svarHTML(q.a, q.bild.skarp ? q.fakta : '') + fotoHTML(q.bild.foto, q.bild.lic) : ledtradHTML(q.ledtrad) + (q.bild.skarp ? '' : `<div class="bildpoang"><span class="bildp">${q.bild.poang || ''}</span><small>${q.bild.poang ? 'poäng om svaret är rätt' : 'poäng just nu'}</small></div>`)}
       ${q.a ? `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : vemHTML(q)}${valHTML()}</div></div>${tidHTML()}</div>${stolar()}`;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng</span></div>
       <div class="mitt">${q.barn || q.ledtrad ? `<div>${q.barn ? '<span class="marke barn">Barnfråga</span> ' : ''}${q.ledtrad ? '<span class="marke">Joker: hälften av bokstäverna</span>' : ''}</div>` : ''}
@@ -419,7 +419,7 @@ const VYER = {
   stold(){
     const q = L.fraga;
     if (q.bild) return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
-      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="stor mindre">Stöld!</div>${q.a ? svarHTML(q.a) + fotoHTML(q.bild.foto) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : ledtradHTML(q.ledtrad) + `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div></div>${valHTML()}</div>${stolar()}`;
+      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="stor mindre">Stöld!</div>${q.a ? svarHTML(q.a) + fotoHTML(q.bild.foto, q.bild.lic) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : ledtradHTML(q.ledtrad) + `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div></div>${valHTML()}</div>${stolar()}`;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.halva} poäng</span></div>
       <div class="mitt"><div class="stor mindre">Stöld!</div><div class="q${storlek(q.q, 0, 90, 170)}">${esc(q.q)}</div>${q.a ? '' : ledtradHTML(q.ledtrad)}
       ${q.a ? svarHTML(q.a) + `<p class="vem">Svarade <b>${esc(q.tjuv)}</b> rätt?</p>` : `<p class="vem">Fel svar av ${esc(q.svarar)}. <b>${esc(q.tjuv)}</b> får försöka för halva poängen.</p>`}</div>${valHTML()}</div>${stolar()}`;
@@ -428,7 +428,7 @@ const VYER = {
     const r = L.res;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(r.kat)}</span><span></span></div>
       ${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
-      ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`;
+      ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto, r.bild.lic) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`;
   },
   slut(){
     const o = L.spelare.map(s => s).sort((a, b) => b.p - a.p);
@@ -480,8 +480,8 @@ function malaBild(){
   const c = document.getElementById('bildc'); if (!c || !L) return;
   const res = visadVy() === 'resultat', b = res ? L.res.bild : L.fraga && L.fraga.bild; if (!b) return;
   const left = b.poang ? b.left : klocka.left, dur = b.dur || klocka.dur;
-  Bild.rita(c, 'bild/' + b.fil, res || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
-  if (!res && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
+  Bild.rita(c, 'bild/' + b.fil, res || b.skarp || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
+  if (!res && !b.skarp && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
 }
 Bild.narKlar(() => malaBild());
 /* Klippet gick inte att spela här: telefonen får veta det och kan ta en vanlig fråga. */
