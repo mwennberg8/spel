@@ -796,7 +796,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.19.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1981,6 +1981,7 @@ function figvalHTML(i){
     <div class="fargrad" role="group" aria-label="Färg">${FIGFARGER.map((h, c) => `<button class="${c === g.c ? 'on' : ''}" style="background:${h}" data-act="figfarg" data-p="${i}" data-c="${c}" aria-pressed="${c === g.c}" aria-label="${FIGFARGNAMN[c]}"></button>`).join('')}</div>
     <button class="ghost liten" data-act="figur" data-p="${i}">Klar</button></div>`;
 }
+let VISAREGLER = false;      /* reglerna på startsidan är dolda tills man vill se dem */
 function setupHTML(){
   const egna = pool().filter(f => f.id.startsWith('e-')).length;
   return `<section class="panel">
@@ -2006,7 +2007,8 @@ function setupHTML(){
       ${snabbt() && !tvPa() ? '' : snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Tv:n svarar inte än. Ska ni spela utan tv, tryck på tv-knappen högst upp och koppla från den.'
         : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
     ${minvalHTML()}${natHTML()}
-    <ul class="rules">
+    <div class="row"><button class="ghost" data-act="visaregler" aria-expanded="${VISAREGLER}">${VISAREGLER ? 'Dölj regler' : 'Visa regler'}</button></div>
+    ${VISAREGLER ? `<ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
       <li>Fel svar ger noll poäng och spärrar knappen för den frågan. De andra får trycka igen.</li>
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
@@ -2026,7 +2028,7 @@ function setupHTML(){
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
-    </ul>
+    </ul>` : ''}
     <p class="note">Frågebanken: <b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade${egna ? `, varav ${egna} egna` : ''}. Varje spel drar ${antalRundor() * 30} nya.${S.game.recycled ? ' Alla frågor hade använts, så banken har börjat om.' : ''}</p>
     ${STORAGE_OK ? '' : '<p class="note warn">Den här webbläsaren låter inte spelet spara något. Öppna spelet i Chrome eller Safari i stället för i en förhandsvisning.</p>'}
     ${ORIGINAL.some(id => !D.spelade.has(id)) && !D.resultat.length ? '<div class="row"><button class="ghost" data-act="markold">Vi har redan spelat de första frågorna (version 1.0–1.1)</button></div>' : ''}
@@ -2498,6 +2500,7 @@ function tryck(el){
     case 'ljud': lsSet('fk-ljud', !ljudPa()); ljud('ratt'); render(); return;
     case 'variant': if (S.screen !== 'setup') return; lasNamn(); S.variant = el.dataset.v; lsSet('fk-variant', S.variant); saveS(); render(); return;
     case 'utanknapp': UTANKNAPP = !UTANKNAPP; render(true); return;
+    case 'visaregler': VISAREGLER = !VISAREGLER; render(true); return;
     case 'knappqr': KNAPPQR = !KNAPPQR; render(); return;
     case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }

@@ -31,7 +31,7 @@ kor(async () => {
   await tills(() => h.lage.spelare.length === 3 && h.lage.spelare[2].n === 'Lisa', 'tre spelare');
   kolla(/127\.0\.0\.1:8790\/\?k=KN4P/.test(await h.tvText()) && await tv.locator('.qr svg').count() === 1, 'tv:n visar QR-koden till knapparna');
   kolla(await tv.evaluate(() => window.sida > 10000), 'tv-appen får senaste sidan från webben');
-  kolla(await tf.evaluate(() => { const r = document.querySelector('.rules').innerText; return !/Stöld|Joker/.test(r) && /först på sin knapp/.test(r); }), 'reglerna gäller varianten');
+  await h.tryck('[data-act=visaregler]'); kolla(await tf.evaluate(() => { const r = document.querySelector('.rules').innerText; return !/Stöld|Joker/.test(r) && /först på sin knapp/.test(r); }), 'reglerna gäller varianten');
 
   console.log('Spelarnas telefoner');
   const G = [];
