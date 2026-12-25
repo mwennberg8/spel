@@ -320,6 +320,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/ljud.js"></script>
 <script src="tv/figur.js"></script>
 <script src="tv/bild.js"></script>
+<script src="fragor.js"></script>
 <script src="tv/bild/bilder.js"></script>
 <script>
 /* Frågebank: 26 kategorier × 10 frågor (13 klassiska, 13 moderna), två per svårighetsnivå (1–5).
@@ -787,7 +788,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.17.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -850,9 +851,11 @@ BANK.forEach((c, ci) => c.q.forEach((x, qi) => {
   LEG[ci + '-' + qi] = id;
   INBYGGDA.push({ id, kat:c.t, niva:x[0], q:x[1], a:x[2], fakta:x[3] || '' });
 }));
+/* Påfyllningen från fragor.js. Den har aldrig haft platsnummer, så LEG rörs inte. */
+Object.entries(NYA).forEach(([kat, fr]) => fr.forEach(x => INBYGGDA.push({ id:'b-' + hash(x[1]), kat, niva:x[0], q:x[1], a:x[2], fakta:x[3] || '' })));
 /* Barnfrågor (3–6 år) kommer aldrig upp på spelplanen. De ersätter frågan i
    rutan när det är ett barns tur att svara. */
-const BARNINB = BARN.map(x => ({ id:'k-' + hash(x[0]), kat:barnKatFor(x[2] || ''), tema:x[2] || '', niva:1, q:x[0], a:x[1], fakta:'' }));
+const BARNINB = BARN.concat(NYA_BARN).map(x => ({ id:'k-' + hash(x[0]), kat:barnKatFor(x[2] || ''), tema:x[2] || '', niva:1, q:x[0], a:x[1], fakta:'' }));
 /* Finalen togs bort i 2.13.0. Frågorna ligger kvar för att gamla id:n ska gå att slå upp. */
 const FINALER = FINALS.map((f, i) => { const id = 'f-' + hash(f.q); LEG['f-' + i] = id; return { id, kat:f.cat, q:f.q, a:f.a, fakta:f.fakta || '' }; });
 /* De 60 frågorna + finalen som fanns i version 1.0 och 1.1, innan frågebanken kom */
@@ -892,16 +895,46 @@ function svarHTML(q, a, id){
     ${f ? `<p class="fakta"><b>Visste du?</b> ${esc(f)}</p>` : ''}
     <p class="glink">${googleHTML(q, a)}</p></div>`;
 }
-function pool(){ return INBYGGDA.concat(D.egna.filter(f => !arBarnKat(f.kat))).filter(f => !D.slangda.has(f.id)); }
-function barnPool(){ return BARNINB.concat(D.egna.filter(f => arBarnKat(f.kat)).map(f => Object.assign({}, f, { tema:barnTema(f.kat) }))).filter(f => !D.slangda.has(f.id)); }
-const barnOspelade = () => barnPool().filter(f => !D.spelade.has(f.id)).length;
+/* Samma fråga finns ibland i flera formuleringar (LIKA i fragor.js). Bara den
+   första i gruppen är med. Är någon av dem spelad räknas frågan som spelad, och
+   är någon slängd är hela gruppen borta. */
+const LIKGRUPP = new Map();
+LIKA.forEach(g => { const ids = g.split(' '); ids.forEach(id => LIKGRUPP.set(id, ids)); });
+const BORTTAGNA = new Set(BORT);
+const arSpelad = id => D.spelade.has(id) || (LIKGRUPP.get(id) || []).some(x => D.spelade.has(x));
+function utanLika(lista){
+  const sedda = new Set();
+  return lista.filter(f => {
+    if (D.slangda.has(f.id) || BORTTAGNA.has(f.id)) return false;
+    const g = LIKGRUPP.get(f.id);
+    if (!g) return true;
+    if (sedda.has(g) || g.some(id => D.slangda.has(id))) return false;
+    sedda.add(g); return true;
+  });
+}
+const allaVuxna = () => INBYGGDA.concat(D.egna.filter(f => !arBarnKat(f.kat)));
+const allaBarn = () => BARNINB.concat(D.egna.filter(f => arBarnKat(f.kat)).map(f => Object.assign({}, f, { tema:barnTema(f.kat) })));
+const pool = () => utanLika(allaVuxna());
+const barnPool = () => utanLika(allaBarn());
+const barnOspelade = () => barnPool().filter(f => !arSpelad(f.id)).length;
+/* Säger två frågor samma sak med andra ord? Samma svar och minst två
+   gemensamma ord, eller två frågor som innehåller varandras svar. Används på
+   nya frågor från Gemini, där det gör mindre att en bra fråga faller bort. */
+const svarNyckel = a => norm(String(a || '').replace(/\(.*?\)/g, '')).replace(/^(en|ett|the|cirka|ca) /, '');
+const VANLIGA = new Set(['vilken','vilket','vilka','heter','hette','kallas','kallades','svensk','svenska','svenskt','känd','känt','många','första','under','efter','eller','inom','från','sedan','värld','världens','slog','igenom','stor','stort','kommer','land','stad','vann','finns','gjorde'].map(w => w.slice(0, 5)));
+const viktigaOrd = q => new Set(norm(q).split(' ').filter(w => w.length > 3).map(w => w.slice(0, 5)).filter(w => !VANLIGA.has(w)));
+function sammaSak(a, b){
+  const sa = svarNyckel(a.a), sb = svarNyckel(b.a);
+  if (sa === sb) { const ob = viktigaOrd(b.q); return [...viktigaOrd(a.q)].filter(w => ob.has(w)).length >= 2; }
+  return sa.length > 3 && sb.length > 3 && (' ' + norm(a.q)).includes(' ' + sb) && (' ' + norm(b.q)).includes(' ' + sa);
+}
 /* En ospelad barnfråga. När alla är spelade får de komma igen, men aldrig två
    gånger i samma spel om det går att undvika. */
 function valjBarn(utom, tema){
   const u = new Set(utom || []);
   (S.barnAnv || []).forEach(id => u.add(id));
   if (S.open && S.open.barn) u.add(S.open.barn.id);
-  const alla = barnPool(), fri = alla.filter(f => !u.has(f.id)), ny = f => !D.spelade.has(f.id);
+  const alla = barnPool(), fri = alla.filter(f => !u.has(f.id)), ny = f => !arSpelad(f.id);
   const iTema = f => samma(f.tema, tema);
   /* Rutans kategori går först, hellre en fråga från ett tidigare spel än en från
      en annan kategori. Bara när kategorin saknar barnfrågor tas en annan. */
@@ -920,12 +953,12 @@ function kategorier(){
   }
   return [...m.values()];
 }
-const ospelade = k => k.fr.filter(f => !D.spelade.has(f.id)).length;
-const ospeladeTotalt = () => pool().filter(f => !D.spelade.has(f.id)).length;
+const ospelade = k => k.fr.filter(f => !arSpelad(f.id)).length;
+const ospeladeTotalt = () => pool().filter(f => !arSpelad(f.id)).length;
 
 function valjFraga(fr, niva, tagna){
   const fri = fr.filter(f => !tagna.has(f.id));
-  const nya = fri.filter(f => !D.spelade.has(f.id));
+  const nya = fri.filter(f => !arSpelad(f.id));
   const avst = f => Math.abs(f.niva - niva);
   for (const lista of [nya.filter(f => f.niva === niva), nya, fri.filter(f => f.niva === niva), fri]) {
     if (!lista.length) continue;
@@ -943,7 +976,7 @@ function buildGame(antal){
   const maxKl = Math.round(nK * MAX_KLASSISKA / 12);
   let recycled = false;
   if (ospeladeTotalt() < nK * 5) {
-    const barnId = new Set(barnPool().map(f => f.id));
+    const barnId = new Set(allaBarn().map(f => f.id));
     const behall = [...D.spelade].filter(id => id.startsWith('f-') || barnId.has(id));
     D.spelade = new Set(behall); saveD(); recycled = true;
     enq('POST', '/nollstall', { vad:'spelade', behall });
@@ -1330,7 +1363,7 @@ function lagaKategorier(){
 }
 /* Kategorierna med minst ospelade barnfrågor först. */
 const barnIKat = k => barnPool().filter(f => samma(f.tema, k.t));
-const barnOspeladeIKat = k => barnIKat(k).filter(f => !D.spelade.has(f.id)).length;
+const barnOspeladeIKat = k => barnIKat(k).filter(f => !arSpelad(f.id)).length;
 const barnFattiga = n => kategorier().sort((a,b) => barnOspeladeIKat(a) - barnOspeladeIKat(b) || a.t.localeCompare(b.t, 'sv')).slice(0, n).map(k => k.t);
 /* teman: kategorierna barnfrågorna ska höra till. Tom lista = allmänna barnfrågor. */
 function byggBarnPrompt(antal, teman){
@@ -1354,6 +1387,7 @@ function byggPrompt(kat, antal, mal){
   const perNiva = Math.max(1, Math.round((mal ? perKat : antal) / 5));
   const iFokus = f => mal ? mal.some(m => norm(m) === norm(f.kat)) : (!kat || norm(f.kat) === norm(kat));
   const finns = shuffle(pool().filter(iFokus).map(f => f.q)).slice(0, 150);
+  const svar = [...new Set(allaVuxna().filter(iFokus).map(f => String(f.a).replace(/ *\(.*?\)/g, '')))].slice(0, 600);
   return [
     `Skriv ${mal ? perKat * mal.length : antal} frågesportsfrågor på svenska till ett frågespel för vuxna i Sverige mellan 34 och 65 år.`,
     mal ? `Frågorna ska fylla på just de här kategorierna, ${perKat} frågor i var och en: ${mal.join(', ')}. Använd kategorinamnen exakt som de står.`
@@ -1365,6 +1399,7 @@ function byggPrompt(kat, antal, mal){
     'Varje fråga ska ha ett entydigt, kort och faktamässigt säkert svar (helst 1–4 ord). Ta bara med frågor där du är helt säker på svaret.',
     'Till varje fråga: en kort, rolig och sann fakta (en mening, högst 120 tecken) som har med svaret att göra och som inte bara upprepar frågan.',
     'Inga flervalsfrågor, inga frågor om saker som kan ha ändrats de senaste åren, och inga frågor som avslöjar svaret.',
+    svar.length ? 'Dessa svar är redan använda. Skriv ingen fråga som har något av dem som svar: ' + svar.join('; ') : '',
     finns.length ? 'Dessa frågor finns redan och får inte upprepas eller omformuleras:\n- ' + finns.join('\n- ') : '',
     'Svara ENBART med en JSON-lista: [{"kategori":"...","niva":1,"fraga":"...","svar":"...","fakta":"..."}]'
   ].filter(Boolean).join('\n\n');
@@ -1390,7 +1425,8 @@ async function genereraFragor(kat, antal, mal, vem){
   if (GEN.kor) return;
   vem = vem || 'vuxna';
   GEN = { kor:true, text:'Hämtar nyckeln…', nya:[] }; render(true);
-  const kanda = new Set(pool().concat(barnPool()).map(f => f.id.slice(2)).concat([...D.slangda].map(id => id.slice(2))));
+  const kanda = new Set(allaVuxna().concat(allaBarn()).map(f => f.id.slice(2)).concat([...D.slangda].map(id => id.slice(2))));
+  const finnsVuxen = allaVuxna(), finnsBarn = allaBarn();
   const vuxna = [], barn = [];
   let barnFel = '';
   try {
@@ -1400,7 +1436,7 @@ async function genereraFragor(kat, antal, mal, vem){
       GEN.text = 'Skriver frågor… det tar ofta 10–30 sekunder.'; render(true);
       const text = await geminiSvar(nycklar, byggPrompt(kat, antal, mal));
       for (const f of tolkaFragor(text)) {
-        const h = hash(f.q); if (kanda.has(h)) continue; kanda.add(h);
+        const h = hash(f.q); if (kanda.has(h) || finnsVuxen.some(x => sammaSak(x, f))) continue; kanda.add(h); finnsVuxen.push(f);
         if (kat) f.kat = kat;
         const befintlig = kategorier().find(k => samma(k.t, f.kat));
         if (befintlig) f.kat = befintlig.t;
@@ -1415,7 +1451,7 @@ async function genereraFragor(kat, antal, mal, vem){
       try {
         const text = await geminiSvar(nycklar, byggBarnPrompt(nB, teman));
         for (const f of tolkaFragor(text, { kat:teman.length === 1 ? teman[0] : BARNKAT, niva:1 })) {
-          const h = hash(f.q); if (kanda.has(h)) continue; kanda.add(h);
+          const h = hash(f.q); if (kanda.has(h) || finnsBarn.some(x => sammaSak(x, f))) continue; kanda.add(h); finnsBarn.push(f);
           const tema = teman.find(t => samma(t, f.kat)) || (teman.length === 1 ? teman[0] : '');
           const befintlig = tema && kategorier().find(k => samma(k.t, tema));
           barn.push(Object.assign({ id:'e-' + h, at:Date.now() }, f, { kat:barnKatFor(befintlig ? befintlig.t : tema), niva:1 }));
@@ -1789,7 +1825,7 @@ function figvalHTML(i){
     <button class="ghost liten" data-act="figur" data-p="${i}">Klar</button></div>`;
 }
 function setupHTML(){
-  const egna = D.egna.filter(f => !D.slangda.has(f.id)).length;
+  const egna = pool().filter(f => f.id.startsWith('e-')).length;
   return `<section class="panel">
     <h2>Vilka är med och spelar?</h2>
     <p class="note">${snabbt() ? 'Skriv in alla som är med.' : tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'}${snabbt() ? ' Barnfrågor kommer bara när ni turas om.' : ' Tryck <b>Barn</b> för barn i åldern 3–6 år.'}</p>
@@ -1999,10 +2035,12 @@ function statsHTML(){
 /* ----- Frågebanken ----- */
 function bankHTML(){
   const kats = kategorier().sort((a,b) => a.t.localeCompare(b.t, 'sv'));
-  const egna = D.egna.filter(f => !D.slangda.has(f.id) && !arBarnKat(f.kat)).length;
+  const egna = pool().filter(f => f.id.startsWith('e-')).length;
+  const lika = allaVuxna().concat(allaBarn()).filter(f => !D.slangda.has(f.id)).length - pool().length - barnPool().length;
   const harEgenNyckel = !!lsGet('fk-gemini', '');
   return `<section class="panel"><h2>Frågebanken</h2>
-    <p class="note"><b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade · ${INBYGGDA.length} inbyggda, ${egna} egna · ${D.slangda.size} slängda · ${kats.length} kategorier</p>
+    <p class="note"><b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade · ${pool().length - egna} inbyggda, ${egna} egna · ${D.slangda.size} slängda · ${kats.length} kategorier</p>
+    ${lika ? `<p class="note">${lika === 1 ? 'En fråga är dold' : lika + ' frågor är dolda'}, för att samma fråga redan finns med andra ord eller för att svaret var fel.</p>` : ''}
     <p class="note">Barnfrågor (3–6 år): <b>${barnOspelade()}</b> av ${barnPool().length} ospelade. Ett barn får en barnfråga i rutans kategori.${(() => { const utan = kats.filter(k => !barnIKat(k).length); return utan.length ? ` <b>Utan barnfrågor:</b> ${esc(utan.map(k => k.t).join(', '))}. Välj kategorin och Bara barn för att skapa.` : ''; })()}</p>
     <div class="split">
       <div class="panel" style="padding:16px;gap:12px">
@@ -2027,7 +2065,7 @@ function bankHTML(){
         <h3>Kategorier</h3>
         <div class="tblwrap"><table class="kattab"><thead><tr><th>Kategori</th><th class="num">Kvar</th><th></th></tr></thead><tbody>
           ${kats.map(k => { const o = ospelade(k), arm = confirmArm === 'tabortkat:' + k.t;
-            const bk = barnPool().filter(f => samma(f.tema, k.t)), bo = bk.filter(f => !D.spelade.has(f.id)).length;
+            const bk = barnPool().filter(f => samma(f.tema, k.t)), bo = bk.filter(f => !arSpelad(f.id)).length;
             return `<tr><td>${esc(k.t)}${k.fr.some(f=>f.id.startsWith('e-'))?' <small style="color:var(--brass)">egna</small>':''}${bk.length ? `<small class="bant" title="Ospelade barnfrågor i kategorin"><br>${bo} barnfråg${bo === 1 ? 'a' : 'or'}</small>` : ''}</td>
               <td class="num${o < 5 ? ' lag' : ''}" ${o < 5 ? 'title="För få för att komma med på spelplanen"' : ''}>${o}<small> av ${k.fr.length}</small></td>
               <td class="num"><button class="ghost liten${arm ? ' warn' : ''}" data-act="tabortkat" data-k="${esc(k.t)}">${arm ? 'Säker?' : 'Ta bort'}</button></td></tr>`; }).join('')}
@@ -2197,7 +2235,7 @@ function idnISpelet(){
 }
 function ersattning(katNamn, niva, utom){
   const narmast = lista => { if (!lista.length) return null; const b = Math.min(...lista.map(f => Math.abs(f.niva - niva))); return shuffle(lista.filter(f => Math.abs(f.niva - niva) === b))[0]; };
-  const ny = f => !D.spelade.has(f.id) && !utom.has(f.id);
+  const ny = f => !arSpelad(f.id) && !utom.has(f.id);
   const k = katNamn && kategorier().find(x => norm(x.t) === norm(katNamn));
   return (k && narmast(k.fr.filter(ny))) || narmast(pool().filter(ny));
 }
