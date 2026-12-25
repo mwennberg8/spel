@@ -788,7 +788,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.17.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -918,14 +918,17 @@ const pool = () => utanLika(allaVuxna());
 const barnPool = () => utanLika(allaBarn());
 const barnOspelade = () => barnPool().filter(f => !arSpelad(f.id)).length;
 /* Säger två frågor samma sak med andra ord? Samma svar och minst två
-   gemensamma ord, eller två frågor som innehåller varandras svar. Används på
+   gemensamma ord eller ett gemensamt namn, eller två frågor som innehåller
+   varandras svar. Samma ämne räcker inte: Minecraft får ha många frågor. Används på
    nya frågor från Gemini, där det gör mindre att en bra fråga faller bort. */
 const svarNyckel = a => norm(String(a || '').replace(/\(.*?\)/g, '')).replace(/^(en|ett|the|cirka|ca) /, '');
 const VANLIGA = new Set(['vilken','vilket','vilka','heter','hette','kallas','kallades','svensk','svenska','svenskt','känd','känt','många','första','under','efter','eller','inom','från','sedan','värld','världens','slog','igenom','stor','stort','kommer','land','stad','vann','finns','gjorde'].map(w => w.slice(0, 5)));
 const viktigaOrd = q => new Set(norm(q).split(' ').filter(w => w.length > 3).map(w => w.slice(0, 5)).filter(w => !VANLIGA.has(w)));
+const ALLMANNA_NAMN = new Set(['sverige','netflix','europa','usa','eurovision','melodifestivalen']);
+const namnI = q => new Set(String(q).split(/\s+/).slice(1).map(w => w.replace(/^["'(]+/, '')).filter(w => /^[A-ZÅÄÖ]./.test(w)).map(norm).filter(w => !ALLMANNA_NAMN.has(w)));
 function sammaSak(a, b){
   const sa = svarNyckel(a.a), sb = svarNyckel(b.a);
-  if (sa === sb) { const ob = viktigaOrd(b.q); return [...viktigaOrd(a.q)].filter(w => ob.has(w)).length >= 2; }
+  if (sa === sb) { const ob = viktigaOrd(b.q), nb = namnI(b.q); return [...namnI(a.q)].some(w => nb.has(w)) || [...viktigaOrd(a.q)].filter(w => ob.has(w)).length >= 2; }
   return sa.length > 3 && sb.length > 3 && (' ' + norm(a.q)).includes(' ' + sb) && (' ' + norm(b.q)).includes(' ' + sa);
 }
 /* En ospelad barnfråga. När alla är spelade får de komma igen, men aldrig två
@@ -1399,7 +1402,7 @@ function byggPrompt(kat, antal, mal){
     'Varje fråga ska ha ett entydigt, kort och faktamässigt säkert svar (helst 1–4 ord). Ta bara med frågor där du är helt säker på svaret.',
     'Till varje fråga: en kort, rolig och sann fakta (en mening, högst 120 tecken) som har med svaret att göra och som inte bara upprepar frågan.',
     'Inga flervalsfrågor, inga frågor om saker som kan ha ändrats de senaste åren, och inga frågor som avslöjar svaret.',
-    svar.length ? 'Dessa svar är redan använda. Skriv ingen fråga som har något av dem som svar: ' + svar.join('; ') : '',
+    svar.length ? 'Dessa svar finns redan i spelet. Samma ämne eller svar får komma igen bara om frågan handlar om något helt annat. Fråga aldrig om samma faktum med andra ord eller åt andra hållet (finns "Vilket företag gjorde Minecraft?" får du inte fråga "Vilket spel gjorde Mojang?", men gärna om ett monster i spelet): ' + svar.join('; ') : '',
     finns.length ? 'Dessa frågor finns redan och får inte upprepas eller omformuleras:\n- ' + finns.join('\n- ') : '',
     'Svara ENBART med en JSON-lista: [{"kategori":"...","niva":1,"fraga":"...","svar":"...","fakta":"..."}]'
   ].filter(Boolean).join('\n\n');

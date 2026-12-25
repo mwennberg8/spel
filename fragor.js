@@ -317,6 +317,11 @@ const NYA = {
     [5, 'Vad heter kemiläraren Walter Whites svåger som arbetar med narkotikabrott?', 'Hank Schrader', 'Han samlar på mineraler, inte stenar, som han själv påpekar.'],
   ],
   'Spel & gaming': [
+    [2, 'Vad heter det gröna monstret som smyger fram och exploderar i Minecraft?', 'Creeper', 'Figuren kom till av misstag, när en gris fick fel mått och blev hög i stället för lång.'],
+    [2, 'Vilket företag köpte Minecraft 2014?', 'Microsoft', 'Priset var 2,5 miljarder dollar.'],
+    [3, 'Vad heter den heta lavavärlden som man når genom en portal i Minecraft?', 'Nether', 'Portalen byggs av obsidian, som bildas när vatten möter lava.'],
+    [4, 'Vilket odjur räknas som slutstriden i Minecraft?', 'Enderdraken', 'När den besegras visas en lång dikt på skärmen.'],
+    [5, 'Vilket material blev starkare än diamant när Minecraft uppdaterades 2020?', 'Netherit', 'Föremål av netherit flyter i lava i stället för att brinna upp.'],
     [1, 'Vad heter Marios gröna dinosaurie?', 'Yoshi', 'Yoshi dök först upp i "Super Mario World" 1990.'],
     [1, 'I vilken spelserie bygger man hus och styr vardagen för små människor?', 'The Sims', 'Figurerna pratar ett påhittat språk som heter simlish.'],
     [2, 'Vilken apa kastade tunnor på Mario i ett arkadspel från 1981?', 'Donkey Kong', 'Kvinnan som Mario räddade hette från början bara "Lady" och blev sedan Pauline.'],
