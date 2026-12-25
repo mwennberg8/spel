@@ -807,7 +807,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.22.1';
+const APP_VERSION = '2.22.2';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1922,7 +1922,7 @@ async function natSlinga(mitt){
 }
 function natLageData(){
   const l = tvLageData(), f = l.fraga, o = S.open;
-  const ut = { spelare:S.names.map((n, i) => ({ n:namnPa(i), p:S.scores[i], farg:regler().figurer ? FIGFARGER[figurFor(i).c] : '' })), nyckel:l.nyckel, vy:l.vy,
+  const ut = { spelare:S.names.map((n, i) => ({ n:namnPa(i), p:S.scores[i] || 0, farg:regler().figurer ? FIGFARGER[figurFor(i).c] : '' })), nyckel:l.nyckel, vy:l.vy,
     /* Servern tar bara emot tryck när oppen är sant, och aldrig från dem i sparr. När svaret visas
        betyder platserna rätt och fel, så då står de spärrade bara i ute. */
     oppen:!!(f && (f.oppen || f.koa || f.egen)), forst:f && f.forst != null ? f.forst : null, sparr:f && !f.egen && f.sparr || [], ute:f && f.sparr || [], ko:f && f.ko || [], egen:!!(f && f.egen), svar:f && f.svar || null, fran:f && f.fran || 0, valjer:l.vy === 'plan' ? ans() : -1, timer:l.timer, forladda:l.forladda };
@@ -2056,7 +2056,8 @@ function tvLageData(){
   const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel(), drama:regler().drama, forladda:forladda(), klippen:forladdaKlipp() };
   const o = S.open, bord = S.screen === 'board', vantar = !!o && snabbt() && o.phase === 'q' && o.snabb == null;
   l.snabb = snabbt(); l.villKnapp = snabbt() && !KNAPPKOD; l.knappQr = snabbt() && KNAPPQR;
-  l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0], fig:visaFigurer() ? figurFor(i) : null,
+  /* På startsidan kan det finnas fler namn än det fanns spelare senast, och de saknar poäng än. */
+  l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i] || 0, ratt:(S.rf[i] || [0])[0], fig:visaFigurer() ? figurFor(i) : null,
     roll: !bord ? '' : vantar ? ((o.sparr || []).includes(i) ? 'sparr' : '') : i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : snabbt() ? (o && (o.sparr || []).includes(i) ? 'sparr' : o && (o.ko || []).includes(i) ? 'ko' : '') : i === S.turn ? 'fragar' : '', joker: bord && jokerPa() ? jokerKvar(i) : null }));
   const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
   if (S.screen === 'setup') l.vy = 'start';
