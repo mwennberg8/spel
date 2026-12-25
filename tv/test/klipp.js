@@ -37,7 +37,7 @@ kor(async () => {
   await tryck('#tbtn'); await tills(async () => !await spelar(tv), 'paus'); kolla(true, 'pausas klockan tystnar klippet'); const t0 = await tid(tv);
   await tryck('#tbtn'); await tills(() => spelar(tv), 'fortsättning'); kolla(await tid(tv) >= t0, 'och fortsätter där det var');
   await tf.evaluate(() => { T.left = 12; tvSkicka(); }); await vanta(1200); await tryck('[data-act=spelaom]'); await tills(async () => await tid(tv) < .6 && await spelar(tv), 'omstart'); kolla(h.lage.timer.left > 28, 'Spela igen börjar om, med full tid');
-  await tryck('[data-act=reveal]'); kolla((await tf.innerText('#modal')).includes('Klippet kommer från Deezer'), 'svaret på telefonen säger låten och varifrån klippet kommer'); await bild(tf, 'klipp-2-svar'); await tryck('[data-act=dres][data-v="1"]');
+  await h.visaSvar(); kolla((await tf.innerText('#modal')).includes('Klippet kommer från Deezer'), 'svaret på telefonen säger låten och varifrån klippet kommer'); await bild(tf, 'klipp-2-svar'); await tryck('[data-act=dres][data-v="1"]');
   await tills(() => h.lage.res, 'resultatet'); await tills(async () => !await spelar(tv), 'tystnad'); kolla((await h.tvText()).includes('Deezer') && await tf.evaluate(() => S.scores[0]) === 100, 'tv:n visar svaret och klippet är tyst'); await bild(tv, 'klipp-3-svar', 900); await ryms('ljudsvaret');
   kolla(await tf.evaluate(id => settKlipp().has(id), f.klipp.id) && !h.lage.klippen.some(k => k[0] === f.klipp.id), 'klippet kommer inte igen');
 
@@ -55,7 +55,7 @@ kor(async () => {
   await tf.evaluate(() => { TVK.pa = false; S.variant = 'snabb'; }); await lagg(); await tills(() => tf.evaluate(() => forladdaKlipp().length === 4), 'klipp');
   await tryck('#cell-0-2'); await tills(() => spelar(tf), 'ljud från telefonen'); kolla(await tf.locator('.klipp.gar').count() === 1, 'utan tv hörs klippet från enheten som styr'); await bild(tf, 'klipp-4-snabbast');
   await vanta(700); await tryck('[data-act=knapp][data-s="1"]'); kolla(!await spelar(tf), 'klippet tystnar när någon trycker'); const t1 = await tid(tf);
-  await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="0"]'); await tills(() => spelar(tf), 'fortsättning'); const t2 = await tid(tf); kolla(t2 >= t1 && t2 < t1 + 1.5 && await tf.evaluate(() => S.open.sparr.join()) === '1', 'fel svar: klippet fortsätter för de andra');
+  await h.visaSvar(); await tryck('[data-act=dres][data-v="0"]'); await tills(() => spelar(tf), 'fortsättning'); const t2 = await tid(tf); kolla(t2 >= t1 && t2 < t1 + 1.5 && await tf.evaluate(() => S.open.sparr.join()) === '1', 'fel svar: klippet fortsätter för de andra');
   await tf.evaluate(() => { T.left = .3; }); await tills(async () => !await spelar(tf), 'tiden ut'); kolla(true, 'klippet tystnar när tiden är slut');
   await tryck('#modal [data-act=undo]'); await tryck('#modal [data-act=undo]'); kolla(await tf.evaluate(() => !!S.open.klipp), 'ångra går bra'); await tf.reload(); await tf.evaluate(() => { dubbelskydd = 0; }); await tills(() => tf.evaluate(() => S.open && S.open.klipp && Klipp.url(S.open.klipp.id)), 'adressen efter omladdning'); kolla(true, 'laddas sidan om hämtas klippet igen');
 

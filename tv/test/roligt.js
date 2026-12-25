@@ -17,7 +17,7 @@ kor(async () => {
 
   console.log('Lottningen');
   const sp = await tf.evaluate(() => { const ut = []; for (let i = 0; i < 300; i++) { const d = pickDoubles(), s = lottaSpec(d); ut.push([Object.keys(s).length, d.some(k => k in s), Object.values(s).filter(x => x === 'bild').length]); } return ut; });
-  kolla(sp.every(([n, krock, b]) => n === 7 && !krock && b === 4), 'tre överraskningar och fyra bilder, aldrig i en dubbelruta');
+  kolla(sp.every(([n, krock, b]) => n === 9 && !krock && b === 6), 'tre överraskningar och en bild i varje kategori, aldrig i en dubbelruta');
   const nollstall = async (spec, scores, turn = 3) => { const n = await tf.evaluate(([spec, scores, turn]) => { S.open = null; TVRES = null; S.used = [[], []]; S.dbl = [['5-4'], ['5-4']]; S.spec = [spec, {}]; S.scores = scores; S.rad = [0, 0, 0, 0]; S.turn = turn; S.jokerAnv = [false, false, false, false]; S.t++; render(); return tvNyckel(); }, [spec, scores, turn]); await tills(() => h.lage.nyckel === n && h.lage.vy === 'plan', 'spelplanen'); };
 
   console.log('Överraskningar');
@@ -35,6 +35,7 @@ kor(async () => {
   await nollstall({ '3-0':'sno' }, [0, 0, 0, 0]); await tryck('#cell-3-0'); await vy('over'); kolla(h.lage.over.typ === 'present', 'utan någon att sno av blir det en present');
 
   console.log('Bildfråga');
+  await h.utanFoton();
   await nollstall({ '0-0':'bild' }, [0, 0, 0, 0]); kolla(!h.lage.forladda.length, 'inga bilder när man turas om'); await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'då är rutan en vanlig fråga');
   await tf.evaluate(() => { S.variant = 'snabb'; });
   await nollstall({ '0-1':'bild', '1-1':'bild', '2-1':'bild' }, [0, 0, 0, 0]);
@@ -47,16 +48,16 @@ kor(async () => {
   kolla(await tv.innerText('.bildp') === '200', 'poängen sjunker till rutans värde'); await tf.evaluate(() => { T.left = 17.5; tvSkicka(); });
   await vanta(120); await tryck('[data-act=knapp][data-s="0"]'); await tills(() => h.lage.fraga.bild.poang, 'trycket'); const p = h.lage.fraga.bild.poang; kolla(p >= 290 && p <= 300, 'den som trycker låser poängen på ' + p);
   const [s3] = await skarpa(tv); await vanta(900); const [s4] = await skarpa(tv); kolla(Math.abs(s3 - s4) < .01 && s3 < s2, 'bilden står still'); await bild(tv, 'rolig-7-stannad'); await bild(tf, 'rolig-7-telefon');
-  await tryck('[data-act=reveal]'); const sv = await tf.evaluate(() => S.open.bild.a); kolla((await tf.innerText('#modal')).includes(sv) && (await tf.innerText('.foto')).includes('CC BY 2.0'), 'svaret och fotografen visas på telefonen'); await bild(tf, 'rolig-7b-telefon');
+  await h.visaSvar(); const sv = await tf.evaluate(() => S.open.bild.a); kolla((await tf.innerText('#modal')).includes(sv) && (await tf.innerText('.foto')).includes('CC BY 2.0'), 'svaret och fotografen visas på telefonen'); await bild(tf, 'rolig-7b-telefon');
   await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'resultatet'); assert.equal(await tf.evaluate(() => S.scores[0]), p); await ryms('bildsvaret');
   await vanta(150); const [s5, w5] = await skarpa(tv); kolla(s5 > s1 && w5 >= 600 && (await h.tvText()).includes('Foto:'), 'svaret visas med skarp bild och fotograf'); await bild(tv, 'rolig-8-svar', 1600);
   kolla(await tf.evaluate(f => settBild().has(f), h.lage.res.bild.fil), 'bilden kommer inte igen');
   await tryck('#cell-1-1'); await vy('fraga'); await tf.evaluate(() => { Bild.hamta(bildUrl('finnsinte.webp')); S.open.bild.fil = 'finnsinte.webp'; }); await tills(() => tf.evaluate(() => Bild.trasig(bildUrl('finnsinte.webp'))), 'trasig bild'); await tryck('[data-act=nyfraga]'); await tills(() => !h.lage.fraga.bild, 'vanlig fråga'); kolla(true, 'går bilden inte att ladda kommer en vanlig fråga');
-  kolla(await tf.evaluate(() => { lsSet('fk-bilder', BILDER.map(b => b[0])); NASTA = {}; return !!tagBild(false).fil && !!tagBild(true).fil; }), 'när alla bilder är sedda börjar de om'); await tf.evaluate(() => { S.variant = 'tur'; });
+  kolla(await tf.evaluate(() => { lsSet('fk-bilder', BILDER.map(b => b[0])); NASTA = {}; return Object.keys(BILDKAT).every(k => { NASTA = {}; const b = nastaBild(false, k); return !b || !settBild().has(b[0]); }) && !!tagBild(false, 'Blandat').fil; }), 'när alla bilder är sedda börjar de äldsta om'); await tf.evaluate(() => { S.variant = 'tur'; });
 
   console.log('Drama');
   await nollstall({}, [100, 300, 0, 0]);
-  await tf.evaluate(() => { S.rad = [2, 0, 0, 0]; }); await tryck('#cell-0-3'); await vy('fraga'); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'svar');
+  await tf.evaluate(() => { S.rad = [2, 0, 0, 0]; }); await tryck('#cell-0-3'); await vy('fraga'); await h.visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'svar');
   assert.deepEqual(h.lage.res.rop, ['Markus tar ledningen!', 'Tre rätt i rad!']); await vanta(200); const tal = +(await tv.innerText('.tal[data-i="0"]')); kolla(tal > 100 && tal < 500, 'poängen räknas upp (just nu ' + tal + ')'); await tills(async () => await tv.innerText('.tal[data-i="0"]') === '500', 'slutet på räkningen'); await ryms('utrop'); await bild(tv, 'rolig-10-utrop');
   await tf.evaluate(() => { S.used[0] = Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)); TVRES = null; S.scores = [500, 900, 200, 900]; render(); }); await tills(async () => (await h.tvText()).includes('Så här ligger ni till'), 'ställningen'); await vanta(900); await ryms('ställningen'); await bild(tv, 'rolig-11-stallning');
   await tf.evaluate(() => { S.round = 1; S.used[1] = S.used[0]; render(); }); await tryck('main [data-act=next]'); await vy('slut'); await vanta(900); await ryms('pallen med delad seger'); await tf.evaluate(() => { S.scores = [500, 1900, 200, 900]; render(); }); await bild(tv, 'rolig-12-pall', 1000); await bild(tf, 'rolig-12-telefon'); await ryms('pallen');
@@ -66,7 +67,7 @@ kor(async () => {
   for (const k of ['figurer', 'drama', 'over', 'bild']) await tryck(`[data-act=regel][data-k=${k}]`);
   await tryck('[data-act=view][data-v=""]'); await tills(async () => await tv.locator('.figur').count() === 0, 'att figurerna försvinner'); kolla(await tv.locator('.segrare > svg').count() === 1 && await tf.locator('.figur').count() === 0, 'utan figurer visas pokalen');
   await tryck('[data-act=again]'); await vy('plan'); await nollstall({ '0-0':'sno', '1-0':'bild' }, [100, 500, 0, 0]);
-  await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'överraskningen är en vanlig fråga'); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'svar'); kolla(!h.lage.res.rop.length && !h.lage.drama, 'inga utrop');
+  await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'överraskningen är en vanlig fråga'); await h.visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'svar'); kolla(!h.lage.res.rop.length && !h.lage.drama, 'inga utrop');
   await tf.evaluate(() => { S.turn = 3; render(); }); await tryck('#cell-1-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'bildrutan är en vanlig fråga');
   await h.klar();
 });

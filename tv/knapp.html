@@ -39,17 +39,25 @@ p{color:var(--muted)}
 .oppen #knapp:active,.tryckt #knapp{transform:translateY(10px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .tryckt #knapp{background:var(--farg);color:var(--mork);opacity:.8}
 .forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
+.valjer #knapp{background:var(--felt-3);border-color:var(--farg);color:var(--ink)}
 .sparr #knapp{border-color:var(--coral);color:var(--coral)}
 #under{font-size:20px;min-height:54px;color:var(--ink);font-weight:600;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 #dom{width:100%;display:grid;gap:12px}
 #dom button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
+#dom #visa.saker{background:var(--coral);font-size:21px}
+#dom small{display:block;font-size:18px;margin-top:4px}
 #dom button:disabled{opacity:.55}
 #dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
+#fraga{width:100%;background:#f6efdf;color:var(--mork);border-radius:18px;padding:14px 16px;display:grid;gap:8px;text-align:left;overflow-wrap:anywhere}
+#fraga .meta{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;color:#7a6440} #poang{white-space:nowrap}
+#fraga b{font-weight:800;font-size:23px;line-height:1.22;text-wrap:balance} #fraga b.lang{font-size:19px} #foto{display:block;max-width:100%;max-height:24vh;margin:0 auto;border-radius:10px} #fraga p{color:#7a6440;font-size:16px;font-weight:600}
+.medfraga{gap:16px!important} .medfraga #knapp{width:min(66vw,38vh,340px);font-size:clamp(24px,8vw,40px)}
 #svar{width:100%;background:#f6efdf;color:var(--mork);border-radius:20px;padding:18px;display:grid;gap:8px;overflow-wrap:anywhere}
 #svar b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.12} #svar p,#svar small{color:#7a6440;font-size:16px;font-weight:600}
-.forst #knapp{width:min(60vw,34vh,300px);font-size:clamp(22px,7vw,34px)}
+.forst #knapp{width:min(56vw,26vh,260px);font-size:clamp(22px,7vw,34px)}
 .dom{gap:16px!important}
+@media (max-height:620px){ main{gap:8px;padding-top:10px;padding-bottom:10px} .medfraga{gap:10px!important} #fraga{padding:10px 14px;gap:5px} #foto{max-height:21vh} .medfraga #knapp{width:min(56vw,30vh);font-size:26px;padding:4%} #under{font-size:17px;min-height:44px} }
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
 </style>
@@ -58,7 +66,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -89,8 +97,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 <script>
 'use strict';
 const $ = i => document.getElementById(i), K = new URLSearchParams(location.search).get('k') || '';
-/* lage från tv-vyn: { spelare:[{n,farg}], oppen, nyckel, fran, forst, ko, sparr, egen, svar, slut }, eller null
-   när spelet inte är igång. fran är densamma så länge frågan är det, nyckel byts vid varje ändring. */
+/* lage från tv-vyn: { spelare:[{n,farg}], oppen, nyckel, fran, forst, ko, sparr, egen, svar, slut, valjer, fraga }, eller
+   null när spelet inte är igång. valjer är den som ska välja ruta. Äldre tv-sidor skickar varken valjer eller fraga. fran är densamma så länge frågan är det, nyckel byts vid varje ändring. */
 let lage = null, nr = -1, jag = null, tryckt = 0, kontakt = 'ny', fraga = null;
 try { jag = JSON.parse(localStorage.getItem('fk-knapp')); } catch(e) {}
 if (!jag || typeof jag.n !== 'string' || !(jag.i >= 0)) jag = null;
@@ -110,6 +118,8 @@ function hittaMig(){
   if (jag) jag.antal = s.length;
   spara();
 }
+let bildAdr = '', bildFel = false;
+$('foto').onerror = () => { bildFel = true; rita(); };
 function rita(){
   const med = !!(jag && lage);
   $('valj').hidden = med; $('spel').hidden = !med; $('byt').hidden = !med;
@@ -134,11 +144,20 @@ function rita(){
     : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
     : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
     : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
-    : lage.oppen ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : ['', 'Vänta', 'Titta på tv:n. Knappen tänds när frågan kommer.'];
+    : lage.oppen ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.']
+    : lage.valjer === jag.i ? ['valjer', 'Din tur att välja!', 'Säg vilken kategori och poäng du vill ha.']
+    : lage.valjer >= 0 ? ['', 'Vänta', namn(lage.valjer) + ' väljer fråga.'] : ['', 'Vänta', 'Titta på tv:n. Knappen tänds när frågan kommer.'];
   $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '');
   $('spel').style.setProperty('--farg', (lage.spelare[jag.i] || {}).farg || '#d9a845');
   $('knapp').textContent = l[1]; $('under').textContent = l[2];
   $('knapp').setAttribute('aria-disabled', l[0] !== 'oppen');
+  const f = kontakt === 'ok' && lage.fraga; $('fraga').hidden = !f; $('spel').classList.toggle('medfraga', !!f);
+  if (f) {
+    $('kat').textContent = f.kat; $('poang').textContent = (f.dubbel ? 'Dubbel · ' : '') + (f.poang ? f.poang + ' poäng' : ''); $('q').textContent = f.q; $('q').className = f.q.length > 110 ? 'lang' : '';
+    /* Kartor och foton syns även här. En suddig bild klarnar bara på tv:n, så att alla ser den samtidigt. */
+    const b = /^https?:/.test(f.bild || '') ? f.bild : ''; if (bildAdr !== b) { bildAdr = b; bildFel = false; b ? $('foto').src = b : $('foto').removeAttribute('src'); }
+    $('foto').hidden = !b || bildFel; $('se').hidden = !f.se || !$('foto').hidden; $('se').textContent = f.se === 'klipp' ? 'Klippet spelas på tv:n.' : 'Bilden syns på tv:n.';
+  }
   $('svar').hidden = !(egen && kontakt === 'ok' && lage.svar); $('knapp').hidden = !$('svar').hidden;
   if (egen && lage.svar) { $('sv').textContent = lage.svar.a; $('fakta').textContent = lage.svar.fakta || ''; $('under').textContent = 'Svarade du rätt?'; }
   ritaDom();
@@ -167,13 +186,23 @@ const domer = () => jagSvarar() && !!lage.egen;
 let domlage = '', domNar = 0, skickar = '';
 function ritaDom(){
   const ny = kontakt !== 'ok' || !jagSvarar() ? '' : lage.egen ? 'dom' : 'visa';
-  if (ny !== domlage) { domlage = ny; domNar = Date.now(); skickar = ''; }
+  if (ny !== domlage) { domlage = ny; domNar = Date.now(); skickar = ''; saker = 0; }
   $('dom').hidden = !ny; $('visa').hidden = ny !== 'visa'; $('rf').hidden = ny !== 'dom';
-  $('visa').textContent = skickar ? 'Hämtar svaret …' : 'Visa svaret';
+  $('visa').textContent = skickar ? 'Hämtar svaret …' : saker ? 'Har du sagt svaret högt? Tryck igen' : 'Visa svaret'; $('visa').className = saker && !skickar ? 'saker' : '';
+  const p = lage && lage.svar || {}; $('ratt').innerHTML = 'Rätt' + (+p.plus ? `<small>+${+p.plus}</small>` : ''); $('fel').innerHTML = 'Fel' + (+p.minus ? `<small>−${+p.minus}</small>` : '');
   for (const i of ['visa', 'ratt', 'fel']) $(i).disabled = !!skickar;
 }
+/* Visa svaret kräver två tryck, så att ingen råkar se svaret innan det är sagt högt. */
+let saker = 0;
+function fraga2(){
+  const nu = Date.now();
+  if (saker && nu - saker < 500) return false;      /* ett dubbeltryck räknas som ett */
+  if (saker) { saker = 0; return true; }
+  const min = saker = nu; ritaDom(); setTimeout(() => { if (saker === min) { saker = 0; ritaDom(); } }, 5000);
+  return false;
+}
 async function valj(vad){
-  if (skickar || !domlage || Date.now() - domNar < 600) return;
+  if (skickar || !domlage || Date.now() - domNar < 600 || vad === 'visa' && !fraga2()) return;
   const nu = skickar = domlage + domNar, fran = lage.fran; ritaDom();
   try { if (vad === 'visa') await skicka(jag.i, () => jagSvarar() && !lage.egen && lage.fran === fran); else await skicka(vad === 'ratt' ? 1 : 0, domer); await vanta(2500); } catch(e) {}
   if (skickar === nu) { skickar = ''; rita(); }      /* inget hände: man får trycka igen */

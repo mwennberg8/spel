@@ -12,7 +12,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     for (let i = 0; i < INBYGGDA.length; i++) for (let j = i + 1; j < INBYGGDA.length; j++) if (sammaSak(INBYGGDA[i], INBYGGDA[j])) samma.push(INBYGGDA[i].q + ' / ' + INBYGGDA[j].q);
     const kanda = new Set(ids), sedda = new Set(), dubbla = [];
     LIKA.forEach(g => g.split(' ').forEach(id => { if (sedda.has(id)) dubbla.push(id); sedda.add(id); }));
-    return { foton:[SPELARE.length, SPELARE.filter(s => s[3]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
+    return { foton:[SPELARE.length + PLATSER.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
       avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),

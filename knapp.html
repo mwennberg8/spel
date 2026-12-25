@@ -53,10 +53,13 @@ p{color:var(--muted)}
 .oppen #knapp:active,.tryckt #knapp{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .tryckt #knapp{background:var(--farg);color:var(--mork);opacity:.8}
 .forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
+.valjer #knapp{background:var(--felt-3);border-color:var(--farg);color:var(--ink)}
 .sparr #knapp{border-color:var(--coral);color:var(--coral)}
 #under{font-size:17px;min-height:46px;color:var(--ink);font-weight:600;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 #dom{width:100%;display:grid;gap:12px}
 #dom button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
+#dom #visa.saker{background:var(--coral);font-size:21px}
+#dom small{display:block;font-size:18px;margin-top:4px}
 #dom button:disabled{opacity:.55}
 #dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
@@ -117,7 +120,7 @@ function ritaKort(){
     if (bildUrl(r.bild)) ut.push(bildEl());
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
     if (r.fakta) ut.push(el('p', '', r.fakta));
-    if (r.foto) { const s = el('p', '', 'Foto: ' + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }
+    if (r.foto) { const s = el('p', '', (/^(C|$)/.test(r.lic || '') ? 'Foto: ' : 'Bild: ') + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }
   } else if (f) {
     const m = el('div', 'meta'); m.append(el('span', '', f.kat), el('span', 'poang', (f.dubbel ? 'Dubbel · ' : '') + f.poang + ' poäng')); ut.push(m);
     if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
@@ -126,7 +129,7 @@ function ritaKort(){
     if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
     if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
   } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());
-  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : namn(lage.valjer) + ' väljer ruta'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : stallning());
+  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : stallning());
   k.replaceChildren(...ut); mala();
 }
 function bildEl(){ const d = el('div', 'bild'), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
@@ -175,7 +178,8 @@ function rita(){
     : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
     : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
     : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
-    : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : ['', 'Vänta', lage.vy === 'plan' && lage.valjer === jag.i ? 'Du väljer nästa ruta.' : lage.res ? '' : 'Knappen tänds när frågan kommer.'];
+    : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : lage.valjer === jag.i ? ['valjer', 'Din tur att välja!', 'Säg vilken kategori och poäng du vill ha.']
+    : ['', 'Vänta', lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga.' : lage.res ? '' : 'Knappen tänds när frågan kommer.'];
   $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '');
   const farg = (lage.spelare[jag.i] || {}).farg; $('spel').style.setProperty('--farg', /^#[0-9a-f]{3,8}$/i.test(farg) ? farg : '#d9a845');
   $('knapp').textContent = l[1]; $('under').textContent = l[2];
@@ -205,13 +209,23 @@ const domer = () => jagSvarar() && !!lage.egen;
 let domlage = '', domNar = 0, skickar = '';
 function ritaDom(){
   const ny = kontakt !== 'ok' || !jagSvarar() ? '' : lage.egen ? 'dom' : 'visa';
-  if (ny !== domlage) { domlage = ny; domNar = Date.now(); skickar = ''; }
+  if (ny !== domlage) { domlage = ny; domNar = Date.now(); skickar = ''; saker = 0; }
   $('dom').hidden = !ny; $('visa').hidden = ny !== 'visa'; $('rf').hidden = ny !== 'dom';
-  $('visa').textContent = skickar ? 'Hämtar svaret …' : 'Visa svaret';
+  $('visa').textContent = skickar ? 'Hämtar svaret …' : saker ? 'Har du sagt svaret högt? Tryck igen' : 'Visa svaret'; $('visa').className = saker && !skickar ? 'saker' : '';
+  const p = lage && lage.svar || {}; $('ratt').innerHTML = 'Rätt' + (+p.plus ? `<small>+${+p.plus}</small>` : ''); $('fel').innerHTML = 'Fel' + (+p.minus ? `<small>−${+p.minus}</small>` : '');
   for (const i of ['visa', 'ratt', 'fel']) $(i).disabled = !!skickar;
 }
+/* Visa svaret kräver två tryck, så att ingen råkar se svaret innan det är sagt högt. */
+let saker = 0;
+function fraga2(){
+  const nu = Date.now();
+  if (saker && nu - saker < 500) return false;      /* ett dubbeltryck räknas som ett */
+  if (saker) { saker = 0; return true; }
+  const min = saker = nu; ritaDom(); setTimeout(() => { if (saker === min) { saker = 0; ritaDom(); } }, 5000);
+  return false;
+}
 async function valj(vad){
-  if (skickar || !domlage || Date.now() - domNar < 600) return;
+  if (skickar || !domlage || Date.now() - domNar < 600 || vad === 'visa' && !fraga2()) return;
   const nu = skickar = domlage + domNar, fran = lage.fran; ritaDom();
   try { if (vad === 'visa') await skicka(jag.i, () => jagSvarar() && !lage.egen && lage.fran === fran); else await skicka(vad === 'ratt' ? 1 : 0, domer); await vanta(2500); } catch(e) {}
   if (skickar === nu) { skickar = ''; rita(); }      /* inget hände: man får trycka igen */

@@ -31,6 +31,10 @@ async function starta({ koppla = true, fore } = {}){
   await tv.goto(bas + 'tv/index.html'); await tf.goto(bas + 'index.html'); await tf.evaluate(() => { dubbelskydd = 0; });      /* testerna trycker snabbare än fingrar */
   if (koppla) await tf.evaluate(() => { window.tvPost = async l => { await window.tillTv(JSON.stringify(l)); return { ok:true, status:200 }; }; window.tvLyssna = () => {}; TVK = { ip:'192.168.1.9', port:8765, kod:'K7PD', pa:true, sist:Date.now() }; TVS = 'ok'; render(); });
   h.tryck = s => tf.locator(s).first().click();
+  /* I Snabbast på knappen krävs två tryck på Visa svaret. */
+  h.visaSvar = async () => { await h.tryck('[data-act=reveal]'); await vanta(450); if (await tf.evaluate(() => confirmArm === 'reveal')) await h.tryck('[data-act=reveal]'); };
+  h.dubbel = async s => { await s.locator('#visa').tap(); await vanta(550); await s.locator('#visa').tap(); };      /* samma sak på spelarens telefon */
+  h.utanFoton = () => tf.evaluate(() => FRAGEFOTO.clear());
   h.knapp = async (...n) => { for (const x of n) { await tv.evaluate(y => window.knapp(y), x); await vanta(60); } };
   h.bild = async (sida, namn, ms = 700) => { if (UT) { await vanta(ms); await sida.screenshot({ path:path.join(UT, namn + '.png') }); } };
   h.vy = v => tills(() => h.lage && h.lage.vy === v && h.lage, 'vyn ' + v);

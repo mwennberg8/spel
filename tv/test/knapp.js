@@ -51,14 +51,15 @@ kor(async () => {
   await tf.fill('#p2', 'Lisa K'); await tills(async () => (await G[2].locator('#byt').innerText()).startsWith('Lisa K'), 'namnbytet når knappen'); kolla(true, 'byter man namn i spelet följer knappen med');
 
   console.log('Först på knappen');
-  await h.tryck('[data-act=start]'); await h.vy('plan');
+  await h.utanFoton(); await h.tryck('[data-act=start]'); await h.vy('plan');
   await tf.evaluate(() => { S.spec = [{}, {}, {}]; S.dbl = [[], [], []]; S.turn = 2; render(); });
   await tills(async () => (await h.tvText()).includes('Markus väljer ruta'), 'Markus väljer');
   await tills(async () => /väljer/i.test(await tv.locator('.stol.svarar .lbl').innerText()), 'Väljer');
+  await visar(G[0], 'Din tur att välja!'); await visar(G[1], 'Vänta'); kolla((await G[1].locator('#under').innerText()) === 'Markus väljer fråga.', 'telefonerna visar vems tur det är att välja'); await h.bild(G[0], 'knapp-1-valj');
   await h.tryck('#cell-0-2'); await h.vy('fraga');
   for (const s of G) await visar(s, 'Tryck!');
   const svar = await tf.evaluate(() => curRound().cats[0].q[2][1]);
-  kolla(!sistaLage.includes(JSON.stringify(svar)) && !/"a"|"q"/.test(sistaLage), 'knapparna får varken frågan eller svaret');
+  const fr = await tf.evaluate(() => curRound().cats[0].q[2][0]); for (const s of G) await tills(async () => (await s.locator('#q').innerText()) === fr, 'frågan på telefonen'); kolla(!sistaLage.includes(JSON.stringify(svar)) && !/"a"/.test(sistaLage), 'telefonerna får frågan men inte svaret'); for (const s of G) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('under').getBoundingClientRect().bottom <= innerHeight), 'frågan och knappen ryms på telefonen'); await h.bild(G[2], 'knapp-2-liten');
   await h.bild(tv, 'knapp-tv-2-tryck'); await h.ryms('frågan'); await h.bild(G[1], 'knapp-2-tryck'); await h.bild(tf, 'knapp-telefon-2-vantar');
   /* Lisa trycker ett ögonblick efter Anna, ibland innan hennes telefon hunnit få veta det. */
   await Promise.all([G[1].locator('#knapp').dispatchEvent('pointerdown'), vanta(40).then(() => G[2].locator('#knapp').dispatchEvent('pointerdown'))]);
@@ -72,30 +73,31 @@ kor(async () => {
   const syns = async s => (await s.locator('body').innerText()).toLowerCase().includes(svar.toLowerCase());
   await G[0].locator('#knapp').tap(); await visar(G[0], 'Du är 3:a'); kolla(/Lisa K svarar fel/.test(await G[0].locator('#under').innerText()), 'trean ser vem som är före i kön');
   kolla(!await G[0].locator('#dom').isVisible() && !await G[2].locator('#dom').isVisible() && !await tf.locator('[data-act=dres]').count(), 'bara den som svarar har knappen Visa svaret');
-  kolla(await tv.locator('.stol .lbl').allInnerTexts().then(t => t.join().toLowerCase() === '3:a i kön,svarar,2:a i kön'), 'tv:n visar kön'); await h.ryms('kön');
+  kolla(await tv.locator('.stol .lbl').allInnerTexts().then(t => t.join().toLowerCase() === '3:a i kön,svarar,2:a i kön'), 'tv:n visar kön'); kolla((await tv.locator('.i-kon').allInnerTexts()).join().replace(/\s+/g, ' ').includes('Lisa K') && await tv.locator('.i-kon').count() === 2, 'kön står stort i frågekortet'); await h.ryms('kön');
   await h.bild(G[1], 'ko-1-forst'); await h.bild(G[2], 'ko-1-tvaa'); await h.bild(tf, 'ko-1-spelet'); await h.bild(tv, 'ko-1-tv');
-  await vanta(650); await G[1].locator('#visa').tap(); await G[1].locator('#ratt').waitFor();
+  await vanta(650); await G[1].locator('#visa').tap(); kolla(/Tryck igen/i.test(await G[1].locator('#visa').innerText()), 'Visa svaret frågar först om svaret är sagt'); await h.bild(G[1], 'ko-1-saker', 100); await vanta(550); kolla(await tf.evaluate(() => !S.open.egen), 'ett tryck visar inget svar'); await G[1].locator('#visa').tap(); await G[1].locator('#ratt').waitFor();
   kolla(await syns(G[1]), 'svaret syns på den telefonen'); await vanta(300);
   kolla(!await syns(G[0]) && !await syns(G[2]) && !await syns(tv) && !await syns(tf), 'men inte på de andras, inte på tv:n och inte i spelet');
   kolla(!h.lage.timer, 'klockan stannar'); await h.ryms('svaret kollas'); await h.bild(G[1], 'ko-2-svaret'); await h.bild(tv, 'ko-2-tv'); await h.bild(tf, 'ko-2-spelet');
   await vanta(650); await G[1].locator('#fel').tap();
   await visar(G[1], 'Spärrad'); await visar(G[2], 'Din tur!'); await visar(G[0], 'Du är 2:a');
-  kolla(!await syns(G[1]) && h.lage.timer && h.lage.timer.dur === 10 && h.lage.timer.left > 8 && await tf.evaluate(() => S.scores.join() === '0,0,0'), 'fel svar: näst snabbast får chansen med ny svarstid');
+  kolla(!await syns(G[1]) && h.lage.timer && h.lage.timer.dur === 10 && h.lage.timer.left > 8 && await tf.evaluate(() => S.scores.join() === '0,' + -halva(val(2)) + ',0'), 'fel svar: halva poängen i minus, och näst snabbast får chansen med ny svarstid');
   kolla(/Fel svar! Nu Lisa K/.test(await h.tvText()), 'tv:n visar vem som får svara nu'); await h.ryms('nästa i kön'); await h.bild(tv, 'ko-3-tv'); await h.bild(G[2], 'ko-3-dintur');
   await h.tryck('#modal [data-act=undo]'); await G[1].locator('#ratt').waitFor(); kolla(await syns(G[1]), 'ett felaktigt Fel går att ångra'); await vanta(650); await G[1].locator('#fel').tap(); await visar(G[2], 'Din tur!');
   await G[2].locator('#visa').evaluate(e => { e.click(); e.click(); }); await vanta(250); kolla(await tf.evaluate(() => !S.open.egen), 'knappen är död ögonblicket den dyker upp, så att ett dubbeltryck inte visar svaret');
-  await vanta(500); await G[2].locator('#visa').tap(); await G[2].locator('#ratt').waitFor(); await h.bild(G[2], 'ko-4-liten'); kolla(await G[2].evaluate(() => document.getElementById('ratt').getBoundingClientRect().bottom <= innerHeight), 'Rätt och Fel ryms även på en liten telefon');
+  await vanta(500); await h.dubbel(G[2]); await G[2].locator('#ratt').waitFor(); await h.bild(G[2], 'ko-4-liten'); kolla(await G[2].evaluate(() => document.getElementById('ratt').getBoundingClientRect().bottom <= innerHeight), 'Rätt och Fel ryms även på en liten telefon');
   await vanta(650); await G[2].locator('#ratt').tap(); await h.vy('plan');
-  kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(2) && ans() === 2), 'rätt svar ger poängen, och Lisa väljer nästa ruta');
+  kolla(await tf.evaluate(() => S.scores.join() === '0,' + -halva(val(2)) + ',' + val(2) && ans() === 2), 'rätt svar ger poängen, och Lisa väljer nästa ruta');
   await tills(async () => (await h.tvText()).includes(svar), 'svaret på tv:n'); kolla(true, 'när det är avgjort visas svaret på tv:n');
   await tf.evaluate(() => { TVRES = null; S.scores = [0, 0, 0]; S.rf = S.names.map(() => [0, 0]); render(); });
 
-  console.log('Fel svar utan någon i kön öppnar knapparna igen');
+  console.log('Fel svar utan någon i kön öppnar knapparna igen, och minuspoängen är avstängda');
+  await tf.evaluate(() => { lsSet('fk-regler', { minus:false }); render(); });
   await h.tryck('#cell-0-1'); await h.vy('fraga'); await visar(G[1], 'Tryck!'); await G[1].locator('#knapp').tap(); await visar(G[1], 'Du var först!');
-  await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor();
+  await h.visaSvar(); await tf.locator('[data-act=dres]').first().waitFor();
   await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
   await visar(G[1], 'Spärrad'); await visar(G[0], 'Tryck!'); await visar(G[2], 'Tryck!');
-  kolla(await tf.evaluate(() => S.scores[1]) === 0, 'fel svar kostar inget');
+  kolla(await tf.evaluate(() => S.scores[1]) === 0, 'fel svar kostar inget när minuspoäng är av');
   await h.bild(tv, 'knapp-tv-4-igen'); await h.ryms('andra försöket'); await h.bild(G[1], 'knapp-4-sparrad');
   await G[1].locator('#knapp').tap({ force:true }); await hamta('/knapp?k=KN4P&s=1&nyckel=' + JSON.parse(sistaLage).nyckel, { method:'POST' }); await vanta(250); kolla(await tf.evaluate(() => S.open.snabb == null), 'den spärrade kan inte trycka');
   await G[2].locator('#knapp').tap(); await visar(G[2], 'Din tur!');
@@ -110,12 +112,12 @@ kor(async () => {
   await h.tryck('[data-act=ingen]'); await vanta(450); await h.tryck('[data-act=ingen]'); await h.vy('plan');
   kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(2) && ans() === 0), 'ingen poäng, och valet går vidare till Markus');
   kolla(/Ingen fick poängen/i.test(await h.tvText()), 'tv:n visar svaret'); await h.bild(tv, 'knapp-tv-6-ingen');
-  await visar(G[0], 'Vänta');
+  await visar(G[0], 'Din tur att välja!');
 
   console.log('Alla svarar fel, och ångra');
   await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck('#cell-2-0'); await h.vy('fraga');
   for (const i of [0, 1, 2]) { await visar(G[i], 'Tryck!'); await G[i].locator('#knapp').tap(); await visar(G[i], i ? 'Din tur!' : 'Du var först!');
-    if (!i) { await h.tryck('[data-act=reveal]'); }
+    if (!i) { await h.visaSvar(); }
     await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click(); }
   await h.vy('plan'); kolla(await tf.evaluate(() => !S.open && S.scores.join() === '0,0,' + val(2)), 'när alla har svarat fel stängs frågan');
 
@@ -127,11 +129,16 @@ kor(async () => {
   const p1 = await tf.evaluate(() => S.open.bild.poang); await vanta(1300);
   kolla(p1 > 0 && await tf.evaluate(() => S.open.bild.poang) === p1, 'bilden och poängen stannar när någon trycker (' + p1 + ')');
   await h.bild(tv, 'knapp-tv-8-bildforst'); await h.ryms('bildfrågan, först');
-  await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
+  await h.visaSvar(); await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
   kolla(await tf.evaluate(() => !S.open.bild.poang && T.left < QSECS), 'fel svar: bilden fortsätter där den var');
   await G[0].locator('#knapp').tap(); await visar(G[0], 'Din tur!');
   const p2 = await tf.evaluate(() => S.open.bild.poang); await tf.locator('[data-act=dres]', { hasText:/rätt/i }).first().click();
   await tills(() => tf.evaluate(p => S.scores[0] === p, p2), 'bildens poäng'); kolla(p2 <= p1, 'nästa får poängen som gäller då (' + p2 + ')');
+
+  console.log('Karta på telefonerna');
+  await tf.evaluate(() => { TVRES = null; FRAGEFOTO.set(curRound().cats[5].q[0][2], { fil:'pl-k-italien.webp', foto:'x', lic:'', sida:'https://x' }); render(); }); await h.tryck('#cell-5-0');
+  for (const s of G) { await visar(s, 'Tryck!'); await tills(() => s.evaluate(() => { const f = document.getElementById('foto'); return !f.hidden && f.naturalWidth > 100; }), 'kartan'); kolla(await s.evaluate(() => document.getElementById('under').getBoundingClientRect().bottom <= innerHeight + 1), 'kartan, frågan och knappen ryms samtidigt'); }
+  await h.bild(G[1], 'knapp-9-karta'); await h.bild(G[2], 'knapp-9-karta-liten'); await tf.evaluate(() => { S.open = null; S.used[S.round].push('5-0'); render(); });
 
   console.log('Fjärrkontrollen och namnknapparna');
   await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck('#cell-4-0'); await h.vy('fraga'); await visar(G[2], 'Tryck!');
