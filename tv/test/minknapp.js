@@ -56,7 +56,7 @@ kor(async () => {
   await h.bild(tf, 'min-3-anna');
 
   console.log('Fel svar: den som sett svaret spärras');
-  const reveal = async () => { await h.tryck('[data-act=reveal]'); await vanta(450); await h.tryck('[data-act=reveal]'); };
+  const reveal = async () => { await h.tryck('[data-act=reveal]'); };
   const dom = async t => tf.locator('[data-act=dres]', { hasText:t }).first().click();
   await reveal(); await dom(/fel/i); await minVisar('Spärrad'); await visar(G[2], 'Tryck!'); await h.bild(tf, 'min-4-sparrad');
   await ner(min()); await vanta(200); kolla(await tf.evaluate(() => S.open.snabb == null), 'spärrad knapp gör inget');

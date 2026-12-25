@@ -69,7 +69,7 @@ kor(async () => {
   await h.bild(tv, 'knapp-tv-3-forst'); await h.ryms('först'); await h.bild(G[1], 'knapp-3-forst'); await h.bild(tf, 'knapp-telefon-3-forst');
 
   console.log('Fel svar öppnar knapparna igen');
-  await h.tryck('[data-act=reveal]'); await vanta(450); await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor();
+  await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor();
   await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
   await visar(G[1], 'Spärrad'); await visar(G[0], 'Tryck!'); await visar(G[2], 'Tryck!');
   kolla(await tf.evaluate(() => S.scores[1]) === 0, 'fel svar kostar inget');
@@ -91,7 +91,7 @@ kor(async () => {
   console.log('Alla svarar fel, och ångra');
   await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck('#cell-2-0'); await h.vy('fraga');
   for (const i of [0, 1, 2]) { await visar(G[i], 'Tryck!'); await G[i].locator('#knapp').tap(); await visar(G[i], 'Du var först!');
-    if (!i) { await h.tryck('[data-act=reveal]'); await vanta(450); await h.tryck('[data-act=reveal]'); }
+    if (!i) { await h.tryck('[data-act=reveal]'); }
     await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click(); }
   await h.vy('plan'); kolla(await tf.evaluate(() => !S.open && S.scores.join() === '0,0,' + val(2)), 'när alla har svarat fel stängs frågan');
 
@@ -103,7 +103,7 @@ kor(async () => {
   const p1 = await tf.evaluate(() => S.open.bild.poang); await vanta(1300);
   kolla(p1 > 0 && await tf.evaluate(() => S.open.bild.poang) === p1, 'bilden och poängen stannar när någon trycker (' + p1 + ')');
   await h.bild(tv, 'knapp-tv-8-bildforst'); await h.ryms('bildfrågan, först');
-  await h.tryck('[data-act=reveal]'); await vanta(450); await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
+  await h.tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]', { hasText:/fel/i }).first().click();
   kolla(await tf.evaluate(() => !S.open.bild.poang && T.left < QSECS), 'fel svar: bilden fortsätter där den var');
   await G[0].locator('#knapp').tap(); await visar(G[0], 'Du var först!');
   const p2 = await tf.evaluate(() => S.open.bild.poang); await tf.locator('[data-act=dres]', { hasText:/rätt/i }).first().click();
@@ -112,7 +112,7 @@ kor(async () => {
   console.log('Fjärrkontrollen och namnknapparna');
   await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck('#cell-4-0'); await h.vy('fraga'); await visar(G[2], 'Tryck!');
   await tf.locator('[data-act=knapp]', { hasText:'Lisa K' }).click(); await visar(G[2], 'Du var först!'); kolla(true, 'den som styr kan trycka på ett namn i stället');
-  await tills(async () => (await h.tvText()).includes('Lisa K var först!'), 'tv'); await h.knapp('ok', 'ok'); await vanta(500); await h.knapp('ok'); await tills(() => h.lage.fraga && h.lage.fraga.a, 'svaret på tv:n'); await h.bild(tv, 'knapp-tv-9-svar'); await h.ryms('svaret på tv:n');
+  await tills(async () => (await h.tvText()).includes('Lisa K var först!'), 'tv'); await h.knapp('ok', 'ok'); await tills(() => h.lage.fraga && h.lage.fraga.a, 'svaret på tv:n'); await h.bild(tv, 'knapp-tv-9-svar'); await h.ryms('svaret på tv:n');
   await h.knapp('ok'); await tills(() => tf.evaluate(() => !S.open), 'dömt med fjärren'); kolla(true, 'fjärrkontrollen kan visa svaret och döma');
 
   console.log('Avbrott');

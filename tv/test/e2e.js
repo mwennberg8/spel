@@ -50,7 +50,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   const tvText = () => tv.evaluate(() => document.getElementById('ruta').innerText);
   const tryck = async s => { await tf.locator(s).first().click(); };
   const bred = () => tf.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  const visaSvar = async () => { await tryck('[data-act=reveal]'); await vanta(450); await tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor(); };
+  const visaSvar = async () => { await tryck('[data-act=reveal]'); await tf.locator('[data-act=dres]').first().waitFor(); };
   const senast = () => lagen[lagen.length - 1];
   const tills_vy = v => tills(() => senast() && senast().vy === v && senast(), 'vyn ' + v);
   const inget_svar = (l, a) => !JSON.stringify(l).includes(JSON.stringify(a));
@@ -88,7 +88,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(await bred() <= 0, 'ingen vågrät scroll på 360 px');
 
   console.log('Fråga, dubbel, fel, stöld');
-  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; });
+  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; S.barn = [false, false, false, false]; });      /* stöld finns bara utan barn */
   await tryck('#cell-0-3'); await tills_vy('dubbel');
   await hort(tv, 'dubbel');
   kolla(!senast().fraga.q, 'frågan syns inte på tv:n under Dubbel'); await bild(tv, 'tv-4-dubbel');
@@ -97,9 +97,10 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(l.fraga.q === q && inget_svar(l, a), 'tv:n får frågan men inte svaret');
   const kortet = () => tf.locator('#modal').innerText();
   kolla(!(await kortet()).includes('Svar:') && await tf.locator('[data-act=dres]').count() === 0, 'telefonen visar inte svaret direkt'); await bild(tf, 'telefon-3a-dolt');
-  await tryck('[data-act=reveal]'); await tryck('[data-act=reveal]'); kolla(!(await kortet()).includes('Svar:'), 'ett snabbt dubbeltryck räcker inte'); await bild(tf, 'telefon-3b-saker');
-  await vanta(3300); kolla((await kortet()).includes('Visa svaret'), 'frågan om bekräftelse går över efter tre sekunder');
-  await visaSvar(); kolla((await tf.locator('.barahar').innerText()).includes(a), 'två tryck visar svaret, bara på telefonen');
+  await tf.evaluate(() => { S.t = Date.now(); tryck({ dataset:{ act:'reveal' } }); }); kolla(!(await kortet()).includes('Svar:'), 'ett dubbeltryck på rutan visar inte svaret');
+  await tf.evaluate(() => { S.t = 0; tryck({ dataset:{ act:'reveal' } }); tryck({ dataset:{ act:'dres', v:'1' } }); }); kolla((await kortet()).includes('Svar:') && await tf.evaluate(() => !!S.open), 'ett dubbeltryck på Visa svaret dömer inte frågan');
+  await tryck('#modal [data-act=undo]'); await tf.evaluate(() => { dubbelskydd = 0; });
+  await visaSvar(); kolla((await tf.locator('.barahar').innerText()).includes(a), 'ett tryck visar svaret, bara på telefonen');
   await vanta(300); l = senast(); kolla(l.vy === 'fraga' && l.timer.run && inget_svar(l, a), 'tv:n visar fortfarande frågan och klockan går');
   kolla(l.timer.run && l.timer.left > 20, 'klockan går'); await bild(tv, 'tv-5-fraga'); await bild(tf, 'telefon-3-fraga');
   kolla(await bred() <= 0, 'frågekortet ryms på 360 px');
@@ -127,10 +128,13 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await tills(async () => (await tvText()).includes(a), 'svaret'); await tills(async () => !(await tv.$('.svar')), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
 
   console.log('Barnfråga');
+  await tf.evaluate(() => { S.barn = [false, false, false, true]; S.turn = 3; render(); });
+  await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga');
+  kolla(await tf.evaluate(() => !arBarn(ans()) && !arBarn(tjuv()) && !stoldGar()), 'ingen stöld när ett barn är med, inte ens mellan vuxna'); await visaSvar(); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('plan');
   while (await tf.evaluate(() => !arBarn(ans()))) { await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga'); await visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills_vy('plan'); }
   await tf.evaluate(() => document.querySelector('.cell:not(.used)').click()); l = await tills_vy('fraga');
   a = await tf.evaluate(() => S.open.barn.a); kolla(l.fraga.barn && !('a' in l.fraga), 'barnfrågan visas utan svar'); await bild(tv, 'tv-9-barn');
-  await visaSvar(); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('plan'); kolla(true, 'barnfrågor kan inte stjälas');
+  await visaSvar(); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('plan'); kolla(true, 'fel svar på en barnfråga stänger den');
 
   console.log('Tv:n försvinner och kommer tillbaka');
   await tf.evaluate(() => { const c = [...document.querySelectorAll('.cell:not(.used)')].find(x => !isDbl(+x.dataset.c, +x.dataset.r)); c.click(); }); await tills_vy('fraga');
@@ -162,15 +166,15 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await knapp('hoger'); assert.deepEqual(await mal(), [0, 0]); await knapp('hoger'); assert.deepEqual(await mal(), [2, 0]); await knapp('vanster', 'ned'); assert.deepEqual(await mal(), [0, 2]); kolla(true, 'pilarna hoppar över tagna rutor');
   await bild(tv, 'fjarr-1-plan');
   let t0 = Date.now(); await knapp('ok'); l = await tills_vy('fraga'); kolla(Date.now() - t0 < 1000, 'OK öppnar rutan på ' + (Date.now() - t0) + ' ms'); a = await tf.evaluate(() => S.game.rounds[0][0].q[2][1]);
-  await vanta(100); await bild(tv, 'fjarr-2-fraga'); await knapp('ok', 'ok'); await vanta(300); kolla(!('a' in senast().fraga), 'dubbeltryck visar inte svaret'); await vanta(200); await knapp('ok');
-  await tills(() => senast().fraga.a === a, 'svaret'); kolla((await tvText()).includes(a) && !senast().timer, 'två tryck visar svaret på tv:n och stannar klockan'); await bild(tv, 'fjarr-3-svar'); await bild(tf, 'fjarr-telefon');
+  await vanta(100); await bild(tv, 'fjarr-2-fraga'); await tf.evaluate(() => { dubbelskydd = 1e6; S.t = Date.now(); render(); }); await vanta(150); await knapp('ok'); await vanta(200); kolla(!('a' in senast().fraga), 'dubbeltryck på fjärren visar inte svaret'); await tf.evaluate(() => { dubbelskydd = 0; }); await knapp('ok');
+  await tills(() => senast().fraga.a === a, 'svaret'); kolla((await tvText()).includes(a) && !senast().timer, 'ett tryck visar svaret på tv:n och stannar klockan'); await bild(tv, 'fjarr-3-svar'); await bild(tf, 'fjarr-telefon');
   await knapp('hoger', 'ok'); await tills_vy('plan'); kolla(senast().res.ratt === false, 'Fel ger ingen stöld när svaret redan har visats');
   await knapp('ok'); await tills(async () => (await tvText()).includes('väljer ruta'), 'spelplanen'); kolla(true, 'OK stänger svaret');
   const fore = await tf.evaluate(() => S.t); await tv.evaluate(() => app.skicka(JSON.stringify({ act:'cell', c:3, r:3, nyckel:'gammal' }))); await tv.evaluate(() => app.skicka(JSON.stringify({ act:'reset', nyckel:L.nyckel }))); await vanta(500);
   kolla(await tf.evaluate(() => S.t) === fore, 'gamla och otillåtna tryck kastas');
   await knapp('ok'); await tills_vy('fraga'); await knapp('paus'); await tills(() => !senast().timer.run, 'paus'); await knapp('hoger', 'hoger', 'ok'); await vanta(450); await knapp('ok'); await tills(() => senast().fraga.ledtrad, 'jokern'); kolla(true, 'paus och joker'); await bild(tv, 'fjarr-4-joker');
-  await tryck('[data-act=reveal]'); await vanta(450); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('stold'); await vanta(100); await bild(tv, 'fjarr-5-stold');
-  await knapp('ok'); await vanta(450); await knapp('ok'); await tills(() => senast().fraga.a, 'svaret vid stöld'); await knapp('ok'); await tills_vy('plan'); kolla(senast().res.rubrik.startsWith('Stöld!'), 'stöld med fjärrkontrollen');
+  await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="0"]'); await tills_vy('stold'); await vanta(100); await bild(tv, 'fjarr-5-stold');
+  await knapp('ok'); await tills(() => senast().fraga.a, 'svaret vid stöld'); await knapp('ok'); await tills_vy('plan'); kolla(senast().res.rubrik.startsWith('Stöld!'), 'stöld med fjärrkontrollen');
   await tf.evaluate(() => { S.round = 1; S.used[1] = Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)); TVRES = null; render(); }); await tills(() => senast().plan.klar, 'klar'); await vanta(100); await bild(tv, 'fjarr-6-klar');
   await knapp('ok'); await tills_vy('slut'); await vanta(900); await bild(tv, 'fjarr-7-slut'); await knapp('ok'); await vanta(450); await knapp('ok'); await tills_vy('plan'); kolla(senast().spelare.every(s => s.p === 0), 'visa vinnaren och spela igen');
 

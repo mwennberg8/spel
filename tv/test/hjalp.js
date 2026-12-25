@@ -24,7 +24,7 @@ async function starta({ koppla = true, fore } = {}){
   await tv.addInitScript(() => { window.TvApp = { info:() => '{"ip":"192.168.1.9","port":8765,"kod":"K7PD"}', senaste:() => '', skicka:j => window.tillTelefon(j) }; });
   await tf.exposeFunction('tillTv', async j => { h.lage = JSON.parse(j); await tv.evaluate(x => window.visaLage(x), j); });
   if (fore) await fore(h);
-  await tv.goto(bas + 'tv/index.html'); await tf.goto(bas + 'index.html');
+  await tv.goto(bas + 'tv/index.html'); await tf.goto(bas + 'index.html'); await tf.evaluate(() => { dubbelskydd = 0; });      /* testerna trycker snabbare än fingrar */
   if (koppla) await tf.evaluate(() => { window.tvPost = async l => { await window.tillTv(JSON.stringify(l)); return { ok:true, status:200 }; }; window.tvLyssna = () => {}; TVK = { ip:'192.168.1.9', port:8765, kod:'K7PD', pa:true, sist:Date.now() }; TVS = 'ok'; render(); });
   h.tryck = s => tf.locator(s).first().click();
   h.knapp = async (...n) => { for (const x of n) { await tv.evaluate(y => window.knapp(y), x); await vanta(60); } };

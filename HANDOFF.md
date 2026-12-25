@@ -4,9 +4,9 @@ Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3�
 
 ## Var saker finns
 - **Live:** https://mwennberg8.github.io/spel/ (repo `mwennberg8/spel`, branch `main`, GitHub Pages).
-- **Aktuell version:** 2.15.0 (den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
+- **Aktuell version:** 2.16.0 (ingen stöld när något barn är med, svaret visas med ett tryck; sedan 2.15.0 den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
 - **Källkod:** `index.html` i repot är nu enda källan. Den tidigare uppdelningen (`src/head.html`, `src/app.js`, `bank.js`, `bygg.sh`) och den gamla testsviten (163 tester) fanns bara i en container som har försvunnit. Redigera index.html direkt.
-- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.15.0`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
+- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.16.0`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
 - **Homey-appen `com.mawe.fragekampen` v1.1.0:** källkoden finns inte i GitHub. Markus har `fragekampen-homey-app-1.1.0.zip`. Ladda upp zippen om appen ska ändras. Installeras med `homey app install`, valideras med `homey app validate --level publish`.
 - **Artifact-variant** (utan manifest/SW, för förhandsvisning): claude.ai/artifact/7ySHDNdKyAi5oJ6FdVgsNt. Den byggs från index.html genom att ta bort `<!doctype>`/`<html>`/`<head>` och meta/link-raderna.
 
@@ -48,7 +48,7 @@ Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet
 
 **Snabbast på knappen (2.14.0):** `S.variant === 'snabb'`. `S.open.snabb` är den som var först, `S.open.sparr` de som svarat fel. Ingen stöld, joker eller barnfråga i varianten. Utan tv trycker man på namnen i telefonen.
 
-**Tv (2.10.0):** knappen Tv kopplar telefonen till Google TV-appen (`tv.apk`, källkod i `tv/app/`). Visa svaret kräver två tryck (`bekraftad()`). Med tv på syns svaret då bara på telefonen (`S.open.sett`) och klockan går vidare. Allt om tv:n finns i `tv/README.md`.
+**Tv (2.10.0):** knappen Tv kopplar telefonen till Google TV-appen (`tv.apk`, källkod i `tv/app/`). Svaret syns först när man trycker Visa svaret (ett tryck sedan 2.16.0). Med tv på syns svaret då bara på telefonen (`S.open.sett`) och klockan går vidare. Allt om tv:n finns i `tv/README.md`.
 
 **Jultema:** automatiskt 20–25 december (enhetens datum). Snö, ljusslinga, julfärger, kort som julklappar och julhälsning på slutskärmen. Respekterar `prefers-reduced-motion`. I Inställningar: Auto / På / Av.
 
