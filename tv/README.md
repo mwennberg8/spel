@@ -9,7 +9,7 @@ Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara p
 - `bild.js` och `bild/` – bildfrågorna: hur suddig bilden är, vad den är värd, listan (`bilder.js`) och 73 foton från Open Images, CC BY 2.0. Fotografens namn visas med svaret och måste följa med.
 - `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
 - `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
-- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet). `hjalp.js` är gemensam för de tre sista.
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet), `fragor.js` (frågebanken: påfyllningen, dubblettgrupperna och att allt får plats). `hjalp.js` är gemensam för de fyra sista.
 
 `VERSION` i `tv/index.html` ska vara samma som `APP_VERSION` i spelet. Skiljer de sig laddar tv:n om sidan, så att den alltid får den nya vyn.
 
