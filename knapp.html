@@ -112,6 +112,7 @@ function ritaKort(){
     const m = el('div', 'meta'); m.append(el('span', '', f.kat), el('span', 'poang', (f.dubbel ? 'Dubbel · ' : '') + f.poang + ' poäng')); ut.push(m);
     if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
     else ut.push(el('p', 'stor', lage.vy === 'dubbel' ? 'Dubbel!' : 'Överraskning!'), el('p', '', lage.text || 'Frågan kommer strax.'));
+    if (f.klipp) ut.push(el('p', '', 'Klippet spelas på paddan som styr spelet.'));
     if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
     if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
   } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());

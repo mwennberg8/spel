@@ -18,7 +18,11 @@ async function starta({ koppla = true, fore } = {}){
   const tv = await (await b.newContext({ viewport:{ width:960, height:540 }, deviceScaleFactor:2 })).newPage();
   const tf = await (await b.newContext({ viewport:{ width:360, height:780 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, serviceWorkers:'block' })).newPage();
   tf.setDefaultTimeout(4000); tv.setDefaultTimeout(4000);
-  tv.on('pageerror', e => fel.push('tv: ' + e.message)); tf.on('pageerror', e => fel.push('telefon: ' + e.message));
+  tv.on('pageerror', e => fel.push('tv: ' + e.message)); 
+  /* Playwright lägger själv in kod i ljudfrågornas låsta ram när service workers är avstängda. */
+  tf.on('pageerror', e => { if (!/serviceWorker.*sandboxed/.test(e.message)) fel.push('telefon: ' + e.message); });
+  /* Utan Deezer blir alla rutor vanliga frågor. klipp.js har en egen låtsas-Deezer. */
+  await tf.route(/deezer\.com|dzcdn\.net/, r => r.abort());
   const h = { b, tv, tf, bas, fel, lage:null };
   await tv.exposeFunction('tillTelefon', j => tf.evaluate(x => tvTryck(JSON.parse(x)), j).catch(e => fel.push(e.message)));
   await tv.addInitScript(() => { window.TvApp = { info:() => '{"ip":"192.168.1.9","port":8765,"kod":"K7PD"}', senaste:() => '', skicka:j => window.tillTelefon(j) }; });

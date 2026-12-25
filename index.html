@@ -263,6 +263,13 @@ td.lag{color:var(--coral);font-weight:800}
 .qtext.liten{font-size:clamp(19px,3vw,28px)}
 .bildram{display:flex;justify-content:center;min-height:120px}
 .bildram canvas{display:block;width:auto;height:auto;max-width:100%;max-height:44vh;border-radius:12px;background:#d9c9a3;aspect-ratio:auto}
+.klipp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;font-weight:700}
+.staplar{display:flex;align-items:center;gap:5px;height:44px}
+.staplar i{width:7px;height:100%;border-radius:4px;background:var(--coral);transform:scaleY(.16)}
+.klipp.gar .staplar i{animation:stapel .9s ease-in-out infinite alternate}
+.staplar i:nth-child(2n){animation-delay:-.35s!important}.staplar i:nth-child(3n){animation-delay:-.62s!important}.staplar i:nth-child(5n){animation-delay:-.8s!important}
+@keyframes stapel{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.klipp.gar .staplar i{animation:none;transform:scaleY(.6)}}
 .foto{margin:0;font-size:13px;color:var(--card-label)}
 .foto a{color:inherit}
 /* Tv:n */
@@ -327,6 +334,8 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/ljud.js"></script>
 <script src="tv/figur.js"></script>
 <script src="tv/bild.js"></script>
+<script src="tv/klipp.js"></script>
+<script src="tv/klipplista.js"></script>
 <script src="fragor.js"></script>
 <script src="tv/bild/bilder.js"></script>
 <script src="nat.js"></script>
@@ -796,14 +805,14 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.19.1';
+const APP_VERSION = '2.20.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
 const DEF = ['Spelare 1','Spelare 2','Spelare 3','Spelare 4','Spelare 5','Spelare 6'];
 const MIN_SPELARE = 2, MAX_SPELARE = 8;
 /* Valbara regler, sparade per enhet. Alla utom figurerna är på från början. */
-const regler = () => Object.assign({ stold:true, joker:true, figurer:false, drama:true, over:true, bild:true }, lsGet('fk-regler', {}) || {});
+const regler = () => Object.assign({ stold:true, joker:true, figurer:false, drama:true, over:true, bild:true, klipp:true }, lsGet('fk-regler', {}) || {});
 /* Stöld kräver minst tre spelare: med två är nästa i tur den som frågar och redan sett svaret. */
 /* Ingen stöld när något barn är med. */
 const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3 && !S.names.some((n, i) => arBarn(i));
@@ -897,6 +906,7 @@ let migrerad = false;
 /* Faktan slås upp på frågans id, så den följer med även i spel som startats
    innan faktan fanns. */
 function faktaFor(id){
+  if (/^l-\d+$/.test(id)) return klippFakta(+id.slice(2));
   const f = INBYGGDA.find(x => x.id === id) || BARNINB.find(x => x.id === id) || FINALER.find(x => x.id === id) || D.egna.find(x => x.id === id);
   return (f && f.fakta) || '';
 }
@@ -1078,7 +1088,7 @@ const ans = () => S.open && S.open.snabb != null ? S.open.snabb : (S.turn + 1) %
 const roundDone = () => S.used[S.round].length >= 30;
 
 /* Den öppna rutans fråga: [fråga, svar, id, etikett om den inte är kategorins]. */
-const fragaI = o => o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
+const fragaI = o => o.klipp ? [o.klipp.q, o.klipp.a, 'l-' + o.klipp.id, 'Ljudfråga'] : o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
 const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1);
 
 /* ===================== Överraskningar och bildfrågor ===================== */
@@ -1144,6 +1154,91 @@ function markeraBild(b){ const s = settBild(); s.add(b.fil); lsSet('fk-bilder', 
 const bildPoang = o => o.bild.poang || Bild.poang(val(o.r), T.left, QSECS);
 /* Bilden och poängen stannar när någon svarar. */
 function frysBild(o){ if (o && o.bild && !o.bild.poang) { o.bild.poang = bildPoang(o); o.bild.left = T.left; } }
+
+/* ===================== Ljudfrågor ===================== */
+/* Två rutor i varje musik-, film- och seriekategori spelar ett klipp från Deezer, i båda
+   spelvarianterna (Markus 2026-12-25). S.klipprutor lottas en gång per omgång för alla sex
+   kolumnerna, så att en utbytt kategori också får sina. Utan nät, eller med ljudet av, är
+   rutan en vanlig fråga. Den här enheten minns själv vilka klipp som har spelats. */
+const KLIPPID = {}, KLIPPFRAGA = { artist:'Vilken artist eller grupp är det som spelar?', lat:'Vad heter låten?', film:'Vilken film hör musiken till?', serie:'Vilken tv-serie hör musiken till?' };
+if (typeof KLIPP !== 'undefined') Object.entries(KLIPP).forEach(([grupp, l]) => l.forEach(([id, niva, typ, artist, lat, svar, barn, db]) => { if (id) KLIPPID[id] = { id, grupp, niva, typ, artist, lat, svar, barn, db }; }));
+function klippFakta(id){
+  const k = KLIPPID[id]; if (!k) return '';
+  return `${k.typ === 'artist' ? `Låten heter "${k.lat}".` : k.typ === 'lat' ? `Artisten är ${k.artist}.` : `Musiken är "${k.lat}" med ${k.artist}.`} Klippet kommer från Deezer.`;
+}
+function klippGrupper(kat){
+  const t = norm(kat);
+  if (/melodif|eurovision|schlager/.test(t)) return ['mello'];
+  if (/musik/.test(t)) return /idag|i dag|nu\b|modern/.test(t) ? ['idag'] : ['musik'];
+  if (/streaming|serie/.test(t) && !/tecknade serier|serietidning/.test(t)) return ['serie'];
+  return /\bfilm|\btv\b/.test(t) ? ['film', 'serie'] : [];
+}
+const klippPa = () => regler().klipp && ljudPa() && typeof Klipp !== 'undefined' && Object.keys(KLIPPID).length > 0;
+function klippruta(c, r){
+  if (!klippPa() || isDbl(c, r) || !klippGrupper(curRound().cats[c].t).length) return false;
+  specI(c, r);
+  if (!S.klipprutor || S.klipprutor.length !== S.dbl.length) S.klipprutor = S.dbl.map((d, i) => [0,1,2,3,4,5].flatMap(k => shuffle([0,1,2,3,4].map(x => k + '-' + x).filter(x => !d.includes(x) && !(S.spec[i] || {})[x])).slice(0, 2)));
+  return (S.klipprutor[S.round] || []).includes(c + '-' + r);
+}
+const settKlipp = () => new Set(lsGet('fk-klipp', []) || []);
+/* Nästa klipp till varje ruta, valt i förväg så att adressen och ljudet hinner laddas. */
+let KLIPPVAL = {};
+const klippBarn = () => !snabbt() && arBarn(ans()) ? alder(ans()) : 0;
+function valjKlipp(c, r, extra){
+  const barn = klippBarn(), g = klippGrupper(curRound().cats[c].t), nyckel = [S.id, S.round, c, r, barn, g.join(), extra || ''].join('/'), sett = settKlipp();
+  const duger = k => k && g.includes(k.grupp) && (!barn || k.barn && k.barn <= barn) && !Klipp.trasig(k.id);
+  const nu = KLIPPID[KLIPPVAL[nyckel]]; if (duger(nu) && !sett.has(nu.id) && !(S.open && S.open.klipp && S.open.klipp.id === nu.id)) return nu;
+  const upptagna = new Set(Object.entries(KLIPPVAL).filter(([n]) => n !== nyckel).map(([, id]) => id)), alla = Object.values(KLIPPID).filter(duger);
+  if (S.open && S.open.klipp) upptagna.add(S.open.klipp.id);
+  let fria = alla.filter(k => !sett.has(k.id) && !upptagna.has(k.id));
+  /* Alla är spelade: börja om med de här, men aldrig med ett klipp som redan ligger i en annan ruta. */
+  if (!fria.length && alla.length && alla.every(k => sett.has(k.id))) { alla.forEach(k => sett.delete(k.id)); lsSet('fk-klipp', [...sett]); fria = alla.filter(k => !upptagna.has(k.id)); }
+  const narmast = Math.min(...fria.map(k => Math.abs(k.niva - r - 1))), k = shuffle(fria.filter(x => Math.abs(x.niva - r - 1) === narmast))[0];
+  if (k) KLIPPVAL[nyckel] = k.id; else delete KLIPPVAL[nyckel];
+  return k || null;
+}
+/* Klippet till rutan, om det är klart att spela. Annars null, och då blir frågan vanlig. */
+function tagKlipp(c, r, extra){
+  if (navigator.onLine === false) return null;
+  const k = valjKlipp(c, r, extra); if (!k || !Klipp.url(k.id)) return null;
+  return { id:k.id, nr:uid(), q:KLIPPFRAGA[k.typ], a:k.typ === 'artist' ? k.artist : k.typ === 'lat' ? k.lat : k.svar };
+}
+function markeraKlipp(id){ const s = settKlipp(); s.add(id); lsSet('fk-klipp', [...s]); }
+/* Hämtar adresserna till klippen i omgången, och ett i reserv när en ljudfråga är öppen.
+   Ger [[id, adress]] för dem som är klara, så att tv:n också kan ladda dem. */
+function forladdaKlipp(){
+  if (S.screen !== 'board' || !klippPa()) return [];
+  const o = S.open, val = [];
+  if (o && o.klipp) val.push(valjKlipp(o.c, o.r, 'reserv'));
+  else if (!o) { const antal = Object.keys(KLIPPVAL); if (antal.some(n => !n.startsWith(S.id + '/' + S.round + '/'))) KLIPPVAL = {};
+    for (let c = 0; c < 6; c++) for (let r = 0; r < 5; r++) if (!isUsed(c, r) && klippruta(c, r)) val.push(valjKlipp(c, r)); }
+  val.concat(o && o.klipp ? [o.klipp] : []).forEach(k => { if (k) Klipp.hamta(k.id); });
+  return val.filter(k => k && Klipp.url(k.id)).map(k => [k.id, Klipp.url(k.id)]);
+}
+/* Klippet hörs medan klockan går och tystnar när någon har tryckt. Med tv hörs det därifrån. */
+const klippStyrka = id => { const k = KLIPPID[id]; return k && k.db ? Math.min(1, Math.round(Math.pow(10, (-19 - k.db) / 20) * 100) / 100) : 1; };
+const klippGar = o => !!(o && o.klipp && o.phase === 'q' && !o.tvsvar && !(snabbt() && o.snabb != null) && T.run && T.left > 0);
+const klippTrasigt = o => !!(o && o.klipp && (o.klipp.trasig || Klipp.trasig(o.klipp.id)));
+function foljKlipp(){
+  if (typeof Klipp === 'undefined') return;
+  const o = S.screen === 'board' ? S.open : null, u = o && o.klipp ? Klipp.url(o.klipp.id) : '';
+  Klipp.folj(o && o.klipp && ljudPa() && !tvLage() ? { id:o.klipp.id, nr:o.klipp.nr, url:u, styrka:klippStyrka(o.klipp.id), gar:klippGar(o) } : null);
+  const e = document.querySelector('.klipp'), gar = klippGar(o); if (!e) return;
+  e.classList.toggle('gar', gar); e.querySelector('span').textContent = gar ? tvLage() ? 'Klippet spelas på tv:n' : 'Lyssna!' : 'Klippet är tyst';
+}
+function laddaKlippen(){ const l = forladdaKlipp(); if (!tvLage()) l.forEach(([id, u]) => Klipp.ladda(id, u)); }
+/* Ett nytt klipp i samma ruta, eller en vanlig fråga om inget är klart. */
+function bytKlipp(o, vanlig){
+  markeraKlipp(o.klipp.id); const k = vanlig ? null : tagKlipp(o.c, o.r, 'reserv');
+  if (k) o.klipp = k; else { delete o.klipp; if (arBarn(ans()) && !snabbt()) o.barn = valjBarn(null, curRound().cats[o.c].t); }
+  o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true; delete o.kvar; delete o.snabb; delete o.sparr;
+  return !!k;
+}
+if (typeof Klipp !== 'undefined') {
+  Klipp.narKlar(id => { const o = S.open; if (o && o.klipp && o.klipp.id === id) { if (Klipp.trasig(id)) o.klipp.trasig = true; render(true); } else { laddaKlippen(); tvSkicka(); } });
+  Klipp.narNekad(() => toast('Tryck på Spela igen för att höra klippet'));
+  setInterval(() => { if (!document.hidden && !VIEW) { laddaKlippen(); if (S.screen === 'board' && !S.open) tvSkicka(); } }, 60000);
+}
 function forladda(){
   if (S.screen !== 'board' || S.open || !snabbt() || !regler().bild || typeof BILDER === 'undefined') return [];
   return [...new Set([nastaBild(false), nastaBild(true)].map(b => b[0]))];
@@ -1532,7 +1627,7 @@ function tick(now){
   /* Tv:n räknar ned själv, så här tickar det bara utan tv. */
   if (!tvLage() && T.left > 0 && forr !== Math.ceil(T.left) && T.left <= 5) ljud('tick');
   paintTimer();
-  if (T.left <= 0) { T.run = false; if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); return; }
+  if (T.left <= 0) { T.run = false; foljKlipp(); if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); return; }
   T.raf = requestAnimationFrame(tick);
 }
 function paintTimer(){
@@ -1789,7 +1884,7 @@ function natLageData(){
   const l = tvLageData(), f = l.fraga, o = S.open;
   const ut = { spelare:S.names.map((n, i) => ({ n:namnPa(i), p:S.scores[i], farg:regler().figurer ? FIGFARGER[figurFor(i).c] : '' })), nyckel:l.nyckel, vy:l.vy, oppen:!!(f && f.oppen),
     forst:f && f.forst != null ? f.forst : null, sparr:f && f.sparr || [], valjer:l.vy === 'plan' ? ans() : -1, timer:l.timer, forladda:l.forladda };
-  if (f) ut.fraga = { kat:f.kat, poang:f.poang, dubbel:f.dubbel, q:f.q || '', bild:f.bild ? { fil:f.bild.fil, varde:f.bild.varde, poang:f.bild.poang, left:f.bild.left, dur:f.bild.dur } : null };
+  if (f) ut.fraga = { kat:f.kat, poang:f.poang, dubbel:f.dubbel, q:f.q || '', klipp:!!f.klipp, bild:f.bild ? { fil:f.bild.fil, varde:f.bild.varde, poang:f.bild.poang, left:f.bild.left, dur:f.bild.dur } : null };
   if (l.over) ut.text = l.over.text || l.over.fraga;
   if (l.vy === 'slut') { const max = Math.max(...S.scores); ut.text = 'Grattis ' + radaUpp(S.names.filter((n, i) => S.scores[i] === max)) + '!'; }
   let r = !o && l.vy === 'plan' ? NATRES : null;
@@ -1854,7 +1949,7 @@ function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; r
    trycker. Varje tryck bär nyckeln för det läge som syntes på tv:n. Har spelet hunnit
    vidare stämmer den inte, och trycket kastas. */
 const tvNyckel = () => S.id + '-' + S.t;
-const TV_FJARR = { knapp:'board', ingen:'board', over:'board', stopp:'board', start:'setup', cell:'board', dblgo:'board', tvsvar:'board', joker:'board', timer:'board', dres:'board', stold:'board', tvplan:'board', next:'board', again:'end' };
+const TV_FJARR = { knapp:'board', ingen:'board', over:'board', stopp:'board', start:'setup', cell:'board', dblgo:'board', tvsvar:'board', joker:'board', timer:'board', dres:'board', stold:'board', spelaom:'board', klippfel:'board', tvplan:'board', next:'board', again:'end' };
 let KNAPPQR = false;      /* QR-koden till knapparna visas på tv:n mitt i spelet */
 let tvKnapp = null;       /* false = tv-appen är för gammal för Snabbast på knappen */
 let tvFjarr = null, tvLyssnar = false;      /* tvFjarr: null = vet inte, false = tv-appen är för gammal */
@@ -1884,7 +1979,8 @@ function tvTryck(t){
   if (!t || t.nyckel !== tvNyckel() || TV_FJARR[t.act] !== S.screen) return;
   const o = S.open, a = t.act;
   if (a === 'cell' && (o || !(t.c >= 0 && t.c < 6 && t.r >= 0 && t.r < 5) || isUsed(t.c, t.r))) return;
-  if (['dblgo','tvsvar','joker','timer','dres','stold','over','stopp','knapp','ingen'].includes(a) && !o) return;
+  if (a === 'klippfel') { if (o && o.klipp && !o.klipp.trasig && t.id === o.klipp.id) { o.klipp.trasig = true; render(true); } return; }
+  if (['spelaom','dblgo','tvsvar','joker','timer','dres','stold','over','stopp','knapp','ingen'].includes(a) && !o) return;
   if (snabbt() && (a === 'stopp' || (a === 'tvsvar' || a === 'dres') && o.snabb == null)) return;
   if (a === 'dblgo' && o.phase !== 'dbl' && !(o.phase === 'over' && o.over.text) || a === 'stold' && o.phase !== 'stold' || a === 'dres' && (o.phase === 'dbl' || o.phase === 'stold') || a === 'joker' && (o.phase !== 'q' || !jokerKvar(ans()) || o.ledtrad)) return;
   if (a === 'next' && (o || !roundDone())) return;
@@ -1892,7 +1988,7 @@ function tvTryck(t){
   tryck({ dataset:{ act:a, s:t.s, tv:'1', c:t.c, r:t.r, v:t.v, typ:t.typ } });
 }
 function tvLageData(){
-  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel(), drama:regler().drama, forladda:forladda() };
+  const l = { v:1, app:APP_VERSION, jul:julAktiv(), rundor:antalRundor(), timer:null, ljudPa:ljudPa(), ljud:TVLJUD, nyckel:tvNyckel(), drama:regler().drama, forladda:forladda(), klippen:forladdaKlipp() };
   const o = S.open, bord = S.screen === 'board', vantar = !!o && snabbt() && o.phase === 'q' && o.snabb == null;
   l.snabb = snabbt(); l.villKnapp = snabbt() && !KNAPPKOD; l.knappQr = snabbt() && KNAPPQR;
   l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i], ratt:S.rf[i][0], fig:visaFigurer() ? figurFor(i) : null,
@@ -1904,13 +2000,14 @@ function tvLageData(){
     if (o) {
       const kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o), dbl = isDbl(o.c, o.r), pts = poangI(o);
       l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'over' ? 'over' : o.phase === 'stold' ? 'stold' : 'fraga';
-      l.fraga = { kat: o.barn && !o.bild ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:snabbt() && o.snabb == null && o.phase !== 'over' ? '' : S.names[ans()], fragar:S.names[S.turn] };
+      l.fraga = { kat: o.barn && !o.bild && !o.klipp ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:snabbt() && o.snabb == null && o.phase !== 'over' ? '' : S.names[ans()], fragar:S.names[S.turn] };
       if (snabbt()) Object.assign(l.fraga, { oppen:vantar, forst:o.snabb == null ? null : o.snabb, sparr:o.sparr || [] });
       if (o.phase === 'over') { l.over = { typ:o.over.typ, belopp:o.over.belopp, fraga:OVERTEXT[o.over.typ](S.names[ans()], o.over.belopp), text:o.over.text || '', rop:o.over.rop || [], val:o.over.text ? [] : overVal(o) }; l.fraga.poang = val(o.r); }
-      else if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn && !o.bild, ledtrad:o.ledtrad || '' });
+      else if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn && !o.bild && !o.klipp, ledtrad:o.ledtrad || '' });
       if (o.phase === 'stold') Object.assign(l.fraga, { tjuv:S.names[tjuv()], halva:halva(pts) });
       const stannad = o.bild && o.bild.poang && !snabbt();
       if (o.bild) l.fraga.bild = { fil:o.bild.fil, varde:val(o.r), poang:o.bild.poang || 0, left:o.bild.left || 0, dur:QSECS, foto:o.tvsvar ? o.bild.foto : '' };
+      if (o.klipp && o.phase !== 'over') l.fraga.klipp = { id:o.klipp.id, nr:o.klipp.nr, url:Klipp.url(o.klipp.id), styrka:klippStyrka(o.klipp.id), gar:klippGar(o), trasig:klippTrasigt(o) };
       if (o.phase === 'q' && !o.tvsvar && !stannad) l.timer = klockan();
       if (o.tvsvar) Object.assign(l.fraga, { a, fakta:faktaFor(id) });
       l.fraga.jokerKvar = !o.ledtrad && o.phase === 'q' && !o.tvsvar && jokerKvar(ans());
@@ -2110,11 +2207,17 @@ function ledtrad(svar){
 }
 const ledtradHTML = l => `<p class="ledtrad" aria-label="Ledtråd: ${esc(l)}">${l.split(/\s+/).map(o => `<span>${[...o].map(x => /[\p{L}\p{N}_]/u.test(x) ? `<b>${x === '_' ? '' : esc(x)}</b>` : `<i>${esc(x)}</i>`).join('')}</span>`).join('')}</p>`;
 const fotoHTML = b => `<p class="foto">Foto: <a href="${esc(b.sida)}" target="_blank" rel="noopener">${esc(b.foto)}</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></p>`;
+function klippHTML(o){
+  if (o.ingen || o.phase === 'stold' || o.phase === 'a') return '';
+  if (klippTrasigt(o)) return '<p class="who">Klippet gick inte att spela. Tryck Redan fått – ny fråga så kommer en vanlig fråga.</p>';
+  return `<div class="klipp"><div class="staplar" aria-hidden="true">${'<i></i>'.repeat(7)}</div>
+    <span></span>${snabbt() && o.snabb != null || o.tvsvar ? '' : '<button class="pbtn alt" data-act="spelaom">Spela igen</button>'}</div>`;
+}
 function modalHTML(){
   const o = S.open; if (!o) return '';
   const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
   const pHTML = o.bild ? `<span class="bildp">${pts}</span>` : pts;
-  const meta = `<div class="qmeta"><span>${o.barn && !o.bild ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
+  const meta = `<div class="qmeta"><span>${o.barn && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
     <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body;
@@ -2130,9 +2233,10 @@ function modalHTML(){
   } else {
     const trasig = o.bild && Bild.trasig(bildUrl(o.bild.fil)), gar = o.bild && !o.bild.poang && o.phase === 'q' && !o.sett;
     body = `<p class="qtext${o.bild ? ' liten' : ''}">${esc(q)}</p>`;
+    if (o.klipp) body += klippHTML(o);
     if (o.bild) body += trasig ? '<p class="who">Bilden gick inte att ladda. Tryck Redan fått – ny fråga så kommer en vanlig fråga.</p>' : '<div class="bildram"><canvas id="bildc" role="img" aria-label="Bilden som ska gissas"></canvas></div>';
     const doma = `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pHTML}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
-    const slang = o.bild ? '' : D.slangda.has(id)
+    const slang = o.bild || o.klipp ? '' : D.slangda.has(id)
         ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
         : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
     const visa = '<button class="cta" data-act="reveal">Visa svaret</button>';
@@ -2281,6 +2385,7 @@ function installningarHTML(){
       ${[['figurer','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
+        ['klipp','Ljudfrågor',`Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`],
         ['bild','Bildfrågor','Bara i Snabbast på knappen. Fyra rutor per omgång visar en suddig bild som blir skarpare. Snabbt svar ger mer poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
         <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
@@ -2368,6 +2473,7 @@ function render(bevaraFalt){
     lastOpenKey = openKey;
     paintTimer();
   }
+  foljKlipp(); laddaKlippen();
   malaMinKnapp(); mkLyssna();
   natKoll(); tvSkicka();
 }
@@ -2417,7 +2523,8 @@ function bytBild(o, vanlig){
 }
 /* Frågan i rutan är spelad och ska inte komma igen. */
 function markeraOppen(o){
-  if (o.bild) markeraBild(o.bild);
+  if (o.klipp) markeraKlipp(o.klipp.id);
+  else if (o.bild) markeraBild(o.bild);
   else if (o.barn) { markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id); }
   else markeraSpelad(curRound().cats[o.c].q[o.r][2]);
 }
@@ -2452,7 +2559,7 @@ function tryck(el){
       if (T.left <= 0) timerStart(T.dur);
       else if (T.run) timerStop();
       else { T.run = true; T.last = performance.now(); T.raf = requestAnimationFrame(tick); }
-      paintTimer(); tvSkicka(); natSkicka(); return;
+      paintTimer(); foljKlipp(); tvSkicka(); natSkicka(); return;
     case 'view': VIEW = el.dataset.v || null; confirmArm = null; render(); window.scrollTo(0,0); if (VIEW === 'homey' || VIEW === 'stats') pull(); return;
     case 'tvbort': tvKoppla(); return;
     case 'tvigen': tvAnslut(TVK); return;
@@ -2565,8 +2672,11 @@ function tryck(el){
       S.open = { c, r, phase: isDbl(c,r) ? 'dbl' : spec && spec !== 'bild' ? 'over' : 'q' };
       if (S.open.phase === 'over') S.open.over = nyOver(spec);
       if (spec === 'bild') S.open.bild = tagBild(arBarn(ans()) && !snabbt());
+      const klipp = S.open.phase === 'q' && !spec && klippruta(c, r) ? tagKlipp(c, r) : null;
+      if (klipp) S.open.klipp = klipp;
+      else if (spec === 'bild') { /* bilden är frågan */ }
       else if (arBarn(ans()) && !snabbt()) S.open.barn = valjBarn(null, curRound().cats[c].t);
-      ljud(S.open.phase === 'dbl' ? 'dubbel' : S.open.phase === 'over' ? 'over' : 'fraga');
+      ljud(S.open.phase === 'dbl' ? 'dubbel' : S.open.phase === 'over' ? 'over' : klipp ? '' : 'fraga');
       S.game.recycled = false; break; }
     case 'dblgo': ljud('fraga'); snap('Visa frågan'); S.open.phase = 'q'; break;
     case 'over': {
@@ -2588,6 +2698,10 @@ function tryck(el){
       if (!el.dataset.tv && !bekraftad('ingen')) return;
       snap('Ingen visste'); ingenKunde(); break; }
     case 'stang': if (!S.open || !S.open.ingen) return; snap('Till spelplanen'); S.turn = ans(); closeQ(); break;
+    /* Klippet börjar om, och klockan med det. */
+    case 'spelaom': {
+      const o = S.open; if (!o || !o.klipp || o.phase !== 'q' || o.tvsvar || snabbt() && o.snabb != null || klippTrasigt(o)) return;
+      snap('Spela klippet igen'); o.klipp.nr = uid(); delete o.kvar; nyTimer = true; break; }
     case 'stopp': {
       const o = S.open; if (!o || !o.bild || o.bild.poang || o.phase !== 'q') return;
       const p = bildPoang(o); snap(`Stannade bilden på ${p} poäng`); frysBild(o); break; }
@@ -2631,7 +2745,9 @@ function tryck(el){
     case 'joker': {
       const o = S.open, vem = ans();
       if (!jokerKvar(vem)) return;
-      if (el.dataset.typ === 'byt' && o.bild) {
+      if (el.dataset.typ === 'byt' && o.klipp) {
+        snap(`Joker: ${S.names[vem]} bytte fråga`); bytKlipp(o, klippTrasigt(o));
+      } else if (el.dataset.typ === 'byt' && o.bild) {
         snap(`Joker: ${S.names[vem]} bytte bild`); bytBild(o);
       } else if (el.dataset.typ === 'byt' && o.barn) {
         const b = valjBarn(null, curRound().cats[o.c].t);
@@ -2668,6 +2784,7 @@ function tryck(el){
       if (!bytKategori(c, namn)) { UNDO.pop(); lsSet('fk-angra', UNDO); return; }
       toast(`${fran} är utbytt mot ${namn}`); break; }
     case 'nyfraga': {
+      if (S.open.klipp) { snap('Ny ljudfråga'); toast(bytKlipp(S.open, klippTrasigt(S.open)) ? 'Nytt klipp' : 'Vanlig fråga i stället'); break; }
       if (S.open.bild) {
         const trasig = Bild.trasig(bildUrl(S.open.bild.fil));
         snap('Ny bild'); bytBild(S.open, trasig); toast(trasig ? 'Vanlig fråga i stället' : 'Ny bild'); break;
