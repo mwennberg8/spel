@@ -41,6 +41,15 @@ p{color:var(--muted)}
 .forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
 .sparr #knapp{border-color:var(--coral);color:var(--coral)}
 #under{font-size:20px;min-height:54px;color:var(--ink);font-weight:600;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+#dom{width:100%;display:grid;gap:12px}
+#dom button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
+#dom button:disabled{opacity:.55}
+#dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
+#svar{width:100%;background:#f6efdf;color:var(--mork);border-radius:20px;padding:18px;display:grid;gap:8px;overflow-wrap:anywhere}
+#svar b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.12} #svar p,#svar small{color:#7a6440;font-size:16px;font-weight:600}
+.forst #knapp{width:min(60vw,34vh,300px);font-size:clamp(22px,7vw,34px)}
+.dom{gap:16px!important}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
 </style>
@@ -49,7 +58,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><button id="knapp"></button><p id="under" role="status"></p></section>
+  <section id="spel" hidden><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -80,8 +89,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 <script>
 'use strict';
 const $ = i => document.getElementById(i), K = new URLSearchParams(location.search).get('k') || '';
-/* lage från tv-vyn: { spelare:[{n,farg}], oppen, nyckel, forst, sparr, slut }, eller null när spelet inte är igång */
-let lage = null, nr = -1, jag = null, tryckt = '', kontakt = 'ny', fraga = null;
+/* lage från tv-vyn: { spelare:[{n,farg}], oppen, nyckel, fran, forst, ko, sparr, egen, svar, slut }, eller null
+   när spelet inte är igång. fran är densamma så länge frågan är det, nyckel byts vid varje ändring. */
+let lage = null, nr = -1, jag = null, tryckt = 0, kontakt = 'ny', fraga = null;
 try { jag = JSON.parse(localStorage.getItem('fk-knapp')); } catch(e) {}
 if (!jag || typeof jag.n !== 'string' || !(jag.i >= 0)) jag = null;
 const spara = () => { try { jag ? localStorage.setItem('fk-knapp', JSON.stringify(jag)) : localStorage.removeItem('fk-knapp'); } catch(e) {} };
@@ -114,28 +124,70 @@ function rita(){
     }));
     return;
   }
-  const namn = i => lage.spelare[i] ? lage.spelare[i].n : '', sparr = (lage.sparr || []).includes(jag.i);
+  const namn = i => lage.spelare[i] ? lage.spelare[i].n : '', sparr = sparrad(), egen = jagSvarar() && !!lage.egen;
+  if (sparr || iKo() >= 0 || lage.forst === jag.i) tryckt = 0;      /* spelet har fått trycket */
   const l = kontakt !== 'ok' ? ['', 'Ingen kontakt', 'Kontrollera att telefonen är på samma wifi som tv:n. Jag försöker igen.']
     : lage.slut ? ['', 'Slut', 'Titta på tv:n och se vem som vann.']
-    : lage.forst === jag.i ? ['forst', 'Du var först!', 'Säg svaret högt.']
+    : lage.forst === jag.i ? ['forst', lage.egen ? 'Rätt eller fel?' : (lage.sparr || []).length ? 'Din tur!' : 'Du var först!', lage.egen ? '' : 'Säg svaret högt innan du visar det.']
     : sparr ? ['sparr', 'Spärrad', 'Du har redan svarat på den här frågan.']
-    : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + ' var först.']
-    : lage.oppen && tryckt === lage.nyckel ? ['tryckt', 'Tryckt!', '']
+    : iKo() >= 0 ? ['tryckt', `Du är ${iKo() + 2}:a`, `Det blir din tur om ${namn(iKo() ? lage.ko[iKo() - 1] : lage.forst)} svarar fel.`]
+    : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
+    : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
+    : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
     : lage.oppen ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : ['', 'Vänta', 'Titta på tv:n. Knappen tänds när frågan kommer.'];
-  $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0];
+  $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '');
   $('spel').style.setProperty('--farg', (lage.spelare[jag.i] || {}).farg || '#d9a845');
   $('knapp').textContent = l[1]; $('under').textContent = l[2];
   $('knapp').setAttribute('aria-disabled', l[0] !== 'oppen');
+  $('svar').hidden = !(egen && kontakt === 'ok' && lage.svar); $('knapp').hidden = !$('svar').hidden;
+  if (egen && lage.svar) { $('sv').textContent = lage.svar.a; $('fakta').textContent = lage.svar.fakta || ''; $('under').textContent = 'Svarade du rätt?'; }
+  ritaDom();
 }
+/* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
+   sig i kön under tiden. */
+const jagSvarar = () => !!(jag && lage && lage.forst === jag.i && (lage.oppen || lage.egen));
+const iKo = () => jag && lage && lage.forst != null ? (lage.ko || []).indexOf(jag.i) : -1;
+const sparrad = () => !!(jag && lage && (lage.sparr || []).includes(jag.i));
+const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
+const vanta = ms => new Promise(f => setTimeout(f, ms));
+/* Skickar ett tryck så länge det gäller. Har läget bytt nyckel under tiden skickas det igen. */
+async function skicka(plats, galler, t){
+  for (let n = 0; n < 12 && galler(); n++) {
+    if (n) await vanta(150);
+    while (galler() && !!lage.egen !== (galler === domer)) await vanta(150);
+    if (!galler()) break;
+    const r = await fetch(`/knapp?k=${encodeURIComponent(K)}&s=${plats}&nyckel=${encodeURIComponent(lage.nyckel)}`, { method:'POST', cache:'no-store', signal:AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
+    if (!r.ok) throw 0;
+    if ((await r.json()).ok) return true;
+  }
+  return !galler();
+}
+const domer = () => jagSvarar() && !!lage.egen;
+/* Visa svaret, Rätt och Fel. Knapparna dyker upp där fingret nyss tryckte, så det första ögonblicket räknas inte. */
+let domlage = '', domNar = 0, skickar = '';
+function ritaDom(){
+  const ny = kontakt !== 'ok' || !jagSvarar() ? '' : lage.egen ? 'dom' : 'visa';
+  if (ny !== domlage) { domlage = ny; domNar = Date.now(); skickar = ''; }
+  $('dom').hidden = !ny; $('visa').hidden = ny !== 'visa'; $('rf').hidden = ny !== 'dom';
+  $('visa').textContent = skickar ? 'Hämtar svaret …' : 'Visa svaret';
+  for (const i of ['visa', 'ratt', 'fel']) $(i).disabled = !!skickar;
+}
+async function valj(vad){
+  if (skickar || !domlage || Date.now() - domNar < 600) return;
+  const nu = skickar = domlage + domNar, fran = lage.fran; ritaDom();
+  try { if (vad === 'visa') await skicka(jag.i, () => jagSvarar() && !lage.egen && lage.fran === fran); else await skicka(vad === 'ratt' ? 1 : 0, domer); await vanta(2500); } catch(e) {}
+  if (skickar === nu) { skickar = ''; rita(); }      /* inget hände: man får trycka igen */
+}
+for (const i of ['visa', 'ratt', 'fel']) $(i).onclick = () => valj(i);
 async function tryck(){
   hallVaken();
-  if (kontakt !== 'ok' || !jag || !lage || !lage.oppen || tryckt === lage.nyckel || (lage.sparr || []).includes(jag.i)) return;
-  const nyckel = tryckt = lage.nyckel; rita();
+  if (!kanTrycka() || tryckt === lage.fran) return;
+  const fran = tryckt = lage.fran, slapp = () => { if (tryckt === fran) { tryckt = 0; rita(); } }; rita();
   if (navigator.vibrate) navigator.vibrate(60);
   try {
-    const r = await fetch(`/knapp?k=${encodeURIComponent(K)}&s=${jag.i}&nyckel=${encodeURIComponent(nyckel)}`, { method:'POST', cache:'no-store', signal:AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
-    if (!r.ok) throw 0;
-  } catch(e) { if (tryckt === nyckel) { tryckt = ''; rita(); } }      /* kom inte fram: man får trycka igen */
+    if (await skicka(jag.i, () => tryckt === fran && !!lage && lage.fran === fran && !!jag)) await vanta(2500);
+  } catch(e) {}
+  slapp();      /* kom inte fram: man får trycka igen */
 }
 $('knapp').addEventListener('pointerdown', e => { e.preventDefault(); tryck(); });
 $('knapp').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) tryck(); });

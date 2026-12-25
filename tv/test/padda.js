@@ -62,7 +62,14 @@ kor(async () => {
   await G[0].route('**/knapp/tryck?**', async r => { await vanta(170); await r.continue(); });
   await G[0].locator('#knapp').dispatchEvent('pointerdown'); await vanta(50); await G[1].locator('#knapp').dispatchEvent('pointerdown');
   await tills(() => tf.evaluate(() => S.open.snabb != null), 'första trycket'); assert.equal(await tf.evaluate(() => S.open.snabb), 0); kolla(true, 'den som tryckte först vinner även med långsamt nät');
-  await tills(async () => await kn(G[0]) === 'Du var först!' && /Markus var först/.test(await text(G[1])), 'alla ser vem som var först'); await bild(G[0], 'padda-4-forst'); await bild(G[1], 'padda-4-vanta');
+  await tills(async () => await kn(G[0]) === 'Du var först!' && await kn(G[1]) === 'Du är 2:a' && /Markus var först/.test(await text(G[2])), 'alla ser vem som var först'); await bild(G[0], 'padda-4-forst'); await bild(G[1], 'padda-4-vanta');
+  kolla(/svarar högt/.test(await tf.innerText('#modal')) && !await tf.locator('[data-act=dres]').count(), 'Markus dömer på sin telefon, inte på paddan'); await bild(tf, 'padda-4-paddan');
+  await vanta(650); await G[0].locator('#visa').click(); await G[0].locator('#fel').waitFor(); kolla((await text(G[0])).includes(a), 'svaret syns på hans telefon');
+  await vanta(300); kolla(!(await text(G[1])).includes(a) && !(await text(G[2])).includes(a) && !(await tf.innerText('#modal')).includes(a), 'men inte på de andras och inte på paddan'); await bild(G[0], 'padda-4-svaret');
+  await vanta(650); await G[0].locator('#fel').click(); await tills(async () => await kn(G[0]) === 'Spärrad' && await kn(G[1]) === 'Din tur!', 'nästa i kön'); kolla(true, 'fel svar ger turen till den som tryckte näst snabbast');
+  await G[1].locator('#visa').waitFor(); await vanta(650); await G[1].locator('#visa').click(); await G[1].locator('#fel').waitFor(); await vanta(650); await G[1].locator('#fel').click();
+  await tills(async () => await kn(G[1]) === 'Spärrad' && await kn(G[2]) === 'Tryck!', 'öppnas igen'); kolla(await tf.evaluate(() => S.open.sparr.join() === '0,1'), 'är kön tom tänds knapparna igen för de andra');
+  await tryck('#modal [data-act=undo]'); await tryck('#modal [data-act=undo]'); await tf.evaluate(() => { nollaTryck(S.open); S.open.snabb = 0; commit(); }); await tills(async () => await kn(G[0]) === 'Du var först!', 'från början');
   await tryck('[data-act=reveal]'); kolla((await tf.innerText('#modal')).includes(a), 'paddan visar svaret'); await vanta(300); kolla(!('res' in JSON.parse(await natlage())), 'men telefonerna får det inte');
   await tryck('[data-act=dres][data-v="0"]');
   await tills(async () => await kn(G[0]) === 'Spärrad' && await kn(G[1]) === 'Tryck!' && await kn(G[2]) === 'Tryck!', 'knapparna öppnas igen'); kolla(!(await tf.locator('.svar,.answer').count()) && await tf.evaluate(() => S.open.phase) === 'q', 'fel svar spärrar en och öppnar för de andra, och svaret döljs');

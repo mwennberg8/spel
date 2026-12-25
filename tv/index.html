@@ -243,7 +243,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.21.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.22.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -278,7 +278,7 @@ function listaHTML(o){
 function vemHTML(q){
   if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
   if (q.oppen) return `<div class="tryckpa">${q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
-  return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${esc(q.svarar)} var först!</div></div>`;
+  return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${q.egen ? `${esc(q.svarar)} kollar svaret` : q.sparr.length ? `Fel svar! Nu ${esc(q.svarar)}` : `${esc(q.svarar)} var först!`}</div></div>`;
 }
 /* Pallen: tvåan till vänster, ettan i mitten, trean till höger. */
 function podieHTML(o){
@@ -288,7 +288,7 @@ function podieHTML(o){
 function stolar(){
   const m = L.spelare.length > 5 ? ' manga' : '';
   return `<div class="stolar${m}">${L.spelare.map((s, i) => `<div class="stol ${s.roll || ''}">
-    ${figHTML(s, '')}<div class="lbl">${s.roll === 'svarar' ? (L.snabb && (L.vy !== 'fraga' || L.fraga.forst == null) ? 'Väljer' : 'Svarar') : s.roll === 'sparr' ? 'Fel svar' : ''}</div>
+    ${figHTML(s, '')}<div class="lbl">${s.roll === 'svarar' ? (L.snabb && (L.vy !== 'fraga' || L.fraga.forst == null) ? 'Väljer' : 'Svarar') : s.roll === 'sparr' ? 'Fel svar' : s.roll === 'ko' && L.fraga ? `${(L.fraga.ko || []).indexOf(i) + 2}:a i kön` : ''}</div>
     <div class="nm">${esc(s.n)}</div>
     <div class="sc${s.p < 0 ? ' neg' : ''}"><span class="tal" data-i="${i}">${s.p}</span>${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
 }
@@ -578,13 +578,14 @@ window.visaLage = function(json, gammalt){
 };
 
 /* Snabbast på knappen. Tv-appen lämnar ut läget till spelarnas telefoner, som bara får veta
-   namnen, om det går att trycka och vem som var först. */
+   namnen, om det går att trycka, vem som var först och kön. Svaret följer med först när den som
+   svarar har tryckt Visa svaret, och bara den telefonen visar det. Ritas aldrig här. */
 let knappSkickat = '', medKnapp = [];
 function skickaKnappar(){
   if (!app || !app.knappar) return;
-  const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && q.oppen);
-  const nyckel = oppen ? L.nyckel : '';
-  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], slut:L.vy === 'slut' });
+  const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen);
+  const nyckel = oppen || egen ? L.nyckel : '';
+  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut' });
   if (json === knappSkickat) return;
   knappSkickat = json; app.knappar(nyckel, json);
 }

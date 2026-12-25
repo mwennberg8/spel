@@ -51,8 +51,9 @@ kor(async () => {
   await tf.evaluate(() => { window.riktig = window.fetch; window.fetch = (u, o) => /\/knapp/.test(u) && o.method === 'POST' ? new Promise(r => setTimeout(r, 400)).then(() => window.riktig(u, o)) : window.riktig(u, o); });
   await ner(min()); await vanta(150);
   kolla(await tf.evaluate(() => S.open.snabb == null) && (await min().innerText()).toLowerCase().startsWith('tryckt'), 'mitt tryck räknas inte förrän servern har fått det');
-  await ner(G[1].locator('#knapp')); await visar(G[1], 'Du var först!'); await minVisar('Vänta'); kolla(true, 'når Annas tryck servern före mitt är det Anna som är först');
-  await tf.evaluate(() => { window.fetch = window.riktig; }); await vanta(400); kolla(await tf.evaluate(() => S.open.snabb === 1), 'mitt sena tryck ändrar inget');
+  await ner(G[1].locator('#knapp')); await visar(G[1], 'Du var först!'); await minVisar('Du är 2:a'); kolla(await tf.evaluate(() => S.open.snabb === 1), 'når Annas tryck servern före mitt är det Anna som är först');
+  await tf.evaluate(() => { window.fetch = window.riktig; }); await vanta(400); kolla(await tf.evaluate(() => S.open.snabb === 1 && S.open.ko.join() === '0'), 'mitt sena tryck ställer mig i kön, en gång');
+  kolla(!await tf.locator('#modal [data-act=dres]').count() && /svarar högt/.test(await tf.innerText('#modal')), 'Anna dömer på sin telefon, inte här');
   await h.bild(tf, 'min-3-anna');
 
   console.log('Fel svar: den som sett svaret spärras');
@@ -60,17 +61,25 @@ kor(async () => {
   const dom = async t => tf.locator('[data-act=dres]', { hasText:t }).first().click();
   await reveal(); await dom(/fel/i); await minVisar('Spärrad'); await visar(G[2], 'Tryck!'); await h.bild(tf, 'min-4-sparrad');
   await ner(min()); await vanta(200); kolla(await tf.evaluate(() => S.open.snabb == null), 'spärrad knapp gör inget');
-  await ner(G[2].locator('#knapp')); await visar(G[2], 'Du var först!'); await dom(/fel/i);
+  await ner(G[2].locator('#knapp')); await visar(G[2], 'Din tur!'); await dom(/fel/i);
   await h.vy('plan'); kolla(await tf.evaluate(() => !S.open), 'frågan stängs när bara den som sett svaret är kvar');
 
   console.log('Den som styr är först');
-  await oppna(1, 0); await ner(min()); await minVisar('Du var först!'); await visar(G[1], 'Vänta'); kolla(await tf.evaluate(() => S.open.snabb === 0), 'mitt tryck gick fram');
+  await oppna(1, 0); await ner(min()); await minVisar('Du var först!'); await visar(G[1], 'Tryck!'); kolla(await tf.evaluate(() => S.open.snabb === 0), 'mitt tryck gick fram');
   await tills(() => tv.evaluate(() => document.getElementById('ruta').innerText.includes('Markus var först!')), 'tv'); kolla(true, 'tv:n visar det');
   await h.bild(tf, 'min-5-forst'); await reveal(); await dom(/rätt/i); await h.vy('plan'); kolla(await tf.evaluate(() => S.scores[0] === val(0)), 'och ger poäng');
+
+  console.log('Kön när den som styr är med');
+  await oppna(3, 0); await ner(G[1].locator('#knapp')); await visar(G[1], 'Du var först!'); await minVisar('Tryck!'); await h.bild(tf, 'min-7-kan-koa');
+  await ner(min()); await minVisar('Du är 2:a'); await h.bild(tf, 'min-7-ko'); await vanta(650);
+  await G[1].locator('#visa').tap(); await G[1].locator('#fel').waitFor(); await vanta(650); await G[1].locator('#fel').tap();
+  await minVisar('Din tur!'); kolla(await tf.evaluate(() => S.open.snabb === 0 && !S.open.sett), 'fel svar på Annas telefon ger mig chansen, utan att jag har sett svaret');
+  await vanta(650); await G[2].locator('#knapp').dispatchEvent('pointerdown'); await visar(G[2], 'Du är 2:a'); await reveal(); await dom(/rätt/i); await h.vy('plan'); kolla(true, 'och jag dömer mig själv här');
 
   console.log('Den som saknar knapp');
   await oppna(2, 0); await h.tryck('[data-act=utanknapp]'); kolla(await tf.locator('#modal [data-act=knapp]').allInnerTexts().then(t => t.join() === 'Anna,Lisa'), 'namnen kan tas fram, utan mitt eget'); await h.bild(tf, 'min-6-saknar');
   const fore = TRYCK.length; await tf.locator('#modal [data-act=knapp]', { hasText:'Lisa' }).click(); await tills(() => tf.evaluate(() => S.open.snabb === 2), 'Lisa'); kolla(TRYCK.length === fore + 1, 'trycket åt någon annan går också via servern');
+  kolla(await tf.locator('#modal .cta[data-act=reveal]').count() === 1, 'den som saknar knapp får svaret visat i spelet');
 
   console.log('Ny fråga nollställer');
   await h.tryck('[data-act=undo]').catch(() => {}); await tf.evaluate(() => { S.open.snabb = null; S.open.sparr = [1]; S.open.sett = false; commit(); });
@@ -83,7 +92,7 @@ kor(async () => {
     const a = i % 2 ? min() : G[1].locator('#knapp'), b = i % 2 ? G[1].locator('#knapp') : min();
     await Promise.all([ner(a), vanta(30).then(() => ner(b))]);
     await tills(() => tf.evaluate(() => S.open.snabb != null), 'någon först'); if (await tf.evaluate(() => S.open.snabb) === (i % 2 ? 0 : 1)) ratt++;
-    await tf.evaluate(() => { S.open.snabb = null; commit(); });
+    await vanta(150); await tf.evaluate(() => { nollaTryck(S.open); mkTryckt = 0; commit(); });
   }
   kolla(ratt === N, `den som tryckte 30 ms tidigare var först ${ratt} av ${N} gånger, varannan gång den som styr`);
 
