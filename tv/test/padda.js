@@ -1,5 +1,6 @@
 /* Snabbast på knappen utan tv: en padda styr, tre telefoner skannar QR-koden. Med den riktiga
    servern (farg/server) och en låtsas-Homey som lämnar ut adressen till den.
+   Servern startas med -I, precis som av cron på minidatorn.
      node tv/test/padda.js [mapp för skärmbilder] */
 const { starta, kor, kolla, tills, vanta, assert, hamta } = require('./hjalp.js');
 const cp = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
@@ -10,7 +11,7 @@ kor(async () => {
   const mapp = fs.mkdtempSync(path.join(os.tmpdir(), 'fkp-')); let srv = null;
   for (const f of ['skrivut.py', 'knapprum.py']) fs.copyFileSync(path.join(SRV, f), path.join(mapp, f));
   fs.writeFileSync(path.join(mapp, 'nyckel'), 'provnyckel');
-  const startaServer = async () => { srv = cp.spawn('python3', [path.join(mapp, 'skrivut.py')], { env:Object.assign({}, process.env, { FARG_PORT:String(PORT), FARG_URSPRUNG:origin, PYTHONDONTWRITEBYTECODE:'1' }), stdio:['ignore', 'ignore', 'inherit'] });
+  const startaServer = async () => { srv = cp.spawn('python3', ['-I', '-B', path.join(mapp, 'skrivut.py')], { env:Object.assign({}, process.env, { FARG_PORT:String(PORT), FARG_URSPRUNG:origin, PYTHONDONTWRITEBYTECODE:'1' }), stdio:['ignore', 'ignore', 'inherit'] });
     await tills(async () => { try { return (await hamta(PORT, '/knapp/tid')).status === 200; } catch(e) { return false; } }, 'servern'); };
   h.stopp = () => srv && srv.kill(); process.on('exit', h.stopp);
   await startaServer();
