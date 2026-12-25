@@ -35,6 +35,8 @@ kor(async () => {
   await nollstall({ '3-0':'sno' }, [0, 0, 0, 0]); await tryck('#cell-3-0'); await vy('over'); kolla(h.lage.over.typ === 'present', 'utan någon att sno av blir det en present');
 
   console.log('Bildfråga');
+  await nollstall({ '0-0':'bild' }, [0, 0, 0, 0]); kolla(!h.lage.forladda.length, 'inga bilder när man turas om'); await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'då är rutan en vanlig fråga');
+  await tf.evaluate(() => { S.variant = 'snabb'; });
   await nollstall({ '0-1':'bild', '1-1':'bild', '2-1':'bild' }, [0, 0, 0, 0]);
   const forst = h.lage.forladda; kolla(forst.length >= 1, 'tv:n laddar bilden i förväg');
   await tryck('#cell-0-1'); await vy('fraga'); kolla(forst.includes(h.lage.fraga.bild.fil) && !('a' in h.lage.fraga), 'bilden kommer utan svar');
@@ -43,16 +45,14 @@ kor(async () => {
   await tf.evaluate(() => { T.left = 15; tvSkicka(); }); await vanta(300); const [s1] = await skarpa(tv); await bild(tv, 'rolig-6-halvvags');
   await tf.evaluate(() => { T.left = 5.2; tvSkicka(); }); await vanta(600); const [s2, w2] = await skarpa(tv); kolla(s0 < s1 && s1 < s2 && w2 >= 600, `bilden blir skarpare (${s0.toFixed(1)}, ${s1.toFixed(1)}, ${s2.toFixed(1)})`);
   kolla(await tv.innerText('.bildp') === '200', 'poängen sjunker till rutans värde'); await tf.evaluate(() => { T.left = 17.5; tvSkicka(); });
-  await vanta(120); await tryck('[data-act=stopp]'); await tills(() => h.lage.fraga.bild.poang, 'stopp'); const p = h.lage.fraga.bild.poang; kolla(p >= 290 && p <= 300 && !h.lage.timer, 'Stanna bilden låser poängen på ' + p);
+  await vanta(120); await tryck('[data-act=knapp][data-s="0"]'); await tills(() => h.lage.fraga.bild.poang, 'trycket'); const p = h.lage.fraga.bild.poang; kolla(p >= 290 && p <= 300, 'den som trycker låser poängen på ' + p);
   const [s3] = await skarpa(tv); await vanta(900); const [s4] = await skarpa(tv); kolla(Math.abs(s3 - s4) < .01 && s3 < s2, 'bilden står still'); await bild(tv, 'rolig-7-stannad'); await bild(tf, 'rolig-7-telefon');
   await tryck('[data-act=reveal]'); const sv = await tf.evaluate(() => S.open.bild.a); kolla((await tf.innerText('#modal')).includes(sv) && (await tf.innerText('.foto')).includes('CC BY 2.0'), 'svaret och fotografen visas på telefonen'); await bild(tf, 'rolig-7b-telefon');
   await tryck('[data-act=dres][data-v="1"]'); await tills(() => h.lage.res, 'resultatet'); assert.equal(await tf.evaluate(() => S.scores[0]), p); await ryms('bildsvaret');
   await vanta(150); const [s5, w5] = await skarpa(tv); kolla(s5 > s1 && w5 >= 600 && (await h.tvText()).includes('Foto:'), 'svaret visas med skarp bild och fotograf'); await bild(tv, 'rolig-8-svar', 1600);
   kolla(await tf.evaluate(f => settBild().has(f), h.lage.res.bild.fil), 'bilden kommer inte igen');
-  await tryck('#cell-1-1'); await vy('fraga'); await vanta(150); await knapp('ok'); await tills(() => h.lage.fraga.bild.poang, 'stopp med fjärrkontrollen'); await tryck('[data-act=joker][data-typ=halva]'); await tills(() => h.lage.fraga.ledtrad, 'ledtråd'); await ryms('bild med joker'); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="0"]'); await vy('stold'); await ryms('stöld av bildfråga'); await bild(tv, 'rolig-9-stold'); await tryck('[data-act=stold][data-v="0"]');
-  await tf.evaluate(() => { S.barn = [false, false, true, false]; }); await tryck('#cell-2-1'); await vy('fraga'); kolla(await tf.evaluate(() => BILDER.find(b => b[0] === S.open.bild.fil)[3]) === 1, 'barn får en lätt bild');
-  await tf.evaluate(() => { S.barn = [false, false, false, false]; Bild.hamta(bildUrl('finnsinte.webp')); S.open.bild.fil = 'finnsinte.webp'; }); await tills(() => tf.evaluate(() => Bild.trasig(bildUrl('finnsinte.webp'))), 'trasig bild'); await tryck('[data-act=nyfraga]'); await tills(() => !h.lage.fraga.bild, 'vanlig fråga'); kolla(true, 'går bilden inte att ladda kommer en vanlig fråga');
-  kolla(await tf.evaluate(() => { lsSet('fk-bilder', BILDER.map(b => b[0])); NASTA = {}; return !!tagBild(false).fil && !!tagBild(true).fil; }), 'när alla bilder är sedda börjar de om');
+  await tryck('#cell-1-1'); await vy('fraga'); await tf.evaluate(() => { Bild.hamta(bildUrl('finnsinte.webp')); S.open.bild.fil = 'finnsinte.webp'; }); await tills(() => tf.evaluate(() => Bild.trasig(bildUrl('finnsinte.webp'))), 'trasig bild'); await tryck('[data-act=nyfraga]'); await tills(() => !h.lage.fraga.bild, 'vanlig fråga'); kolla(true, 'går bilden inte att ladda kommer en vanlig fråga');
+  kolla(await tf.evaluate(() => { lsSet('fk-bilder', BILDER.map(b => b[0])); NASTA = {}; return !!tagBild(false).fil && !!tagBild(true).fil; }), 'när alla bilder är sedda börjar de om'); await tf.evaluate(() => { S.variant = 'tur'; });
 
   console.log('Drama');
   await nollstall({}, [100, 300, 0, 0]);

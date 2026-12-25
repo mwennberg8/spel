@@ -8,7 +8,9 @@ ingen CUPS. Lyssnar bara på 127.0.0.1; Tailscale Funnel gör den nåbar över h
   GET  /halsa            skrivarens läge och bläcknivåer
   POST /ut?kopior=1      kroppen = image/jpeg, skrivs ut i svartvitt
 
-Alla anrop kräver nyckeln i filen NYCKEL (Authorization: Bearer <nyckel>).
+De anropen kräver nyckeln i filen NYCKEL (Authorization: Bearer <nyckel>).
+
+  /knapp/...             Frågekampens knappar utan tv, se knapprum.py
 """
 import hmac
 import json
@@ -21,7 +23,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = '1.0.0'
+import knapprum
+
+VERSION = '1.1.0'
 MAPP = os.path.dirname(os.path.abspath(__file__))
 NYCKEL_FIL = os.path.join(MAPP, 'nyckel')
 LOGG = os.path.join(MAPP, 'utskrifter.log')
@@ -29,7 +33,7 @@ PORT = int(os.environ.get('FARG_PORT', '8765'))
 SKRIVARE = os.environ.get('FARG_SKRIVARE', '192.168.50.227')
 IPP_URL = f'https://{SKRIVARE}:631/ipp/print'
 IPP_URI = f'ipps://{SKRIVARE}:631/ipp/print'
-URSPRUNG = {'https://mwennberg8.github.io'}
+URSPRUNG = {'https://mwennberg8.github.io'} | set(filter(None, [os.environ.get('FARG_URSPRUNG')]))  # det sista för tester
 MAX_STORLEK = 10 * 1024 * 1024
 MAX_PER_TIMME = 30
 
@@ -178,6 +182,18 @@ class Hanterare(BaseHTTPRequestHandler):
             v = v[6:]
         return v or '/', parse_qs(p.query)
 
+    def _knapp(self, metod, v, q):
+        try:
+            langd = int(self.headers.get('Content-Length') or '0')
+        except ValueError:
+            langd = -1
+        if not 0 <= langd <= knapprum.MAX_KROPP:
+            return self._svar(413, {'fel': 'för stort'})
+        try:
+            self._svar(*knapprum.anrop(metod, v[6:], q, self.rfile.read(langd) if langd else b'', self._behorig))
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # telefonen hann lägga på
+
     def do_OPTIONS(self):
         self.send_response(204)
         self._cors()
@@ -185,7 +201,9 @@ class Hanterare(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        v, _ = self._vag()
+        v, q = self._vag()
+        if v.startswith('/knapp/'):
+            return self._knapp('GET', v, q)
         if v != '/halsa':
             return self._svar(404, {'fel': 'finns inte'})
         if not self._behorig():
@@ -197,6 +215,8 @@ class Hanterare(BaseHTTPRequestHandler):
 
     def do_POST(self):
         v, q = self._vag()
+        if v.startswith('/knapp/'):
+            return self._knapp('POST', v, q)
         if v != '/ut':
             return self._svar(404, {'fel': 'finns inte'})
         if not self._behorig():

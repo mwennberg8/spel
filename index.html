@@ -231,6 +231,12 @@ td.lag{color:var(--coral);font-weight:800}
 #minknapp.tryckt{opacity:.75}
 #minknapp.forst{background:var(--good,#7fd18e);border-color:#fff6e6;color:#2b2014}
 #minknapp.sparr{border-color:var(--coral);color:var(--coral)}
+.natruta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--felt);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.natqr{flex:0 0 auto;width:min(220px,100%);aspect-ratio:1;background:#fff;border-radius:10px;overflow:hidden}
+.natqr svg{display:block;width:100%;height:100%}
+.nattext{flex:1 1 220px;min-width:0;display:grid;gap:8px}
+.natmed{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;overflow-wrap:anywhere}
+.natmed .med{color:var(--good);font-weight:700}
 .knapprad{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .knapprad .pbtn{display:flex;align-items:center;gap:8px;min-height:52px;font-size:17px;overflow:hidden}
 .knapprad .figur{width:34px;flex:0 0 auto}
@@ -322,6 +328,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/bild.js"></script>
 <script src="fragor.js"></script>
 <script src="tv/bild/bilder.js"></script>
+<script src="nat.js"></script>
 <script>
 /* Frågebank: 26 kategorier × 10 frågor (13 klassiska, 13 moderna), två per svårighetsnivå (1–5).
    Varje spel drar 12 kategorier och en fråga per nivå. Spelade frågor sparas så att nästa spel får nya. */
@@ -788,7 +795,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.17.1';
+const APP_VERSION = '2.18.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1061,6 +1068,7 @@ const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1)
 
 /* ===================== Överraskningar och bildfrågor ===================== */
 /* Varje omgång gömmer tre överraskningar och fyra bildfrågor, aldrig i en dubbelruta.
+   Bildfrågorna kommer bara i Snabbast på knappen (Markus 2026-12-25).
    S.spec lottas när första rutan öppnas. Är delen avstängd i inställningarna är rutan vanlig. */
 function lottaSpec(dbl){
   const fria = shuffle(Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)).filter(k => !dbl.includes(k)));
@@ -1070,7 +1078,7 @@ function lottaSpec(dbl){
 function specI(c, r){
   if (!S.spec) S.spec = S.dbl.map(lottaSpec);
   const t = (S.spec[S.round] || {})[c + '-' + r];
-  return !t || isDbl(c, r) ? '' : t === 'bild' ? (regler().bild && typeof BILDER !== 'undefined' ? t : '') : regler().over ? t : '';
+  return !t || isDbl(c, r) ? '' : t === 'bild' ? (snabbt() && regler().bild && typeof BILDER !== 'undefined' ? t : '') : regler().over ? t : '';
 }
 /* Saknas det någon att sno av eller byta med blir överraskningen en present i stället. */
 function nyOver(typ){
@@ -1122,7 +1130,7 @@ const bildPoang = o => o.bild.poang || Bild.poang(val(o.r), T.left, QSECS);
 /* Bilden och poängen stannar när någon svarar. */
 function frysBild(o){ if (o && o.bild && !o.bild.poang) { o.bild.poang = bildPoang(o); o.bild.left = T.left; } }
 function forladda(){
-  if (S.screen !== 'board' || S.open || !regler().bild || typeof BILDER === 'undefined') return [];
+  if (S.screen !== 'board' || S.open || !snabbt() || !regler().bild || typeof BILDER === 'undefined') return [];
   return [...new Set([nastaBild(false), nastaBild(true)].map(b => b[0]))];
 }
 function malaBild(){
@@ -1500,7 +1508,7 @@ function tick(now){
   /* Tv:n räknar ned själv, så här tickar det bara utan tv. */
   if (!tvLage() && T.left > 0 && forr !== Math.ceil(T.left) && T.left <= 5) ljud('tick');
   paintTimer();
-  if (T.left <= 0) { T.run = false; if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); return; }
+  if (T.left <= 0) { T.run = false; if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); return; }
   T.raf = requestAnimationFrame(tick);
 }
 function paintTimer(){
@@ -1681,18 +1689,135 @@ document.addEventListener('pointerdown', e => { if (e.target.closest && e.target
 document.addEventListener('keydown', e => { if (e.target.id === 'minknapp' && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tryckMin(); } });
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#minknapp')) e.preventDefault(); });
 document.addEventListener('change', e => { if (e.target.id !== 'minval') return; if (S.screen === 'setup') lasNamn(); sattMig(e.target.value === '' ? null : +e.target.value); render(true); });
+/* ----- Snabbast på knappen utan tv -----
+   Den här enheten (gärna en padda) styr spelet. De andra skannar QR-koden och får frågan och
+   knappen på sin telefon (knapp.html). Allt går via Markus egen server på minidatorn
+   (farg/server/knapprum.py), som också avgör vem som tryckte först. Adressen och nyckeln är
+   Målarbokens och hämtas från Homey. Svaret skickas aldrig förrän frågan är avgjord. */
+const NATSIDA = location.origin + location.pathname.replace(/[^/]*$/, '') + 'knapp.html';
+let NAT = { st:'av', fel:'', med:[] };        /* st: av | ansl | ok | fel */
+let NATK = lsGet('fk-nat', null);             /* { bas, nyckel, rum, vard, sist } */
+let NATRES = null, natVarv = 0, natCtl = null, natSist = null, natSander = false, natIgen = false;
+const natKlocka = typeof Nat === 'undefined' ? null : Nat.Klocka();
+const natVill = () => !!natKlocka && snabbt() && !tvPa();
+const natPa = () => natVill() && NAT.st !== 'av';
+const natLage = () => natVill() && NAT.st === 'ok';
+const natMed = i => NAT.med.includes(i);
+const slumpat = (n, tecken) => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => tecken[x % tecken.length]).join('');
+/* Startar när varianten är vald och slutar när den inte är det. */
+function natKoll(){
+  const vill = natVill() && document.visibilityState !== 'hidden';
+  if (!vill) { if (NAT.st !== 'av') { natStopp(); tvVaken(); } return; }
+  if (NAT.st === 'av') { NAT = { st:'ansl', fel:'', med:[] }; const mitt = ++natVarv; setTimeout(() => { render(true); natSlinga(mitt); }, 0); return; }
+  natSkicka();
+}
+function natStopp(){ natVarv++; if (natCtl) natCtl.abort(); NAT = { st:'av', fel:'', med:[] }; natSist = null; natIgen = false; }
+async function natUppgifter(){
+  if (NATK && Nat.tolka(NATK.bas) && NATK.nyckel) return;
+  if (!credOk()) throw felMed('konf', 'Anslut Homey under Inställningar, så hittar spelet servern som kopplar ihop telefonerna.');
+  let alla;
+  try { alla = Object.values(await homey('GET', '/api/manager/logic/variable/', null, false) || {}); } catch(e) { throw felMed('homey', 'Homey svarar inte, så spelet hittar inte servern som kopplar ihop telefonerna.'); }
+  const v = n => { const x = alla.find(y => y && y.name === n); return String(x && x.value || '').trim(); }, bas = Nat.tolka(v('farg_utskrift_url')), nyckel = v('farg_utskrift_nyckel');
+  if (!bas || !nyckel) throw felMed('konf', 'Homey saknar variablerna farg_utskrift_url och farg_utskrift_nyckel.');
+  NATK = { bas, nyckel }; lsSet('fk-nat', NATK);
+}
+async function natRum(){
+  await natUppgifter();
+  /* Samma rum hela kvällen, så att telefonerna hittar tillbaka. */
+  if (!NATK.rum || Date.now() - (NATK.sist || 0) > 6 * 3600e3) Object.assign(NATK, { rum:slumpat(10, 'abcdefghjkmnpqrstuvwxyz23456789'), vard:slumpat(28, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789') });
+  NATK.sist = Date.now(); lsSet('fk-nat', NATK);
+  await Nat.hamta(NATK.bas + '/knapp/rum', { method:'POST', headers:{ Authorization:'Bearer ' + NATK.nyckel }, body:JSON.stringify({ rum:NATK.rum, vard:NATK.vard }) });
+}
+const natUrl = (vag, rest = '') => `${NATK.bas}/knapp/${vag}?rum=${NATK.rum}&vard=${NATK.vard}${rest}`;
+async function natSlinga(mitt){
+  let n = -1, uppe = false, miss = 0, hamtadNyckel = false;
+  while (mitt === natVarv) {
+    try {
+      if (!uppe) { await natRum(); await natKlocka.stall(NATK.bas); if (mitt !== natVarv) return; uppe = true; n = -1; natSist = null; await natSkicka(); }
+      natCtl = new AbortController();
+      const r = await Nat.hamta(natUrl('fjarr', `&efter=${n}&med=${NAT.med.join('.')}`), { avbryt:natCtl.signal }, 26000);
+      if (mitt !== natVarv) return;
+      miss = 0; n = r.n;
+      const nytt = NAT.st !== 'ok' || String(r.med) !== String(NAT.med);
+      NAT.med = r.med; if (NAT.st !== 'ok') { NAT.st = 'ok'; NAT.fel = ''; tvVaken(); }
+      if (nytt) render(true);
+      r.tryck.forEach(tvTryck);
+    } catch(e) {
+      if (mitt !== natVarv) return;
+      miss++; uppe = uppe && e.status !== 404;
+      /* Nyckeln kan ha bytts i Homey sedan den sparades. */
+      if (e.status === 401 && !hamtadNyckel) { hamtadNyckel = true; NATK = null; continue; }
+      if (e.status === 409) NATK.rum = '';
+      if (miss >= 2 || e.kod || e.status === 401) {
+        const text = e.kod ? e.message : e.status === 401 ? 'Servern godkände inte nyckeln farg_utskrift_nyckel i Homey.' : e.status === 404 && !uppe && miss >= 2 ? 'Servern på minidatorn behöver uppdateras.' : 'Servern på minidatorn svarar inte. Jag försöker igen.';
+        if (NAT.st !== 'fel' || NAT.fel !== text) { NAT.st = 'fel'; NAT.fel = text; NAT.med = []; render(true); }
+      }
+      await new Promise(f => setTimeout(f, Math.min(15000, 800 * miss)));
+    }
+  }
+}
+function natLageData(){
+  const l = tvLageData(), f = l.fraga, o = S.open;
+  const ut = { spelare:S.names.map((n, i) => ({ n:namnPa(i), p:S.scores[i], farg:regler().figurer ? FIGFARGER[figurFor(i).c] : '' })), nyckel:l.nyckel, vy:l.vy, oppen:!!(f && f.oppen),
+    forst:f && f.forst != null ? f.forst : null, sparr:f && f.sparr || [], valjer:l.vy === 'plan' ? ans() : -1, timer:l.timer, forladda:l.forladda };
+  if (f) ut.fraga = { kat:f.kat, poang:f.poang, dubbel:f.dubbel, q:f.q || '', bild:f.bild ? { fil:f.bild.fil, varde:f.bild.varde, poang:f.bild.poang, left:f.bild.left, dur:f.bild.dur } : null };
+  if (l.over) ut.text = l.over.text || l.over.fraga;
+  if (l.vy === 'slut') { const max = Math.max(...S.scores); ut.text = 'Grattis ' + radaUpp(S.names.filter((n, i) => S.scores[i] === max)) + '!'; }
+  let r = !o && l.vy === 'plan' ? NATRES : null;
+  if (o && o.ingen) { const [q, a, id] = fragaI(o); r = { rubrik:'Ingen fick poängen', q, a, fakta:faktaFor(id), bild:o.bild }; }
+  if (r) ut.res = { rubrik:r.rubrik, q:r.q, a:r.a, fakta:r.fakta || '', bild:r.bild ? r.bild.fil : '', foto:r.bild ? r.bild.foto : '' };
+  return ut;
+}
+/* Skickar bara när något har ändrats. Klockan räknar telefonerna själva. */
+async function natSkicka(){
+  if (!natVill() || NAT.st === 'av' || !NATK || !NATK.rum) return;
+  const l = natLageData(), t = l.timer, slut = t ? (t.run ? performance.now() / 1000 + t.left : t.left) : 0, spar = JSON.stringify(Object.assign({}, l, { timer:t && [t.dur, t.run] }));
+  if (natSist && natSist.spar === spar && Math.abs(natSist.slut - slut) < .6) return;
+  if (natSander) { natIgen = true; return; }
+  natSander = true; natIgen = false; const mitt = natVarv;
+  try { await Nat.hamta(natUrl('lage'), { method:'POST', body:JSON.stringify(l) }, 5000); if (mitt === natVarv) natSist = { spar, slut }; }
+  catch(e) { if (mitt === natVarv && e.status !== 404) setTimeout(natSkicka, 1000); }
+  finally { natSander = false; if (natIgen) natSkicka(); }
+}
+/* Tryck åt någon som saknar telefon. Går samma väg som de andras, så att servern avgör ordningen. */
+async function tryckHosNat(i){
+  const nyckel = tvNyckel(), t = natKlocka.nu();
+  try { if ((await Nat.hamta(`${NATK.bas}/knapp/tryck?rum=${NATK.rum}&s=${i}&nyckel=${encodeURIComponent(nyckel)}&t=${t}`, { method:'POST' }, 3000)).ok) return; } catch(e) {}
+  tvTryck({ act:'knapp', s:i, nyckel });
+}
+let qrLaddas = null;
+function qrSvg(text){
+  if (typeof qrcode === 'undefined') {
+    qrLaddas = qrLaddas || new Promise((j, n) => { const s = document.createElement('script'); s.src = 'tv/qr.js'; s.onload = j; s.onerror = n; document.head.append(s); }).then(() => render(true), () => { qrLaddas = null; });
+    return '';
+  }
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#000"/></svg>`;
+}
+function natHTML(){
+  if (!natVill()) return '';
+  if (NAT.st !== 'ok') return `<div class="natruta"><p class="note${NAT.st === 'fel' ? ' warn' : ''}" role="status">${NAT.st === 'fel' ? esc(NAT.fel) + ' Så länge trycker du på namnen här.' : 'Hämtar QR-koden …'}</p>${NAT.st === 'fel' ? '<button class="ghost" data-act="natigen">Försök igen</button>' : ''}</div>`;
+  const adr = `${NATSIDA}#${NATK.bas.replace(/^https?:\/\//, '')}/${NATK.rum}`;
+  return `<div class="natruta"><div class="natqr" role="img" aria-label="QR-kod till knapparna">${qrSvg(adr)}</div>
+    <div class="nattext"><b>Alla skannar koden med sin telefon och väljer sitt namn.</b><span class="note">Då får de frågorna och knappen på telefonen. Den här skärmen styr spelet. Är du också med, skanna med din egen telefon.</span>
+    <ul class="natmed">${S.names.map((n, i) => `<li class="${natMed(i) ? 'med' : ''}">${natMed(i) ? '✓' : '○'} ${esc(namnPa(i))}</li>`).join('')}</ul></div></div>`;
+}
 /* Skärmen hålls tänd medan telefonen är fjärrkontroll. */
 async function tvVaken(){
   try {
-    if (tvLage() && document.visibilityState === 'visible') { if (!tvLas || tvLas.released) tvLas = await navigator.wakeLock.request('screen'); }
+    if ((tvLage() || natLage()) && document.visibilityState === 'visible') { if (!tvLas || tvLas.released) tvLas = await navigator.wakeLock.request('screen'); }
     else if (tvLas) { const l = tvLas; tvLas = null; await l.release(); }
   } catch(e) {}
 }
 /* Det som visas på tv:n när en fråga är avgjord: svaret och vem som fick poängen. */
 function tvResultat(rubrik, ratt, vem, rop){
-  if (!tvLage()) return;
+  if (!tvLage() && !natPa()) return;
   const o = S.open, kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o);
-  TVRES = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild ? { fil:o.bild.fil, foto:o.bild.foto } : null };
+  const res = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild ? { fil:o.bild.fil, foto:o.bild.foto } : null };
+  if (!tvLage()) { NATRES = res; return; }
+  TVRES = res;
   clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, TV_RESSEK * 1000);
 }
 function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; render(true); }
@@ -1849,14 +1974,14 @@ function setupHTML(){
     <div class="rval"><span class="rlbl">Antal omgångar</span><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div>
       <span class="note">${antalRundor() * 30} frågor · högsta ruta ${antalRundor() * 500} poäng</span></div>
     <div class="rval"><span class="rlbl">Spelvariant</span><div class="seg text" role="group" aria-label="Spelvariant">${[['tur', 'Turas om'], ['snabb', 'Snabbast på knappen']].map(([v, t]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}">${t}</button>`).join('')}</div>
-      ${snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Koppla tv:n först, så får alla en knapp på sin egen telefon. Utan tv trycker du på namnen här.'
+      ${snabbt() && !tvPa() ? '' : snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Tv:n svarar inte än. Ska ni spela utan tv, tryck på tv-knappen högst upp och koppla från den.'
         : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
-    ${minvalHTML()}
+    ${minvalHTML()}${natHTML()}
     <ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
       <li>Fel svar ger noll poäng och spärrar knappen för den frågan. De andra får trycka igen.</li>
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
-      <li>Du som styr visar svaret här när någon har svarat. Var det fel har du sett svaret, ${tvLage() ? 'så din knapp spärras för den frågan' : 'så låt bli att trycka på den frågan sedan'}.</li>` : tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
+      <li>Du som styr visar svaret här när någon har svarat. Var det fel har du sett svaret, ${tvLage() ? 'så din knapp spärras för den frågan' : 'så låt bli att trycka på den frågan sedan. Svaret döljs igen'}.</li>` : tvLage() ? `<li>Ni svarar i tur och ordning, uppifrån i listan. <b>Den som svarar väljer kategori och poäng.</b></li>
       <li>Alla läser frågan på tv:n. Den som håller i telefonen visar svaret och trycker Rätt eller Fel.</li>
       <li>Rätt svar ger poängen, fel svar ger noll. Sedan är det nästa persons tur.</li>`
       : `<li>Sätt er i stolsordning runt bordet. <b>En frågar, och den som sitter efter svarar.</b></li>
@@ -1868,7 +1993,7 @@ function setupHTML(){
       ${stoldGar() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen.</li>' : ''}
       ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
-      ${regler().bild ? '<li><b>Bildfråga:</b> fyra rutor per omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. ' + (snabbt() ? 'Bilden stannar när någon trycker.' : 'Tryck <b>Stanna bilden</b> när någon vill svara.') + '</li>' : ''}
+      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> fyra rutor per omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
@@ -1899,6 +2024,7 @@ function boardHTML(){
   if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
   if (roundDone()) h += `<div class="banner"><p>${sistaRundan() ? 'Sista omgången är klar!' : R.name + ' är klar!'}</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
   if (snabbt() && tvLage() && tvKnapp !== false) h += `<div class="row"><button class="ghost" data-act="knappqr" aria-pressed="${KNAPPQR}">${KNAPPQR ? 'Dölj QR-koden på tv:n' : 'Visa QR-koden till knapparna på tv:n'}</button></div>${minvalHTML()}`;
+  if (natVill()) h += `<div class="row"><button class="ghost" data-act="knappqr" aria-pressed="${KNAPPQR}">${KNAPPQR ? 'Dölj QR-koden' : 'Visa QR-koden till knapparna'}</button></div>${KNAPPQR ? natHTML() : ''}`;
   return h + seatsHTML(true);
 }
 
@@ -1987,11 +2113,13 @@ function modalHTML(){
       if (o.sett) body += barahar || svaret;
       if (o.snabb != null) body += o.sett ? doma : `<div class="row">${visa}</div>`;
       else {
-        const via = knappViaTv(), jag = via ? minSpelare() : null, namn = kvar.filter(i => i !== jag), oppen = !via || UTANKNAPP || jag == null;
+        const nat = natLage(), via = knappViaTv(), jag = via ? minSpelare() : null, oppen = !via && !(nat && kvar.every(natMed)) || UTANKNAPP || via && jag == null;
+        /* Utan tv vet servern vilka som har en telefon, så här syns bara de andra. */
+        const namn = kvar.filter(i => i !== jag && (!nat || UTANKNAPP || !natMed(i)));
         body += `<div class="row"><button class="pbtn alt${confirmArm === 'ingen' ? ' saker' : ''}" data-act="ingen">${armBtn('ingen', 'Ingen vet – visa svaret', 'Säker? Tryck igen')}</button>${o.sett ? '' : '<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button>'}</div>`;
         const lista = `<div class="knapprad">${namn.map(i => `<button class="pbtn" data-act="knapp" data-s="${i}">${figHTML(i)}${esc(S.names[i])}</button>`).join('')}</div>`;
-        if (via && jag != null && namn.length) body += `<div><button class="plain" data-act="utanknapp" aria-expanded="${UTANKNAPP}">${UTANKNAPP ? 'Dölj namnen' : 'Någon saknar knapp'}</button></div>`;
-        if (oppen && namn.length) body += `<p class="who">${via ? 'Tryck åt någon som saknar knapp:' : 'Tryck på den som var först:'}</p>${lista}`;
+        if (via && jag != null && namn.length || nat && kvar.some(natMed)) body += `<div><button class="plain" data-act="utanknapp" aria-expanded="${UTANKNAPP}">${UTANKNAPP ? 'Dölj namnen' : nat && oppen ? 'Visa alla namn' : 'Någon saknar knapp'}</button></div>`;
+        if (oppen && namn.length) body += `<p class="who">${via || nat ? 'Tryck åt någon som saknar knapp:' : 'Tryck på den som var först:'}</p>${lista}`;
       }
       if (o.sett) body += slang;
     } else if (o.ingen) {
@@ -2120,7 +2248,7 @@ function installningarHTML(){
       ${[['figurer','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
-        ['bild','Bildfrågor','Fyra rutor per omgång visar en suddig bild som blir skarpare. Snabbt svar ger mer poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
+        ['bild','Bildfrågor','Bara i Snabbast på knappen. Fyra rutor per omgång visar en suddig bild som blir skarpare. Snabbt svar ger mer poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
         <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
         <button class="ghost tog2${ljudPa() ? ' on' : ''}" data-act="ljud" aria-pressed="${ljudPa()}">${ljudPa() ? 'På' : 'Av'}</button></div>
@@ -2208,7 +2336,7 @@ function render(bevaraFalt){
     paintTimer();
   }
   malaMinKnapp(); mkLyssna();
-  tvSkicka();
+  natKoll(); tvSkicka();
 }
 /* Varje ändring av spelet går hit: tidsstämpel, lokalt, till Homey, resultat. */
 function commit(){
@@ -2244,7 +2372,7 @@ function ersattning(katNamn, niva, utom){
 }
 let nyTimer = false;
 /* Efter sista omgången vinner den med flest poäng. */
-function avsluta(){ TVRES = null; ljud('vinst'); S.screen = 'end'; S.adjust = false; }
+function avsluta(){ TVRES = NATRES = null; ljud('vinst'); S.screen = 'end'; S.adjust = false; }
 /* Med tv finns ingen som frågar, så då börjar den som står först i listan. */
 function forstaTur(){ if (tvLage()) S.turn = S.names.length - 1; }
 function closeQ(){ S.used[S.round].push(S.open.c+'-'+S.open.r); S.open = null; }
@@ -2291,11 +2419,12 @@ function tryck(el){
       if (T.left <= 0) timerStart(T.dur);
       else if (T.run) timerStop();
       else { T.run = true; T.last = performance.now(); T.raf = requestAnimationFrame(tick); }
-      paintTimer(); tvSkicka(); return;
+      paintTimer(); tvSkicka(); natSkicka(); return;
     case 'view': VIEW = el.dataset.v || null; confirmArm = null; render(); window.scrollTo(0,0); if (VIEW === 'homey' || VIEW === 'stats') pull(); return;
     case 'tvbort': tvKoppla(); return;
     case 'tvigen': tvAnslut(TVK); return;
     case 'tvplan': tvPlan(); return;
+    case 'natigen': NAT.fel = ''; natStopp(); render(true); return;
     case 'tvskriv': {
       const k = tvTolka(document.getElementById('tv-ip').value.trim() + '-' + document.getElementById('tv-kod').value.trim());
       if (!k) { toast('Skriv adressen och de fyra tecknen som står på tv:n'); return; }
@@ -2334,7 +2463,7 @@ function tryck(el){
     case 'slangq':
       if (confirmArm !== 'slangq') { arm('slangq'); render(); return; }
       confirmArm = null; slangFraga(el.dataset.id); toast('Frågan är slängd'); render(); return;
-    case 'undo': TVRES = null; undo(); commit(); return;
+    case 'undo': TVRES = NATRES = null; undo(); commit(); return;
     case 'ljud': lsSet('fk-ljud', !ljudPa()); ljud('ratt'); render(); return;
     case 'variant': if (S.screen !== 'setup') return; lasNamn(); S.variant = el.dataset.v; lsSet('fk-variant', S.variant); saveS(); render(); return;
     case 'utanknapp': UTANKNAPP = !UTANKNAPP; render(true); return;
@@ -2399,7 +2528,7 @@ function tryck(el){
     case 'cell': {
       const c = +el.dataset.c, r = +el.dataset.r;
       snap(`Öppnade ${curRound().cats[c].t} ${val(r)}`);
-      TVRES = null; KNAPPQR = false;
+      TVRES = NATRES = null; KNAPPQR = false;
       const spec = specI(c, r);
       S.open = { c, r, phase: isDbl(c,r) ? 'dbl' : spec && spec !== 'bild' ? 'over' : 'q' };
       if (S.open.phase === 'over') S.open.over = nyOver(spec);
@@ -2420,6 +2549,7 @@ function tryck(el){
       if (!snabbt() || !o || o.phase !== 'q' || o.tvsvar || o.snabb != null || !(i >= 0 && i < S.names.length) || (o.sparr || []).includes(i)) return;
       /* Även den som trycks åt någon går via tv:n, så att servern avgör ordningen. */
       if (!el.dataset.tv && knappViaTv()) { tryckHosTv(i); return; }
+      if (!el.dataset.tv && natLage()) { tryckHosNat(i); return; }
       snap(`${S.names[i]} var först`); o.kvar = T.left; frysBild(o); o.snabb = i; ljud('knapp'); break; }
     case 'ingen': {
       const o = S.open; if (!snabbt() || !o || o.phase !== 'q' || o.snabb != null) return;
@@ -2448,7 +2578,7 @@ function tryck(el){
         const mig = knappViaTv() && o.sett ? minSpelare() : -1;      /* den som styr har sett svaret */
         if (o.tvsvar || S.names.every((n, i) => i === mig || o.sparr.includes(i))) { ingenKunde(); break; }
         /* Knapparna öppnas igen för de andra, och bilden fortsätter där den stannade. */
-        o.snabb = null; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
+        o.snabb = null; o.phase = 'q'; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
         ljud('fel'); break;
       }
       markeraOppen(o);
@@ -2548,7 +2678,7 @@ function tryck(el){
   }
   commit();
 }
-document.addEventListener('visibilitychange', () => { tvVaken(); mkLyssna(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
+document.addEventListener('visibilitychange', () => { tvVaken(); mkLyssna(); natKoll(); if (document.visibilityState === 'visible') { tvSkicka(); pull(); } });
 /* QR-koden kan öppna spelet i ett eget fönster. Då tar det här fönstret över både
    tv:n och spelläget därifrån, så att de två inte visar olika saker. */
 window.addEventListener('storage', e => {
@@ -2562,7 +2692,7 @@ document.addEventListener('input', e => {
   const jag = minSpelare(), val = document.getElementById('minval');
   lasNamn(); if (jag >= 0) sattMig(jag);
   if (val) S.names.forEach((n, i) => { if (val.options[i + 1]) val.options[i + 1].textContent = namnPa(i); });
-  clearTimeout(namnTimer); namnTimer = setTimeout(tvSkicka, 300);
+  clearTimeout(namnTimer); namnTimer = setTimeout(() => { tvSkicka(); natSkicka(); }, 300);
 });
 setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });

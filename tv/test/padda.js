@@ -1,0 +1,100 @@
+/* Snabbast på knappen utan tv: en padda styr, tre telefoner skannar QR-koden. Med den riktiga
+   servern (farg/server) och en låtsas-Homey som lämnar ut adressen till den.
+     node tv/test/padda.js [mapp för skärmbilder] */
+const { starta, kor, kolla, tills, vanta, assert, hamta } = require('./hjalp.js');
+const cp = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const PORT = 8793, SRV = path.resolve(__dirname, '../../farg/server');
+
+kor(async () => {
+  const h = await starta({ koppla:false }), { b, tf, tryck, bild } = h, origin = new URL(h.bas).origin;
+  const mapp = fs.mkdtempSync(path.join(os.tmpdir(), 'fkp-')); let srv = null;
+  for (const f of ['skrivut.py', 'knapprum.py']) fs.copyFileSync(path.join(SRV, f), path.join(mapp, f));
+  fs.writeFileSync(path.join(mapp, 'nyckel'), 'provnyckel');
+  const startaServer = async () => { srv = cp.spawn('python3', [path.join(mapp, 'skrivut.py')], { env:Object.assign({}, process.env, { FARG_PORT:String(PORT), FARG_URSPRUNG:origin, PYTHONDONTWRITEBYTECODE:'1' }), stdio:['ignore', 'ignore', 'inherit'] });
+    await tills(async () => { try { return (await hamta(PORT, '/knapp/tid')).status === 200; } catch(e) { return false; } }, 'servern'); };
+  h.stopp = () => srv && srv.kill(); process.on('exit', h.stopp);
+  await startaServer();
+
+  console.log('Servern');
+  const rum = 'abcdefgh23', vard = 'A'.repeat(28), post = (vag, kropp = '', headers = {}) => new Promise((j, n) => { const r = require('http').request({ host:'127.0.0.1', port:PORT, path:vag, method:'POST', headers:{ ...headers, 'Content-Length':Buffer.byteLength(kropp) } }, s => { s.resume(); j(s.statusCode); }); r.on('error', n); r.end(kropp); });
+  kolla(await post('/knapp/rum', JSON.stringify({ rum, vard })) === 401, 'utan nyckel går det inte att skapa rum');
+  kolla(await post('/knapp/rum', JSON.stringify({ rum, vard }), { Authorization:'Bearer provnyckel' }) === 200 && await post('/knapp/rum', JSON.stringify({ rum, vard:'B'.repeat(28) }), { Authorization:'Bearer provnyckel' }) === 409, 'rummet skapas en gång');
+  kolla(await post(`/knapp/lage?rum=${rum}&vard=fel`, '{}') === 404 && (await hamta(PORT, `/knapp/fjarr?rum=${rum}&efter=-1`)).status === 404, 'telefonerna kan inte styra spelet');
+  kolla(await post(`/knapp/lage?rum=${rum}&vard=${vard}`, 'x'.repeat(17000)) === 413 && await post(`/knapp/lage?rum=${rum}&vard=${vard}`, '[1') === 400, 'för stort och trasigt läge nekas');
+  kolla(await post('/ut') === 401 && (await hamta(PORT, '/halsa')).status === 401, 'utskrifterna kräver nyckeln som förut');
+
+  console.log('Paddan');
+  await tf.setViewportSize({ width:1000, height:700 });
+  await tryck('[data-act=variant][data-v=snabb]');
+  await tills(async () => /Anslut Homey/.test(await tf.innerText('#main')), 'förklaringen utan Homey'); kolla(true, 'utan Homey står det vad som saknas');
+  await tf.route('**/api/manager/logic/variable/', r => r.fulfill({ json:{ a:{ name:'farg_utskrift_url', value:`http://127.0.0.1:${PORT}` }, b:{ name:'farg_utskrift_nyckel', value:'provnyckel' } } }));
+  await tf.route('**/api/app/**', r => r.fulfill({ status:404 }));
+  await tf.evaluate(() => { localStorage.setItem('homeycred_v1', JSON.stringify({ token:'t', homeyId:'x' })); });
+  await tryck('[data-act=natigen]');
+  await tf.waitForSelector('.natqr svg');
+  while (await tf.locator('[data-act=pbort]').count() > 3) await tf.locator('[data-act=pbort]').last().click();
+  await tf.fill('#p0', 'Markus'); await tf.fill('#p1', 'Anna <b>'); await tf.fill('#p2', 'Lisa');
+  const adr = await tf.evaluate(() => { let x = ''; const q = qrcode; window.qrcode = (...a) => { const o = q(...a), d = o.addData; o.addData = t => { x = t; return d.call(o, t); }; return o; }; natHTML(); window.qrcode = q; return x; });
+  kolla(new RegExp(`^${h.bas}knapp\\.html#127\\.0\\.0\\.1:${PORT}/[a-z0-9]{10}$`).test(adr) && !adr.includes(await tf.evaluate(() => NATK.vard)), 'QR-koden leder till knappsidan, utan paddans hemliga kod');
+
+  console.log('Telefonerna');
+  const G = [], text = s => s.innerText('main'), kn = s => s.innerText('#knapp');
+  for (const i of [0, 1, 2]) {
+    const s = await (await b.newContext({ viewport:{ width:360, height:i === 2 ? 560 : 720 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, serviceWorkers:'block' })).newPage();
+    s.setDefaultTimeout(5000); s.on('pageerror', e => h.fel.push('spelare ' + i + ': ' + e.message)); G.push(s);
+  }
+  await Promise.all(G.map(s => s.goto(adr)));
+  await Promise.all(G.map((s, i) => s.locator('.namn button').nth(i).click()));
+  kolla((await G[1].innerText('#byt')).includes('Anna <b>'), 'namnet visas som det är skrivet');
+  await tills(() => tf.locator('.natmed .med').count().then(n => n === 3), 'alla kopplade').catch(async e => { console.log(await tf.evaluate(() => JSON.stringify([NAT, natVarv])), await Promise.all(G.map(s => s.evaluate(() => JSON.stringify([jag, kontakt, nr, varv]))))); throw e; }); kolla(true, 'paddan ser att alla är med'); await bild(tf, 'padda-1-start'); await bild(G[0], 'padda-2-vantar');
+  await tryck('[data-act=start]');
+  await tills(async () => /väljer ruta/.test(await text(G[0])), 'spelplanen');
+
+  console.log('Frågan');
+  await tf.evaluate(() => { dubbelskydd = 0; S.dbl = S.dbl.map(() => ['5-4', '4-4']); S.spec = S.dbl.map(() => ({ '1-0':'bild', '2-0':'sno' })); render(); });
+  await tryck('#cell-0-0');
+  const [q, a] = await tf.evaluate(() => fragaI(S.open));
+  await Promise.all(G.map(s => tills(async () => (await text(s)).includes(q) && await kn(s) === 'Tryck!', 'frågan och knappen'))); kolla(true, 'alla ser frågan och får knappen');
+  const natlage = () => tf.evaluate(() => JSON.stringify(natLageData())); kolla(!('res' in JSON.parse(await natlage())), 'svaret skickas inte ut'); await bild(G[0], 'padda-3-fraga'); await bild(G[2], 'padda-3-liten'); await bild(tf, 'padda-3-paddan');
+  kolla(await tf.locator('.knapprad').count() === 0, 'inga namn på paddan när alla har en knapp');
+  /* Markus har långsamt nät men trycker först. */
+  await G[0].route('**/knapp/tryck?**', async r => { await vanta(170); await r.continue(); });
+  await G[0].locator('#knapp').dispatchEvent('pointerdown'); await vanta(50); await G[1].locator('#knapp').dispatchEvent('pointerdown');
+  await tills(() => tf.evaluate(() => S.open.snabb != null), 'första trycket'); assert.equal(await tf.evaluate(() => S.open.snabb), 0); kolla(true, 'den som tryckte först vinner även med långsamt nät');
+  await tills(async () => await kn(G[0]) === 'Du var först!' && /Markus var först/.test(await text(G[1])), 'alla ser vem som var först'); await bild(G[0], 'padda-4-forst'); await bild(G[1], 'padda-4-vanta');
+  await tryck('[data-act=reveal]'); kolla((await tf.innerText('#modal')).includes(a), 'paddan visar svaret'); await vanta(300); kolla(!('res' in JSON.parse(await natlage())), 'men telefonerna får det inte');
+  await tryck('[data-act=dres][data-v="0"]');
+  await tills(async () => await kn(G[0]) === 'Spärrad' && await kn(G[1]) === 'Tryck!' && await kn(G[2]) === 'Tryck!', 'knapparna öppnas igen'); kolla(!(await tf.locator('.svar,.answer').count()) && await tf.evaluate(() => S.open.phase) === 'q', 'fel svar spärrar en och öppnar för de andra, och svaret döljs');
+  await G[2].locator('#knapp').dispatchEvent('pointerdown'); await tills(() => tf.evaluate(() => S.open.snabb === 2), 'Lisa');
+  await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="1"]');
+  await Promise.all(G.map(s => tills(async () => (await text(s)).includes(a), 'svaret på telefonen'))); kolla(/Lisa/.test(await text(G[0])) && await tf.evaluate(() => S.scores[2]) === 100, 'svaret och vem som fick poängen visas efteråt'); await bild(G[0], 'padda-5-svar');
+  kolla(/Du väljer nästa ruta/.test(await text(G[2])), 'den som hade rätt får veta att det är dags att välja');
+
+  console.log('Bildfråga');
+  await tryck('#cell-1-0');
+  await Promise.all(G.map(s => tills(() => s.evaluate(() => { const c = document.getElementById('bildc'); return !!c && c.width > 100; }), 'bilden på telefonen'))); kolla(true, 'bilden visas på telefonerna'); await bild(G[0], 'padda-6-bild'); await bild(G[2], 'padda-6-bild-liten');
+  const p0 = parseInt(await G[1].innerText('.poang')); await tf.evaluate(() => { T.left = 12; natSkicka(); }); await tills(async () => parseInt(await G[1].innerText('.poang')) < p0 - 20, 'poängen sjunker');
+  await tills(async () => await kn(G[1]) === 'Tryck!', 'knappen'); await G[1].locator('#knapp').dispatchEvent('pointerdown'); await tills(() => tf.evaluate(() => S.open.snabb === 1), 'Anna');
+  await tills(async () => parseInt(await G[2].innerText('.poang')) === await tf.evaluate(() => S.open.bild.poang), 'samma poäng'); kolla(true, 'bilden stannar på samma poäng överallt');
+  await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="1"]'); await tills(async () => /CC BY 2\.0/.test(await text(G[0])), 'fotografen'); kolla(true, 'fotografen visas med svaret'); await bild(G[0], 'padda-7-bildsvar');
+  await tryck('#cell-2-0'); await tills(async () => /Överraskning/.test(await text(G[0])), 'överraskningen'); await tryck('[data-act=over]'); await tryck('[data-act=dblgo]');
+  await tills(async () => await kn(G[0]) === 'Tryck!', 'frågan efter överraskningen');
+
+  console.log('Någon saknar telefon, och ingen vet');
+  await G[1].click('#byt'); await tills(() => tf.locator('.knapprad [data-act=knapp]').count().then(n => n === 1), 'namnet på paddan'); kolla(/Anna/.test(await tf.innerText('.knapprad')), 'bara den som saknar telefon står på paddan'); await bild(tf, 'padda-8-saknar');
+  await tryck('.knapprad [data-act=knapp]'); await tills(() => tf.evaluate(() => S.open.snabb === 1), 'tryck åt Anna'); await tryck('[data-act=reveal]'); await tryck('[data-act=dres][data-v="0"]');
+  await tryck('[data-act=ingen]'); await vanta(450); await tryck('[data-act=ingen]'); await tills(async () => /Ingen fick poängen/.test(await text(G[0])), 'svaret när ingen vet'); kolla(true, 'svaret visas när ingen vet'); await tryck('[data-act=stang]');
+
+  console.log('Avbrott');
+  srv.kill(); await vanta(300); await startaServer(); await tryck('#cell-3-0');
+  await tills(async () => await kn(G[0]) === 'Tryck!' && await kn(G[2]) === 'Tryck!', 'återanslutning', 15000); kolla(true, 'servern kan startas om mitt i spelet');
+  await tf.reload(); await tf.waitForSelector('.qcard'); kolla((await tf.evaluate(() => NATK.rum)) === adr.slice(-10), 'laddas paddan om är det samma rum');
+
+  console.log('Får plats');
+  for (const s of G.concat(tf)) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ingen sidledsrullning');
+  await tills(() => tf.evaluate(() => natLage()), 'paddan ansluten igen'); await tf.setViewportSize({ width:360, height:780 }); await tf.evaluate(() => { S.open = null; KNAPPQR = true; render(); }); await tf.waitForSelector('.natqr svg'); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'QR-koden får plats även på en telefon'); await bild(tf, 'padda-9-telefon');
+
+  console.log('Turas om');
+  await tf.evaluate(() => { S.variant = 'tur'; S.spec = S.dbl.map(() => ({ '4-0':'bild' })); render(); }); await tryck('#cell-4-0'); kolla(await tf.evaluate(() => !S.open.bild && NAT.st === 'av'), 'inga bildfrågor och inga knappar när ni turas om');
+  await h.klar();
+});
