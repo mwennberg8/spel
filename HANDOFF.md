@@ -1,12 +1,12 @@
-# Handoff: Frågekampen (läge 2026-12-24)
+# Handoff: Frågekampen (läge 2026-12-25)
 
 Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3–6 år). En spelare frågar, nästa runt bordet svarar. Körs som installerbar PWA från GitHub Pages; allt som ska sparas lagras i Homey via en egen Homey-app.
 
 ## Var saker finns
 - **Live:** https://mwennberg8.github.io/spel/ (repo `mwennberg8/spel`, branch `main`, GitHub Pages).
-- **Aktuell version:** 2.16.0 (ingen stöld när något barn är med, svaret visas med ett tryck; sedan 2.15.0 den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
+- **Aktuell version:** 2.17.0 (`fragor.js` med 462 nya vuxenfrågor, 78 barnfrågor och grupper för samma fråga i olika formuleringar; sedan 2.16.0 ingen stöld när något barn är med, svaret visas med ett tryck; sedan 2.15.0 den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
 - **Källkod:** `index.html` i repot är nu enda källan. Den tidigare uppdelningen (`src/head.html`, `src/app.js`, `bank.js`, `bygg.sh`) och den gamla testsviten (163 tester) fanns bara i en container som har försvunnit. Redigera index.html direkt.
-- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.16.0`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
+- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.17.0`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
 - **Homey-appen `com.mawe.fragekampen` v1.1.0:** källkoden finns inte i GitHub. Markus har `fragekampen-homey-app-1.1.0.zip`. Ladda upp zippen om appen ska ändras. Installeras med `homey app install`, valideras med `homey app validate --level publish`.
 - **Artifact-variant** (utan manifest/SW, för förhandsvisning): claude.ai/artifact/7ySHDNdKyAi5oJ6FdVgsNt. Den byggs från index.html genom att ta bort `<!doctype>`/`<html>`/`<head>` och meta/link-raderna.
 
@@ -27,6 +27,9 @@ Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3�
   - `BANK`: 26 kategorier × 10 frågor, `[nivå, fråga, svar, fakta]`. **De första 18 kategorierna måste ligga kvar i samma ordning**, eftersom de gamla LEG-id:na bygger på index.
   - `FINALS`: 9 gamla finalfrågor, används inte längre men ger id:n.
   - `BARN`: 157 frågor, `[fråga, svar, kategori]`, minst 5 per kategori.
+  - `fragor.js` (2.17.0, laddas före index.html:s egen kod): `NYA` (462 frågor i 38 kategorier, varav 5 nya och 7 som förut bara fanns som egna), `NYA_BARN` (78), `LIKA` och `BORT`. **Nya frågor läggs här**, inte i `BANK`. Ändra aldrig texten på en fråga som är ute, då får den nytt id.
+  - **Samma fråga i olika formuleringar:** `LIKA` är grupper av id. `utanLika()` låter bara den första i gruppen vara med, `arSpelad()` räknar den som spelad om någon i gruppen är spelad, och slängs en är hela gruppen borta. `BORT` är frågor med fel svar. Inget ändras i Homey, så allt går att backa genom att ta bort raden. Använd `arSpelad(id)`, inte `D.spelade.has(id)`.
+  - `sammaSak(a, b)` stoppar nya Gemini-frågor som säger samma sak som en befintlig, och prompten får alla redan använda svar i kategorin.
 - **Spelplanen** har 6 kategorier per omgång och 1–4 omgångar (val på startsidan). Ospelade frågor väljs först. Banken börjar om när den tar slut, men spelade final- och barnfrågor sparas.
 - **Homey:**
   - API-rutter: GET `/data`, PUT `/spelare`, POST `/spelade`, PUT `/spel`, POST `/resultat`, POST `/resultat-bort`, POST `/fragor`, POST `/slang`, POST `/nollstall` (tar `behall`).
@@ -58,8 +61,7 @@ Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet
 - Kategoritabellen i Frågebanken är trång på 360 px. Kolumnen heter därför "Kvar" och barnantalet står under kategorinamnet.
 
 ## Nästa steg (överenskommet men inte gjort)
-1. **Hämta Homey-data:** Markus kör ett skript som sparar `fragekampen-data.json` (GET `/data` med token, PowerShell eller curl) och bifogar filen. Han ska inte klistra in sin token i chatten.
-2. **Svep för dubbletter och kvalitet:** gå igenom alla frågor (inbyggda och egna, spelade och ospelade) och leta efter samma fråga med olika formulering. Rensa ut fel, oklara och inaktuella frågor och frågor med fel nivå. Frågor som ska bort läggs i en lista i index.html. När spelet startar slängs de automatiskt och synkas till Homey via `/slang`.
-3. **Påfyllning i ett svep:** frågor som Claude skriver och kontrollerar själv, inte Gemini. Även Markus egna kategorier. Mål: breda kategorier cirka 100, smala cirka 50, barn cirka 15 per kategori (totalt cirka 2 000 vuxenfrågor). Görs i omgångar om 5–6 kategorier. Visa först en sammanställning och bygg när Markus har sagt ja. 500 per kategori är avfärdat som orealistiskt med god kvalitet.
-4. **Frågelista i Frågebanken** (föreslagen, inte beställd): alla frågor med status ospelad, spelad eller slängd, filter och sök, eventuellt CSV-export.
-5. Bygg upp en testsvit igen (jsdom + låtsas-Homey) innan större ändringar.
+1. **Mer påfyllning:** mål enligt tidigare överenskommelse: breda kategorier cirka 100, smala cirka 50, barn cirka 15 per kategori. Frågorna skrivs och kontrolleras av Claude och läggs i `fragor.js`. Jämför först med Markus egna frågor (GET `/data` från minidatorn i Gottskär, bara läsning), annars kommer dubbletterna tillbaka.
+2. **Kvalitet:** oklara och inaktuella frågor och frågor med fel nivå är bara delvis genomgångna.
+3. **Frågelista i Frågebanken** (föreslagen, inte beställd): alla frågor med status ospelad, spelad eller slängd, filter och sök, eventuellt CSV-export.
+4. Testerna finns i `tv/test/` (`fragor.js` provar frågebanken). En låtsas-Homey saknas fortfarande.

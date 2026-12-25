@@ -754,6 +754,8 @@ const LIKA = [
   'e-u6xttj e-1ex65k6 e-tb8cz4',  // Dua Lipa
   'e-15vh98k e-1se98et',  // Zara Larsson
   'e-11n8d7a e-wbme55',  // insulin
+  'b-2aecz7 e-1yx954t',  // Valve, Steam
+  'b-ls7c04 e-scmtae',  // Gröna Lund, Djurgården
   /* Barnfrågor */
   'k-10t8gko e-9v7gu3 e-1pkb4qs',  // rött ljus
   'e-1x40pet e-3ul8jm',  // bilens hjul
