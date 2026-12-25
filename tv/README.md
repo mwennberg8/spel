@@ -5,11 +5,12 @@ Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara p
 - `index.html` – tv-vyn. Ritar det läge telefonen skickar (`visaLage(json)`). Ligger på webben, så ändringar syns på tv:n utan att appen installeras om.
 - `ljud.js` – ljudeffekterna, uträknade med Web Audio. Används av både spelet och tv-vyn. Med tv på hörs ljuden bara därifrån.
 - `knapp.html` – spelarnas knapp i Snabbast på knappen. Tv-appen lämnar ut den på hemnätet. Innehåller NoSleep.js 0.12.0 (MIT, Rich Tibbett), som håller skärmen tänd.
+- `../knapp.html` och `../nat.js` – samma knapp när ingen tv är med, se HANDOFF.md.
 - `figur.js` – spelarnas figurer som svg. Används av spelet och tv-vyn.
 - `bild.js` och `bild/` – bildfrågorna: hur suddig bilden är, vad den är värd, listan (`bilder.js`) och 73 foton från Open Images, CC BY 2.0. Fotografens namn visas med svaret och måste följa med.
 - `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
 - `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
-- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet), `fragor.js` (frågebanken: påfyllningen, dubblettgrupperna och att allt får plats). `hjalp.js` är gemensam för de fyra sista.
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet), `fragor.js` (frågebanken: påfyllningen, dubblettgrupperna och att allt får plats). `padda.js` (Snabbast på knappen utan tv, med den riktiga servern i `farg/server`), `alder.js` (barnfrågor efter ålder). `hjalp.js` är gemensam för de sex sista.
 
 `VERSION` i `tv/index.html` ska vara samma som `APP_VERSION` i spelet. Skiljer de sig laddar tv:n om sidan, så att den alltid får den nya vyn.
 

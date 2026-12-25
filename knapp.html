@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knappen · Frågekampen</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a26">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Spelarens telefon i Snabbast på knappen när en padda styr och ingen tv är med: frågan och
+   knappen. Med tv används tv/knapp.html, som tv-appen lämnar ut på hemnätet. */
+:root{
+  --felt:#0f2a26; --felt-2:#16362f; --felt-3:#1f4a41; --line:#2c564c; --brass:#d9a845; --coral:#ec6a4c;
+  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --mork:#2b2014; --farg:#d9a845; --kort:#f6efdf; --kort-2:#7a6440;
+  --f-display:'Bungee','Impact','Arial Black',system-ui,sans-serif; --f-body:'Figtree',system-ui,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(ellipse 90% 45% at 50% 0,var(--felt-3),transparent 75%) var(--felt);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.35;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-x:hidden}
+main{min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.topp{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.brand{font-family:var(--f-display);color:var(--brass);font-size:18px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#byt{background:transparent;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1}
+p{color:var(--muted)}
+.namn{display:grid;gap:10px}
+.namn button{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;background:var(--felt-2);border:2px solid var(--line);border-radius:14px;font-weight:800;font-size:21px;text-align:left;overflow-wrap:anywhere}
+.namn button::before{content:'';flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--farg)}
+#spel{flex:1;display:flex;flex-direction:column;gap:14px}
+#kort{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;background:var(--kort);color:var(--mork);border-radius:18px;padding:16px;overflow-wrap:anywhere}
+#kort p{color:var(--kort-2)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:15px;color:var(--kort-2)}
+.meta span:last-child{white-space:nowrap}
+.fraga{font-weight:800;font-size:24px;line-height:1.22;text-wrap:balance}
+.fraga.lang{font-size:20px}
+.stor{font-family:var(--f-display);font-size:28px;line-height:1.12}
+.bild{display:flex;justify-content:center}
+.bild canvas{max-width:100%;max-height:34vh;border-radius:12px;display:block}
+.spar{height:8px;border-radius:4px;background:#e2d6bb;overflow:hidden}
+.spar i{display:block;height:100%;background:var(--brass)}
+.spar i.lite{background:var(--coral)}
+#knapp{flex:0 0 auto;width:100%;min-height:max(150px,27vh);border-radius:26px;background:var(--felt-2);border:5px solid var(--line);color:var(--muted);font-family:var(--f-display);font-size:clamp(28px,10vw,46px);line-height:1.05;padding:12px;
+  touch-action:none;overflow-wrap:anywhere}
+.oppen #knapp{background:var(--farg);border-color:#fff6e6;color:var(--mork);box-shadow:0 12px 0 rgba(0,0,0,.45)}
+.oppen #knapp:active,.tryckt #knapp{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.tryckt #knapp{background:var(--farg);color:var(--mork);opacity:.8}
+.forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
+.sparr #knapp{border-color:var(--coral);color:var(--coral)}
+#under{font-size:17px;min-height:46px;color:var(--ink);font-weight:600;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+  main{max-width:none} #spel:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr auto} #kort{grid-row:1/3} #knapp{min-height:0}
+  .bild canvas{max-height:46vh}
+}
+@media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
+</style>
+</head>
+<body>
+<main>
+  <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
+  <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
+  <section id="spel" hidden><div id="kort" aria-live="polite"></div><button id="knapp"></button><p id="under" role="status"></p></section>
+</main>
+<script src="nat.js"></script>
+<script src="tv/bild.js"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i);
+/* Adressen i QR-koden: knapp.html#<server>/<rum> */
+const [, VARD, RUM] = location.hash.match(/^#(.+)\/([a-z0-9]{10})$/) || [], BAS = Nat.tolka(VARD), klocka = Nat.Klocka();
+/* lage från paddan (natLageData i index.html), eller null när spelet inte är igång där */
+let lage = null, nr = -1, jag = null, tryckt = '', kontakt = BAS ? 'ny' : 'kod', fraga = null, varv = 0;
+try { jag = JSON.parse(localStorage.getItem('fk-knapp-nat')); } catch(e) {}
+if (!jag || typeof jag.n !== 'string' || !(jag.i >= 0) || jag.rum !== RUM) jag = null;
+const spara = () => { try { jag ? localStorage.setItem('fk-knapp-nat', JSON.stringify(jag)) : localStorage.removeItem('fk-knapp-nat'); } catch(e) {} };
+
+let las = null;
+async function hallVaken(){ try { if (!document.hidden && (!las || las.released)) las = await navigator.wakeLock.request('screen'); } catch(e) {} }
+
+/* Spelarna kan byta namn eller plats i listan medan man väljer. */
+function hittaMig(){
+  if (!jag || !lage) return;
+  const s = lage.spelare, i = s.findIndex(x => x.n === jag.n);
+  if (s[jag.i] && s[jag.i].n === jag.n) { /* rätt redan */ }
+  else if (i >= 0) jag.i = i;
+  else if (s[jag.i] && s.length === jag.antal) jag.n = s[jag.i].n;
+  else jag = null;
+  if (jag) jag.antal = s.length;
+  spara();
+}
+const el = (tagg, klass, text) => { const e = document.createElement(tagg); if (klass) e.className = klass; if (text != null) e.textContent = text; return e; };
+const bildUrl = f => /^[\w-]+\.webp$/.test(f || '') ? 'tv/bild/' + f : '';
+const kvarNu = () => { const t = lage && lage.timer; return !t ? null : Math.max(0, t.left - (t.run ? Math.max(0, klocka.nu() - lage.tid) / 1000 : 0)); };
+const namn = i => lage.spelare[i] ? lage.spelare[i].n : '';
+function ritaKort(){
+  const k = $('kort'), f = lage.fraga, r = lage.res, ut = [];
+  if (r) {
+    ut.push(el('p', '', r.rubrik), el('p', 'fraga lang', r.q));
+    if (bildUrl(r.bild)) ut.push(bildEl());
+    ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
+    if (r.fakta) ut.push(el('p', '', r.fakta));
+    if (r.foto) { const s = el('p', '', 'Foto: ' + r.foto + ', CC BY 2.0'); s.style.fontSize = '13px'; ut.push(s); }
+  } else if (f) {
+    const m = el('div', 'meta'); m.append(el('span', '', f.kat), el('span', 'poang', (f.dubbel ? 'Dubbel · ' : '') + f.poang + ' poäng')); ut.push(m);
+    if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
+    else ut.push(el('p', 'stor', lage.vy === 'dubbel' ? 'Dubbel!' : 'Överraskning!'), el('p', '', lage.text || 'Frågan kommer strax.'));
+    if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
+    if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
+  } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());
+  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : namn(lage.valjer) + ' väljer ruta'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : stallning());
+  k.replaceChildren(...ut); mala();
+}
+function bildEl(){ const d = el('div', 'bild'), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
+function stallning(){
+  const d = el('div'); d.style.cssText = 'display:grid;gap:4px;font-weight:600';
+  lage.spelare.map(s => s).sort((a, b) => b.p - a.p).forEach(s => { const r = el('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:12px'; r.append(el('span', '', s.n), el('span', '', s.p)); d.append(r); });
+  return d;
+}
+/* Det som ändras hela tiden: klockan, hur skarp bilden är och poängen. */
+function mala(){
+  if (!lage) return;
+  const f = lage.fraga, left = kvarNu(), i = document.querySelector('.spar i'), c = $('bildc');
+  if (i && left != null) { i.style.width = left / lage.timer.dur * 100 + '%'; i.className = left <= 5 ? 'lite' : ''; }
+  if (c && lage.res) Bild.rita(c, bildUrl(lage.res.bild), 0);
+  else if (c && f && f.bild) {
+    const b = f.bild, l = b.poang ? b.left : left == null ? b.left : left, p = document.querySelector('.poang');
+    Bild.rita(c, bildUrl(b.fil), Bild.kvar(l, b.dur));
+    if (p) p.textContent = (b.poang || Bild.poang(b.varde, l, b.dur)) + ' poäng';
+  }
+}
+Bild.narKlar(mala);
+let tand = false;
+const arTand = () => !!(lage && lage.oppen && klocka.nu() >= lage.oppnar);
+function rita(){
+  const med = !!(jag && lage);
+  $('valj').hidden = med; $('spel').hidden = !med; $('byt').hidden = !med;
+  if (!med) {
+    const fel = kontakt === 'kod' ? ['Skanna QR-koden', 'Öppna kameran och rikta den mot QR-koden på paddan som styr spelet.'] : kontakt === 'borta' ? ['Ingen kontakt', 'Kontrollera att telefonen har internet. Jag försöker igen hela tiden.']
+      : kontakt === 'ny' ? ['Ansluter', ''] : !lage ? ['Väntar på spelet', 'Öppna Frågekampen på paddan och välj Snabbast på knappen. Hjälper inte det, skanna QR-koden igen.'] : ['Vem är du?', 'Tryck på ditt namn, så får du frågorna och knappen här.'];
+    $('rubrik').textContent = fel[0]; $('info').textContent = fel[1];
+    $('namn').replaceChildren(...(lage && kontakt === 'ok' ? lage.spelare : []).map((s, i) => {
+      const b = el('button', '', s.n); if (/^#[0-9a-f]{3,8}$/i.test(s.farg)) b.style.setProperty('--farg', s.farg);
+      b.onclick = () => { jag = { i, n:s.n, antal:lage.spelare.length, rum:RUM }; spara(); hallVaken(); rita(); om(); };
+      return b;
+    }));
+    return;
+  }
+  const sparr = lage.sparr.includes(jag.i); tand = arTand();
+  const l = kontakt !== 'ok' ? ['', 'Ingen kontakt', 'Kontrollera att telefonen har internet. Jag försöker igen.']
+    : lage.vy === 'slut' ? ['', 'Slut', 'Tack för spelet!']
+    : lage.forst === jag.i ? ['forst', 'Du var först!', 'Säg svaret högt.']
+    : sparr ? ['sparr', 'Spärrad', 'Du har redan svarat på den här frågan.']
+    : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + ' var först.']
+    : lage.oppen && tryckt === lage.nyckel ? ['tryckt', 'Tryckt!', '']
+    : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : ['', 'Vänta', lage.vy === 'plan' && lage.valjer === jag.i ? 'Du väljer nästa ruta.' : lage.res ? '' : 'Knappen tänds när frågan kommer.'];
+  $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0];
+  const farg = (lage.spelare[jag.i] || {}).farg; $('spel').style.setProperty('--farg', /^#[0-9a-f]{3,8}$/i.test(farg) ? farg : '#d9a845');
+  $('knapp').textContent = l[1]; $('under').textContent = l[2];
+  $('knapp').setAttribute('aria-disabled', l[0] !== 'oppen');
+}
+/* Knappen tänds på samma klockslag hos alla. */
+function slag(){ if (lage) { if (arTand() !== tand) rita(); if (lage.timer && lage.timer.run) mala(); } requestAnimationFrame(slag); }
+requestAnimationFrame(slag);
+async function tryck(){
+  const t = klocka.nu(); hallVaken();
+  if (kontakt !== 'ok' || !jag || !arTand() || tryckt === lage.nyckel || lage.sparr.includes(jag.i)) return;
+  const nyckel = tryckt = lage.nyckel; rita();
+  if (navigator.vibrate) navigator.vibrate(60);
+  try {
+    await Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${jag.i}&nyckel=${encodeURIComponent(nyckel)}&t=${t}`, { method:'POST' }, 4000);
+  } catch(e) { if (tryckt === nyckel) { tryckt = ''; rita(); } }      /* kom inte fram: man får trycka igen */
+}
+$('knapp').addEventListener('pointerdown', e => { e.preventDefault(); tryck(); });
+$('knapp').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) tryck(); });
+$('knapp').addEventListener('contextmenu', e => e.preventDefault());
+$('byt').onclick = () => { if (jag) Nat.hamta(`${BAS}/knapp/lamna?rum=${RUM}&s=${jag.i}`, { method:'POST' }).catch(() => {}); jag = null; spara(); rita(); om(); };
+
+/* Ett anrop i taget ligger öppet hos servern och svarar när något händer. */
+function om(){ if (fraga) fraga.abort(); lyssna(); }
+async function lyssna(){
+  const mitt = ++varv; let miss = 0;
+  while (mitt === varv && BAS) {
+    const a = fraga = new AbortController();
+    try {
+      await klocka.stall(BAS); if (mitt !== varv) return;
+      const j = await Nat.hamta(`${BAS}/knapp/lyssna?rum=${RUM}&s=${jag ? jag.i : -1}&efter=${kontakt === 'ok' ? nr : -1}`, { avbryt:a.signal }, 26000);
+      if (mitt !== varv) return;
+      miss = 0;
+      const ny = j.n !== nr || kontakt !== 'ok' || !j.lage !== !lage;
+      nr = j.n; kontakt = 'ok';
+      if (ny) {
+        lage = j.lage; hittaMig();
+        if (lage) { (lage.forladda || []).forEach(f => { const u = bildUrl(f); if (u) { Bild.glom(u); Bild.hamta(u); } }); ritaKort(); }
+        rita();
+      }
+      if (!lage) await new Promise(f => setTimeout(f, 2000));
+    } catch(e) {
+      if (mitt !== varv) return;
+      miss++;
+      if (e.status === 404) { lage = null; nr = -1; kontakt = 'ok'; rita(); }      /* rummet finns inte (än) */
+      else if (miss >= 2 && kontakt !== 'borta') { kontakt = 'borta'; rita(); }
+      await new Promise(f => setTimeout(f, Math.min(8000, 700 * miss)));
+    }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (jag) hallVaken(); if (BAS) om(); } });
+addEventListener('hashchange', () => location.reload());
+rita(); lyssna();
+</script>
+</body>
+</html>

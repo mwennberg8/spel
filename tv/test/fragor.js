@@ -20,7 +20,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 722 && r.barn === 235, 'alla frågor laddas');
+  kolla(r.antal === 727 && r.barn === 453, 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   kolla(!r.trasiga.length, 'alla har nivå, svar och fakta ' + r.trasiga);
   kolla(!r.avslojar.length, 'ingen fråga avslöjar sitt svar ' + r.avslojar.join(' | '));
@@ -52,6 +52,10 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
   const lik = (a, b) => e(([a, b]) => sammaSak({ q:a[0], a:a[1] }, { q:b[0], a:b[1] }), [a, b]);
   kolla(await lik(['Vilken sydkoreansk serie på Netflix handlar om dödliga barnlekar?', 'Squid Game'], ['Vad heter Netflix sydkoreanska succé om dödliga lekar?', 'Squid Game']), 'omformulering känns igen');
   kolla(await lik(['Vilket företag gör ChatGPT?', 'OpenAI'], ['Vad heter chattjänsten från OpenAI?', 'ChatGPT']), 'omvänd fråga känns igen');
+  kolla(await lik(['Vilket svenskt spelföretag skapade Minecraft?', 'Mojang'], ['Vilket är företaget bakom Minecraft?', 'Mojang'])
+    && await lik(['Vilket svenskt spelföretag skapade Minecraft?', 'Mojang'], ['Vilket spel ligger företaget Mojang bakom?', 'Minecraft']), 'företaget bakom Minecraft frågas bara en gång');
+  kolla(!await lik(['Vilket svenskt spel skapades av Markus Persson?', 'Minecraft'], ['I vilket spel ska man akta sig för creepers?', 'Minecraft'])
+    && !await lik(['Vilket svenskt spelföretag skapade Minecraft?', 'Mojang'], ['Vad heter det gröna monstret i Minecraft?', 'Creeper']), 'andra frågor om Minecraft får vara med');
   kolla(!await lik(['Vilket land vann fotbolls-EM 2004?', 'Grekland'], ['Vilket land kommer fetaosten från?', 'Grekland']), 'olika frågor med samma svar får vara kvar');
 
   /* ----- Femtio spel: aldrig två varianter av samma fråga, och allt är ospelat ----- */

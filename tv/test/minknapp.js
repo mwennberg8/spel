@@ -90,7 +90,7 @@ kor(async () => {
   kolla(await tf.locator('.figur').count() === 0 && await tv.locator('.figur').count() === 0, 'inga djur vid namnen');
 
   console.log('Utan tv');
-  await tf.evaluate(() => { TVS = 'fel'; render(); }); kolla(!await min().count() && await tf.locator('#modal [data-act=knapp]').count() === 3, 'försvinner tv:n kommer alla namnen fram');
+  kolla(await tf.evaluate(() => { TVS = 'fel'; render(); return !document.getElementById('minknapp') && document.querySelectorAll('#modal [data-act=knapp]').length === 3; }), 'försvinner tv:n kommer alla namnen fram');
   kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ryms på 360 px');
   await h.klar();
 });
