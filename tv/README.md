@@ -8,10 +8,11 @@ Telefonen är fjärrkontroll, tv:n visar en egen storbildsvy. Svaret syns bara p
 - `../knapp.html` och `../nat.js` – samma knapp när ingen tv är med, se HANDOFF.md.
 - `figur.js` – spelarnas figurer som svg. Används av spelet och tv-vyn.
 - `bild.js` och `bild/` – bildfrågorna: hur suddig bilden är, vad den är värd, listan (`bilder.js`) och 73 foton från Open Images, CC BY 2.0. Fotografens namn visas med svaret och måste följa med.
+- `bild/spelare.js` och `bild/sp-*.webp` – fotona till "Vem är fotbollsspelaren på bilden?", från Wikimedia Commons. Fotograf och licens visas med svaret och måste följa med.
 - `klipp.js` och `klipplista.js` – ljudfrågorna: klipp på 30 sekunder som strömmas från Deezer. Telefonen hämtar adressen, tv:n spelar.
 - `qr.js` – qrcode-generator 2.0.4 (MIT, Kazuhiko Arase), oförändrad.
 - `app/` – Google TV-appen `se.markus.fragekampen.tv` (Java, ingen Gradle). Visar tv-vyn i helskärm och kör en liten server på port 8765. Bygg med `app/bygg.sh`, resultatet blir `/tv.apk`.
-- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `klipp.js` (ljudfrågorna med en låtsas-Deezer), `klippkoll.js` (letar upp och kontrollerar klippen hos Deezer), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet), `fragor.js` (frågebanken: påfyllningen, dubblettgrupperna och att allt får plats). `padda.js` (Snabbast på knappen utan tv, med den riktiga servern i `farg/server`), `alder.js` (barnfrågor efter ålder). `hjalp.js` är gemensam för de sex sista.
+- `test/` – `e2e.js` (hela kedjan med tv-appens riktiga server), `ryms.js` (långa texter på tv:n), `utan-tv.js` (spelet utan tv), `ljud.js` (ljudnivå och längd), `roligt.js` (figurer, drama, överraskningar, bildfrågor), `fotboll.js` (spelarfotona), `klipp.js` (ljudfrågorna med en låtsas-Deezer), `klippkoll.js` (letar upp och kontrollerar klippen hos Deezer), `knapp.js` (Snabbast på knappen med tre telefoner), `minknapp.js` (den som styr har sin knapp i spelet), `fragor.js` (frågebanken: påfyllningen, dubblettgrupperna och att allt får plats). `padda.js` (Snabbast på knappen utan tv, med den riktiga servern i `farg/server`), `alder.js` (barnfrågor efter ålder). `hjalp.js` är gemensam för de sex sista.
 
 `VERSION` i `tv/index.html` ska vara samma som `APP_VERSION` i spelet. Skiljer de sig laddar tv:n om sidan, så att den alltid får den nya vyn.
 
