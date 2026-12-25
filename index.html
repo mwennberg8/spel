@@ -106,9 +106,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--brass);color:var(--card-ink)}
 .order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:560px}
-.orow{display:grid;grid-template-columns:2em minmax(0,1fr) 54px repeat(3,40px);gap:6px;align-items:center}
-@media (max-width:420px){.orow{grid-template-columns:1.4em minmax(0,1fr) 48px repeat(3,34px);gap:4px}.onr{font-size:17px}}
-.obtn.barnbtn{font-size:13px;letter-spacing:.02em;color:var(--muted)}
+.orow{display:grid;grid-template-columns:2em minmax(0,1fr) 62px repeat(3,40px);gap:6px;align-items:center}
+@media (max-width:420px){.orow{grid-template-columns:1.4em minmax(0,1fr) 54px repeat(3,34px);gap:4px}.onr{font-size:17px}}
+.obtn.barnbtn{font-family:inherit;font-size:13px;letter-spacing:0;color:var(--muted);border-radius:10px;width:100%;min-width:0;padding:0 2px;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;cursor:pointer}
+.obtn.barnbtn option{background:var(--felt);color:var(--ink)}
 .obtn.barnbtn.on{background:var(--good);border-color:var(--good);color:var(--card-ink)}
 .btag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--good);color:var(--card-ink);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
 .btag.stor{margin-left:0;font-size:12px;padding:2px 8px}
@@ -246,8 +247,8 @@ td.lag{color:var(--coral);font-weight:800}
 .seat .nm .figur,.place .pn .figur{display:inline-block;width:30px;vertical-align:-9px;margin-right:6px}
 .figbtn{background:var(--felt);border:1px solid var(--line);padding:2px;width:40px;height:44px;display:flex;align-items:center}
 .figbtn.on{border-color:var(--brass)}
-.orow:has(.figbtn){grid-template-columns:40px minmax(0,1fr) 54px repeat(3,40px)}
-@media (max-width:420px){.orow:has(.figbtn){grid-template-columns:38px minmax(0,1fr) 46px repeat(3,32px)}.figbtn{width:38px}}
+.orow:has(.figbtn){grid-template-columns:40px minmax(0,1fr) 62px repeat(3,40px)}
+@media (max-width:420px){.orow:has(.figbtn){grid-template-columns:38px minmax(0,1fr) 54px repeat(3,32px)}.figbtn{width:38px}}
 .figval{grid-column:1/-1;background:var(--felt);border:1px solid var(--brass);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .figrad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:340px}
 .figrad button{background:transparent;border:2px solid transparent;padding:3px}
@@ -632,170 +633,170 @@ const FINALS = [
   { cat:'Streaming & serier', q:'Vilket år började Netflix sända i Sverige?', a:'2012', fakta:"Netflix kom till Sverige och övriga Norden i oktober 2012." },
   { cat:'Litteratur', q:'Vilket år gavs den första Harry Potter-boken ut?', a:'1997', fakta:"På engelska hette boken 'Harry Potter and the Philosopher's Stone'." }
 ];
-/* Barnfrågor, 3–6 år. Läses upp av en vuxen; svaren är ett eller två ord. */
-/* [fråga, svar, kategori]. Varje kategori på spelplanen har minst fem barnfrågor. */
+/* Barnfrågor. Läses upp av en vuxen; svaren är ett eller två ord. */
+/* [fråga, svar, kategori, åldersgrupp], se ALDRAR. Varje kategori på spelplanen har minst fem barnfrågor. */
 const BARN = [
-  ['Vad säger kon?','Mu','Djur'],
-  ['Vad säger hunden?','Voff','Djur'],
-  ['Vad säger katten?','Mjau','Djur'],
-  ['Vad säger grisen?','Nöff','Djur'],
-  ['Vad säger fåret?','Bä','Djur'],
-  ['Vilket djur säger kvack?','Ankan','Djur'],
-  ['Vilket djur säger kuckeliku?','Tuppen','Djur'],
-  ['Vilken färg har en banan?','Gul','Mat & dryck'],
-  ['Vilken färg har gräset?','Grön','Natur & vetenskap'],
-  ['Vilken färg har himlen när solen skiner?','Blå','Natur & vetenskap'],
-  ['Vilken färg har en brandbil?','Röd','Blandat'],
-  ['Vilken färg har snö?','Vit','Natur & vetenskap'],
-  ['Vilken färg har en tomat?','Röd','Mat & dryck'],
-  ['Vilken färg blir det om man blandar blått och gult?','Grönt','Natur & vetenskap'],
-  ['Hur många ben har en hund?','Fyra','Djur'],
-  ['Hur många fingrar har du på en hand?','Fem','Kroppen'],
-  ['Hur många ögon har du?','Två','Kroppen'],
-  ['Hur många hjul har en cykel?','Två','Teknik & prylar'],
-  ['Hur många dagar har en vecka?','Sju','Blandat'],
-  ['Vilket djur har en lång snabel?','Elefanten','Djur'],
-  ['Vilket djur har en jättelång hals och fläckar?','Giraffen','Djur'],
-  ['Vilket djur hoppar och har en ficka på magen?','Kängurun','Djur'],
-  ['Vilket djur har taggar på ryggen och bor i skogen?','Igelkotten','Djur'],
-  ['Vilket djur kallas djurens kung?','Lejonet','Djur'],
-  ['Vilket djur har lång svans och äter bananer?','Apan','Djur'],
-  ['Vilket djur gör honung?','Biet','Djur'],
-  ['Vilket litet djur bor i en stack i skogen?','Myran','Djur'],
-  ['Vilket djur spinner när det är nöjt?','Katten','Djur'],
-  ['Vad heter en hundunge?','Valp','Djur'],
-  ['Vad heter en hästunge?','Föl','Djur'],
-  ['Vad lägger hönan?','Ägg','Djur'],
-  ['Vad tycker kaniner om att äta?','Morötter','Djur'],
-  ['Var bor fiskarna?','I vattnet','Djur'],
-  ['Vilka djur drar tomtens släde?','Renar','Djur'],
-  ['Var bor tomten?','På Nordpolen','Blandat'],
-  ['Vad heter flickan som bor i Villa Villekulla?','Pippi','Litteratur'],
-  ['Vad heter Pippis häst?','Lilla Gubben','Litteratur'],
-  ['Vad heter Pippis apa?','Herr Nilsson','Litteratur'],
-  ['Vad heter Pettsons katt?','Findus','Litteratur'],
-  ['Vad heter Bamses kompis som är en kanin?','Lille Skutt','Film & TV'],
-  ['Vad äter Bamse för att bli stark?','Dunderhonung','Film & TV'],
-  ['Vad heter grisen som är Nalle Puhs kompis?','Nasse','Litteratur'],
-  ['Vem bor i Mumindalen och är vit och rund?','Mumintrollet','Litteratur'],
-  ['Vad heter Emils lillasyster i Lönneberga?','Ida','Litteratur'],
-  ['Vem har en låtsaskompis som heter Mållgan?','Alfons Åberg','Litteratur'],
-  ['Vilken årstid kommer snön?','Vintern','Natur & vetenskap'],
-  ['Vad har man på fötterna när det regnar?','Stövlar','Blandat'],
-  ['Vad har man på huvudet när det är kallt?','Mössa','Blandat'],
-  ['Vad gör man med en tandborste?','Borstar tänderna','Kroppen'],
-  ['Vad gör man i en säng?','Sover','Blandat'],
-  ['Vad blir vatten när det fryser?','Is','Natur & vetenskap'],
-  ['Vilket fordon flyger i luften?','Flygplanet','Teknik & prylar'],
-  ['Vilken form har en boll?','Rund','Blandat'],
-  ['Vilket ljus i trafikljuset betyder stopp?','Rött','Vardagsteknik'],
-  ['Vad heter dagen när man fyller år?','Födelsedag','Blandat'],
-  ['Vad dricker kattungar?','Mjölk','Djur'],
-  ['Vilken frukt kan vara röd eller grön och växer på träd?','Äpple','Mat & dryck'],
-  ['Vilka färger har Sveriges flagga?','Blått och gult','Sverige runt'],
-  ['Vad heter den röda trähästen från Dalarna?','Dalahäst','Sverige runt'],
-  ['Vad dansar man runt på midsommar?','Midsommarstången','Sverige runt'],
-  ['Vilket stort djur kallas skogens konung?','Älgen','Sverige runt'],
-  ['Vilka röda bär äter man ofta på midsommar?','Jordgubbar','Sverige runt'],
-  ['Vilken färg har smurfarna?','Blå','80-talet'],
-  ['Vilken färg har Pac-Man?','Gul','80-talet'],
-  ['Vad heter rörmokaren med röd keps och mustasch i tv-spelen?','Mario','80-talet'],
-  ['Vad heter flickan som är dotter till rövarhövdingen Mattis?','Ronja','80-talet'],
-  ['Vilket djur är Pelle Svanslös?','Katt','80-talet'],
-  ['Vilken gul Pokémon säger pika pika?','Pikachu','90-talet'],
-  ['Vad heter cowboyen i Toy Story?','Woody','90-talet'],
-  ['Vad heter rymdmannen i Toy Story?','Buzz','90-talet'],
-  ['Vad heter lejonungen i Lejonkungen?','Simba','90-talet'],
-  ['Vilket djur är Mamma Mu?','Ko','90-talet'],
-  ['Vilken färg har trollet Shrek?','Grön','2000-talet'],
-  ['Vilken sorts fisk är Nemo?','Clownfisk','2000-talet'],
-  ['Vad heter den röda racerbilen i filmen Bilar?','Blixten McQueen','2000-talet'],
-  ['Vilket djur är Manny i Ice Age?','Mammut','2000-talet'],
-  ['Vad heter grisen som har en lillebror som heter George?','Greta Gris','2000-talet'],
-  ['Vad heter snögubben i Frost?','Olof','2010-talet'],
-  ['Vad heter Elsas lillasyster i Frost?','Anna','2010-talet'],
-  ['Vilken färg har minionerna?','Gula','2010-talet'],
-  ['Vilket djur är Bluey?','Hund','2010-talet'],
-  ['Vad heter hundvalparna som räddar folk tillsammans med Ryder?','Paw Patrol','2010-talet'],
-  ['Vad heter brandmannen i den tecknade serien som utspelar sig i Pontypandy?','Brandman Sam','Streaming & serier'],
-  ['Vilken färg har tåget Thomas?','Blå','Streaming & serier'],
-  ['Vad heter Musse Piggs hund?','Pluto','Streaming & serier'],
-  ['Vad heter Musse Piggs flickvän?','Mimmi','Streaming & serier'],
-  ['Vad heter Blueys lillasyster?','Bingo','Streaming & serier'],
-  ['Vilket djur är Bamse?','Björn','Film & TV'],
-  ['Vad heter musen med stora runda öron och röda byxor?','Musse Pigg','Film & TV'],
-  ['Vad heter Kalle Ankas tre brorsöner?','Knatte, Fnatte och Tjatte','Film & TV'],
-  ['Vilket svartvitt djur bor i Kina och äter bambu?','Pandan','Världen'],
-  ['Var bor isbjörnen?','Vid Nordpolen','Världen'],
-  ['Vilket djur har puckel och bor i öknen?','Kamelen','Världen'],
-  ['Vad heter ett stort och torrt ställe med nästan bara sand?','Öken','Världen'],
-  ['Smakar vattnet i havet salt eller sött?','Salt','Världen'],
-  ['Vilken sång sjunger man när någon fyller år?','Ja må du leva','Musik'],
-  ['Vilket instrument har vita och svarta tangenter?','Piano','Musik'],
-  ['Vilket instrument slår man på med pinnar?','Trumma','Musik'],
-  ['Vilket djur klättrar i sången Imse vimse?','Spindeln','Musik'],
-  ['Vilka djur sjunger man om när man hoppar runt midsommarstången?','Små grodorna','Musik'],
-  ['Vad hade riddare på sig för att skydda sig?','Rustning','Historia'],
-  ['Vilka stora djur levde för jättelänge sedan och finns inte kvar i dag?','Dinosaurier','Historia'],
-  ['Vad heter det stora huset med torn där kungar och drottningar bor?','Slott','Historia'],
-  ['Vad kallas de som seglade långa skepp för länge sedan, för över tusen år sedan?','Vikingar','Historia'],
-  ['Vad tände man för att det skulle bli ljust innan det fanns lampor?','Ljus','Historia'],
-  ['Vad är motsatsen till stor?','Liten','Ord & språk'],
-  ['Vad är motsatsen till varm?','Kall','Ord & språk'],
-  ['Vad säger man när man får en present?','Tack','Ord & språk'],
-  ['Vad säger man när man träffar någon?','Hej','Ord & språk'],
-  ['Vilken sak har man på huvudet och rimmar på katt?','Hatt','Ord & språk'],
-  ['Vad har man på sig i bilen för att sitta säkert?','Bilbälte','Svenskt påhitt'],
-  ['Vad drar man upp för att stänga jackan?','Blixtlåset','Svenskt påhitt'],
-  ['Vad heter den stora möbelaffären som är blå och gul?','IKEA','Svenskt påhitt'],
-  ['Vilken bulle med kanel har en egen dag i oktober?','Kanelbulle','Svenskt påhitt'],
-  ['Vad bygger man med räls av trä från Brio?','Tågbana','Svenskt påhitt'],
-  ['Vad lyser på himlen på natten och kan vara rund som en boll?','Månen','Rymden'],
-  ['Vad är varmt och lyser på himlen på dagen?','Solen','Rymden'],
-  ['Vad heter de små lysande prickarna på himlen på natten?','Stjärnor','Rymden'],
-  ['Vad kallas den som åker ut i rymden?','Astronaut','Rymden'],
-  ['Vad åker man ut i rymden med?','Raket','Rymden'],
-  ['Vad hör man med?','Öronen','Kroppen'],
-  ['Vad luktar man med?','Näsan','Kroppen'],
-  ['Vilken gul frukt är jättesur?','Citron','Mat & dryck'],
-  ['Vilket djur kommer mjölken ifrån?','Kon','Mat & dryck'],
-  ['Vad ringer man med?','Telefon','Teknik & prylar'],
-  ['Vad tänder man när det är mörkt i rummet?','Lampan','Teknik & prylar'],
-  ['Vad tar man foton med?','Kamera','Teknik & prylar'],
-  ['Vad heter maten som är en rund deg med tomat och ost på?','Pizza','Mat & trender'],
-  ['Vad är kallt och sött och äts i en strut?','Glass','Mat & trender'],
-  ['Vad mixar man för att göra en smoothie?','Frukt','Mat & trender'],
-  ['Vilken mat är långa tunna trådar som man äter med köttfärssås?','Spagetti','Mat & trender'],
-  ['Vilka små blå bär växer i skogen?','Blåbär','Mat & trender'],
-  ['Vad heter tävlingen på tv där man sjunger och alla röstar på bästa låten?','Melodifestivalen','Musik idag'],
-  ['Vad håller man i när man sjunger på en scen?','Mikrofon','Musik idag'],
-  ['Vad gör man när man rör sig till musik?','Dansar','Musik idag'],
-  ['Vad har man på öronen för att lyssna på musik?','Hörlurar','Musik idag'],
-  ['Vad heter Elsas låt i Frost?','Slå dig fri','Musik idag'],
-  ['Vilken maskin tvättar kläder?','Tvättmaskin','Vardagsteknik'],
-  ['Var lägger man maten så att den håller sig kall?','Kylskåp','Vardagsteknik'],
-  ['Vilken maskin suger upp damm från golvet?','Dammsugare','Vardagsteknik'],
-  ['Vad värmer man mat snabbt i?','Mikrovågsugn','Vardagsteknik'],
-  ['Vad rostar man bröd i?','Brödrost','Vardagsteknik'],
-  ['Vad sparkar man på i fotboll?','Bollen','Sport'],
-  ['Vad gör man i en simbassäng?','Simmar','Sport'],
-  ['Vad ska man ha på huvudet när man cyklar?','Hjälm','Sport'],
-  ['Vad slår man bollen med i tennis?','Racket','Sport'],
-  ['Var ska bollen i basket?','I korgen','Sport'],
-  ['Var kan man titta på videoklipp, i appen med ett rött tecken och en vit triangel?','Youtube','Appar & internet'],
-  ['Vad måste man göra med surfplattan när batteriet är slut?','Ladda den','Appar & internet'],
-  ['Vad gör man med kameran i telefonen?','Tar bilder','Appar & internet'],
-  ['Vad heter det när man ringer och ser varandra i telefonen?','Videosamtal','Appar & internet'],
-  ['Vad trycker man på skärmen med?','Fingret','Appar & internet'],
-  ['I vilket spel bygger man med fyrkantiga block?','Minecraft','Spel & gaming'],
-  ['Vad heter spelet där man skjuter iväg arga fåglar med en slangbella?','Angry Birds','Spel & gaming'],
-  ['Vad slår man för att se hur många steg man får gå i ett spel?','Tärningen','Spel & gaming'],
-  ['Vad heter spelet där man vänder kort och letar efter två likadana?','Memory','Spel & gaming'],
-  ['Vad heter Marios bror i tv-spelen?','Luigi','Spel & gaming']
+  ['Vad säger kon?','Mu','Djur',1],
+  ['Vad säger hunden?','Voff','Djur',1],
+  ['Vad säger katten?','Mjau','Djur',1],
+  ['Vad säger grisen?','Nöff','Djur',1],
+  ['Vad säger fåret?','Bä','Djur',1],
+  ['Vilket djur säger kvack?','Ankan','Djur',1],
+  ['Vilket djur säger kuckeliku?','Tuppen','Djur',1],
+  ['Vilken färg har en banan?','Gul','Mat & dryck',1],
+  ['Vilken färg har gräset?','Grön','Natur & vetenskap',1],
+  ['Vilken färg har himlen när solen skiner?','Blå','Natur & vetenskap',1],
+  ['Vilken färg har en brandbil?','Röd','Blandat',1],
+  ['Vilken färg har snö?','Vit','Natur & vetenskap',1],
+  ['Vilken färg har en tomat?','Röd','Mat & dryck',1],
+  ['Vilken färg blir det om man blandar blått och gult?','Grönt','Natur & vetenskap',2],
+  ['Hur många ben har en hund?','Fyra','Djur',2],
+  ['Hur många fingrar har du på en hand?','Fem','Kroppen',2],
+  ['Hur många ögon har du?','Två','Kroppen',1],
+  ['Hur många hjul har en cykel?','Två','Teknik & prylar',1],
+  ['Hur många dagar har en vecka?','Sju','Blandat',2],
+  ['Vilket djur har en lång snabel?','Elefanten','Djur',1],
+  ['Vilket djur har en jättelång hals och fläckar?','Giraffen','Djur',1],
+  ['Vilket djur hoppar och har en ficka på magen?','Kängurun','Djur',2],
+  ['Vilket djur har taggar på ryggen och bor i skogen?','Igelkotten','Djur',2],
+  ['Vilket djur kallas djurens kung?','Lejonet','Djur',2],
+  ['Vilket djur har lång svans och äter bananer?','Apan','Djur',1],
+  ['Vilket djur gör honung?','Biet','Djur',2],
+  ['Vilket litet djur bor i en stack i skogen?','Myran','Djur',2],
+  ['Vilket djur spinner när det är nöjt?','Katten','Djur',1],
+  ['Vad heter en hundunge?','Valp','Djur',2],
+  ['Vad heter en hästunge?','Föl','Djur',2],
+  ['Vad lägger hönan?','Ägg','Djur',1],
+  ['Vad tycker kaniner om att äta?','Morötter','Djur',1],
+  ['Var bor fiskarna?','I vattnet','Djur',1],
+  ['Vilka djur drar tomtens släde?','Renar','Djur',2],
+  ['Var bor tomten?','På Nordpolen','Blandat',2],
+  ['Vad heter flickan som bor i Villa Villekulla?','Pippi','Litteratur',1],
+  ['Vad heter Pippis häst?','Lilla Gubben','Litteratur',2],
+  ['Vad heter Pippis apa?','Herr Nilsson','Litteratur',2],
+  ['Vad heter Pettsons katt?','Findus','Litteratur',1],
+  ['Vad heter Bamses kompis som är en kanin?','Lille Skutt','Film & TV',2],
+  ['Vad äter Bamse för att bli stark?','Dunderhonung','Film & TV',2],
+  ['Vad heter grisen som är Nalle Puhs kompis?','Nasse','Litteratur',2],
+  ['Vem bor i Mumindalen och är vit och rund?','Mumintrollet','Litteratur',2],
+  ['Vad heter Emils lillasyster i Lönneberga?','Ida','Litteratur',2],
+  ['Vem har en låtsaskompis som heter Mållgan?','Alfons Åberg','Litteratur',3],
+  ['Vilken årstid kommer snön?','Vintern','Natur & vetenskap',2],
+  ['Vad har man på fötterna när det regnar?','Stövlar','Blandat',1],
+  ['Vad har man på huvudet när det är kallt?','Mössa','Blandat',1],
+  ['Vad gör man med en tandborste?','Borstar tänderna','Kroppen',1],
+  ['Vad gör man i en säng?','Sover','Blandat',1],
+  ['Vad blir vatten när det fryser?','Is','Natur & vetenskap',2],
+  ['Vilket fordon flyger i luften?','Flygplanet','Teknik & prylar',1],
+  ['Vilken form har en boll?','Rund','Blandat',1],
+  ['Vilket ljus i trafikljuset betyder stopp?','Rött','Vardagsteknik',1],
+  ['Vad heter dagen när man fyller år?','Födelsedag','Blandat',2],
+  ['Vad dricker kattungar?','Mjölk','Djur',1],
+  ['Vilken frukt kan vara röd eller grön och växer på träd?','Äpple','Mat & dryck',1],
+  ['Vilka färger har Sveriges flagga?','Blått och gult','Sverige runt',2],
+  ['Vad heter den röda trähästen från Dalarna?','Dalahäst','Sverige runt',3],
+  ['Vad dansar man runt på midsommar?','Midsommarstången','Sverige runt',2],
+  ['Vilket stort djur kallas skogens konung?','Älgen','Sverige runt',3],
+  ['Vilka röda bär äter man ofta på midsommar?','Jordgubbar','Sverige runt',2],
+  ['Vilken färg har smurfarna?','Blå','80-talet',2],
+  ['Vilken färg har Pac-Man?','Gul','80-talet',3],
+  ['Vad heter rörmokaren med röd keps och mustasch i tv-spelen?','Mario','80-talet',2],
+  ['Vad heter flickan som är dotter till rövarhövdingen Mattis?','Ronja','80-talet',3],
+  ['Vilket djur är Pelle Svanslös?','Katt','80-talet',2],
+  ['Vilken gul Pokémon säger pika pika?','Pikachu','90-talet',2],
+  ['Vad heter cowboyen i Toy Story?','Woody','90-talet',2],
+  ['Vad heter rymdmannen i Toy Story?','Buzz','90-talet',2],
+  ['Vad heter lejonungen i Lejonkungen?','Simba','90-talet',2],
+  ['Vilket djur är Mamma Mu?','Ko','90-talet',1],
+  ['Vilken färg har trollet Shrek?','Grön','2000-talet',2],
+  ['Vilken sorts fisk är Nemo?','Clownfisk','2000-talet',3],
+  ['Vad heter den röda racerbilen i filmen Bilar?','Blixten McQueen','2000-talet',2],
+  ['Vilket djur är Manny i Ice Age?','Mammut','2000-talet',3],
+  ['Vad heter grisen som har en lillebror som heter George?','Greta Gris','2000-talet',1],
+  ['Vad heter snögubben i Frost?','Olof','2010-talet',1],
+  ['Vad heter Elsas lillasyster i Frost?','Anna','2010-talet',2],
+  ['Vilken färg har minionerna?','Gula','2010-talet',1],
+  ['Vilket djur är Bluey?','Hund','2010-talet',1],
+  ['Vad heter hundvalparna som räddar folk tillsammans med Ryder?','Paw Patrol','2010-talet',1],
+  ['Vad heter brandmannen i den tecknade serien som utspelar sig i Pontypandy?','Brandman Sam','Streaming & serier',2],
+  ['Vilken färg har tåget Thomas?','Blå','Streaming & serier',1],
+  ['Vad heter Musse Piggs hund?','Pluto','Streaming & serier',2],
+  ['Vad heter Musse Piggs flickvän?','Mimmi','Streaming & serier',2],
+  ['Vad heter Blueys lillasyster?','Bingo','Streaming & serier',2],
+  ['Vilket djur är Bamse?','Björn','Film & TV',1],
+  ['Vad heter musen med stora runda öron och röda byxor?','Musse Pigg','Film & TV',1],
+  ['Vad heter Kalle Ankas tre brorsöner?','Knatte, Fnatte och Tjatte','Film & TV',3],
+  ['Vilket svartvitt djur bor i Kina och äter bambu?','Pandan','Världen',2],
+  ['Var bor isbjörnen?','Vid Nordpolen','Världen',2],
+  ['Vilket djur har puckel och bor i öknen?','Kamelen','Världen',2],
+  ['Vad heter ett stort och torrt ställe med nästan bara sand?','Öken','Världen',3],
+  ['Smakar vattnet i havet salt eller sött?','Salt','Världen',2],
+  ['Vilken sång sjunger man när någon fyller år?','Ja må du leva','Musik',1],
+  ['Vilket instrument har vita och svarta tangenter?','Piano','Musik',2],
+  ['Vilket instrument slår man på med pinnar?','Trumma','Musik',1],
+  ['Vilket djur klättrar i sången Imse vimse?','Spindeln','Musik',1],
+  ['Vilka djur sjunger man om när man hoppar runt midsommarstången?','Små grodorna','Musik',1],
+  ['Vad hade riddare på sig för att skydda sig?','Rustning','Historia',3],
+  ['Vilka stora djur levde för jättelänge sedan och finns inte kvar i dag?','Dinosaurier','Historia',2],
+  ['Vad heter det stora huset med torn där kungar och drottningar bor?','Slott','Historia',2],
+  ['Vad kallas de som seglade långa skepp för länge sedan, för över tusen år sedan?','Vikingar','Historia',3],
+  ['Vad tände man för att det skulle bli ljust innan det fanns lampor?','Ljus','Historia',2],
+  ['Vad är motsatsen till stor?','Liten','Ord & språk',2],
+  ['Vad är motsatsen till varm?','Kall','Ord & språk',1],
+  ['Vad säger man när man får en present?','Tack','Ord & språk',1],
+  ['Vad säger man när man träffar någon?','Hej','Ord & språk',1],
+  ['Vilken sak har man på huvudet och rimmar på katt?','Hatt','Ord & språk',2],
+  ['Vad har man på sig i bilen för att sitta säkert?','Bilbälte','Svenskt påhitt',1],
+  ['Vad drar man upp för att stänga jackan?','Blixtlåset','Svenskt påhitt',2],
+  ['Vad heter den stora möbelaffären som är blå och gul?','IKEA','Svenskt påhitt',3],
+  ['Vilken bulle med kanel har en egen dag i oktober?','Kanelbulle','Svenskt påhitt',2],
+  ['Vad bygger man med räls av trä från Brio?','Tågbana','Svenskt påhitt',1],
+  ['Vad lyser på himlen på natten och kan vara rund som en boll?','Månen','Rymden',1],
+  ['Vad är varmt och lyser på himlen på dagen?','Solen','Rymden',1],
+  ['Vad heter de små lysande prickarna på himlen på natten?','Stjärnor','Rymden',1],
+  ['Vad kallas den som åker ut i rymden?','Astronaut','Rymden',2],
+  ['Vad åker man ut i rymden med?','Raket','Rymden',1],
+  ['Vad hör man med?','Öronen','Kroppen',1],
+  ['Vad luktar man med?','Näsan','Kroppen',1],
+  ['Vilken gul frukt är jättesur?','Citron','Mat & dryck',2],
+  ['Vilket djur kommer mjölken ifrån?','Kon','Mat & dryck',2],
+  ['Vad ringer man med?','Telefon','Teknik & prylar',1],
+  ['Vad tänder man när det är mörkt i rummet?','Lampan','Teknik & prylar',1],
+  ['Vad tar man foton med?','Kamera','Teknik & prylar',2],
+  ['Vad heter maten som är en rund deg med tomat och ost på?','Pizza','Mat & trender',1],
+  ['Vad är kallt och sött och äts i en strut?','Glass','Mat & trender',1],
+  ['Vad mixar man för att göra en smoothie?','Frukt','Mat & trender',2],
+  ['Vilken mat är långa tunna trådar som man äter med köttfärssås?','Spagetti','Mat & trender',2],
+  ['Vilka små blå bär växer i skogen?','Blåbär','Mat & trender',1],
+  ['Vad heter tävlingen på tv där man sjunger och alla röstar på bästa låten?','Melodifestivalen','Musik idag',3],
+  ['Vad håller man i när man sjunger på en scen?','Mikrofon','Musik idag',2],
+  ['Vad gör man när man rör sig till musik?','Dansar','Musik idag',1],
+  ['Vad har man på öronen för att lyssna på musik?','Hörlurar','Musik idag',2],
+  ['Vad heter Elsas låt i Frost?','Slå dig fri','Musik idag',2],
+  ['Vilken maskin tvättar kläder?','Tvättmaskin','Vardagsteknik',1],
+  ['Var lägger man maten så att den håller sig kall?','Kylskåp','Vardagsteknik',1],
+  ['Vilken maskin suger upp damm från golvet?','Dammsugare','Vardagsteknik',1],
+  ['Vad värmer man mat snabbt i?','Mikrovågsugn','Vardagsteknik',2],
+  ['Vad rostar man bröd i?','Brödrost','Vardagsteknik',2],
+  ['Vad sparkar man på i fotboll?','Bollen','Sport',1],
+  ['Vad gör man i en simbassäng?','Simmar','Sport',1],
+  ['Vad ska man ha på huvudet när man cyklar?','Hjälm','Sport',1],
+  ['Vad slår man bollen med i tennis?','Racket','Sport',2],
+  ['Var ska bollen i basket?','I korgen','Sport',2],
+  ['Var kan man titta på videoklipp, i appen med ett rött tecken och en vit triangel?','Youtube','Appar & internet',3],
+  ['Vad måste man göra med surfplattan när batteriet är slut?','Ladda den','Appar & internet',2],
+  ['Vad gör man med kameran i telefonen?','Tar bilder','Appar & internet',1],
+  ['Vad heter det när man ringer och ser varandra i telefonen?','Videosamtal','Appar & internet',3],
+  ['Vad trycker man på skärmen med?','Fingret','Appar & internet',1],
+  ['I vilket spel bygger man med fyrkantiga block?','Minecraft','Spel & gaming',3],
+  ['Vad heter spelet där man skjuter iväg arga fåglar med en slangbella?','Angry Birds','Spel & gaming',3],
+  ['Vad slår man för att se hur många steg man får gå i ett spel?','Tärningen','Spel & gaming',2],
+  ['Vad heter spelet där man vänder kort och letar efter två likadana?','Memory','Spel & gaming',2],
+  ['Vad heter Marios bror i tv-spelen?','Luigi','Spel & gaming',3]
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.19.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -814,8 +815,15 @@ const genitiv = n => /[sxz]$/i.test(n) ? n : n + 's';
 const snabbt = () => S.variant === 'snabb';
 const jokerPa = () => regler().joker && !snabbt();
 const jokerKvar = i => jokerPa() && !(S.jokerAnv || [])[i];
-/* Barnläge: S.barn ligger i samma ordning som S.names. */
+/* Barnläge: S.barn ligger i samma ordning som S.names. Talet är barnets ålder, 0 eller
+   false är en vuxen. Före 2.19.0 stod det bara true, och det räknas som fem år. */
 const arBarn = i => !!(S.barn || [])[i];
+const BARNALDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const alderAv = v => v === true ? 5 : BARNALDER.includes(+v) ? +v : 0;
+const alder = i => alderAv((S.barn || [])[i]);
+/* Åldersgrupperna. En barnfrågas niva är gruppens nummer, 1–5. */
+const ALDRAR = ['3–4 år', '5–6 år', '7–8 år', '9–10 år', '11–12 år'];
+const gruppFor = ar => Math.max(1, Math.min(5, Math.floor((ar - 1) / 2)));
 /* Egna barnfrågor sparas i Homey med kategorin "Barnfrågor" (passar överallt)
    eller "Barn · Djur" (hör till kategorin Djur). Så behövs ingen ny Homey-app. */
 const BARNKAT = 'Barnfrågor', BARNPRE = 'Barn · ';
@@ -860,9 +868,9 @@ BANK.forEach((c, ci) => c.q.forEach((x, qi) => {
 }));
 /* Påfyllningen från fragor.js. Den har aldrig haft platsnummer, så LEG rörs inte. */
 Object.entries(NYA).forEach(([kat, fr]) => fr.forEach(x => INBYGGDA.push({ id:'b-' + hash(x[1]), kat, niva:x[0], q:x[1], a:x[2], fakta:x[3] || '' })));
-/* Barnfrågor (3–6 år) kommer aldrig upp på spelplanen. De ersätter frågan i
+/* Barnfrågorna kommer aldrig upp på spelplanen. De ersätter frågan i
    rutan när det är ett barns tur att svara. */
-const BARNINB = BARN.concat(NYA_BARN).map(x => ({ id:'k-' + hash(x[0]), kat:barnKatFor(x[2] || ''), tema:x[2] || '', niva:1, q:x[0], a:x[1], fakta:'' }));
+const BARNINB = BARN.concat(NYA_BARN).map(x => ({ id:'k-' + hash(x[0]), kat:barnKatFor(x[2] || ''), tema:x[2] || '', niva:x[3] || 2, q:x[0], a:x[1], fakta:'' }));
 /* Finalen togs bort i 2.13.0. Frågorna ligger kvar för att gamla id:n ska gå att slå upp. */
 const FINALER = FINALS.map((f, i) => { const id = 'f-' + hash(f.q); LEG['f-' + i] = id; return { id, kat:f.cat, q:f.q, a:f.a, fakta:f.fakta || '' }; });
 /* De 60 frågorna + finalen som fanns i version 1.0 och 1.1, innan frågebanken kom */
@@ -920,9 +928,10 @@ function utanLika(lista){
   });
 }
 const allaVuxna = () => INBYGGDA.concat(D.egna.filter(f => !arBarnKat(f.kat)));
-const allaBarn = () => BARNINB.concat(D.egna.filter(f => arBarnKat(f.kat)).map(f => Object.assign({}, f, { tema:barnTema(f.kat) })));
+const allaBarn = () => BARNINB.concat(D.egna.filter(f => arBarnKat(f.kat)).map(f => Object.assign({}, f, { tema:barnTema(f.kat), niva:EGNA_5_6.has(f.id) ? 2 : f.niva || 1 })));
 const pool = () => utanLika(allaVuxna());
 const barnPool = () => utanLika(allaBarn());
+const barnPassar = (f, g) => (f.niva || 1) === g;
 const barnOspelade = () => barnPool().filter(f => !arSpelad(f.id)).length;
 /* Säger två frågor samma sak med andra ord? Samma svar och minst två
    gemensamma ord eller ett gemensamt namn, eller två frågor som innehåller
@@ -938,17 +947,22 @@ function sammaSak(a, b){
   if (sa === sb) { const ob = viktigaOrd(b.q), nb = namnI(b.q); return [...namnI(a.q)].some(w => nb.has(w)) || [...viktigaOrd(a.q)].filter(w => ob.has(w)).length >= 2; }
   return sa.length > 3 && sb.length > 3 && (' ' + norm(a.q)).includes(' ' + sb) && (' ' + norm(b.q)).includes(' ' + sa);
 }
-/* En ospelad barnfråga. När alla är spelade får de komma igen, men aldrig två
+/* En ospelad barnfråga för åldern på den som svarar. När alla är spelade får de komma igen, men aldrig två
    gånger i samma spel om det går att undvika. */
 function valjBarn(utom, tema){
+  const g = gruppFor(alder(ans()) || 5);
   const u = new Set(utom || []);
   (S.barnAnv || []).forEach(id => u.add(id));
   if (S.open && S.open.barn) u.add(S.open.barn.id);
-  const alla = barnPool(), fri = alla.filter(f => !u.has(f.id)), ny = f => !arSpelad(f.id);
+  const pol = barnPool(), lagom = pol.filter(f => barnPassar(f, g)), ny = f => !arSpelad(f.id);
+  const alla = lagom.length ? lagom : pol, fri = alla.filter(f => !u.has(f.id));
+  /* Tar gruppen slut i spelet kommer närmaste ålder, hellre lättare än svårare. */
+  const avst = f => { const d = f.niva - g; return d <= 0 ? -d * 2 : d * 2 + 1; };
+  const rest = pol.filter(f => !u.has(f.id)).sort((a, b) => avst(a) - avst(b)), nara = rest.filter(f => avst(f) === avst(rest[0]));
   const iTema = f => samma(f.tema, tema);
   /* Rutans kategori går först, hellre en fråga från ett tidigare spel än en från
      en annan kategori. Bara när kategorin saknar barnfrågor tas en annan. */
-  for (const lista of [fri.filter(f => iTema(f) && ny(f)), fri.filter(iTema), fri.filter(f => !f.tema && ny(f)), fri.filter(ny), fri, alla]) {
+  for (const lista of [fri.filter(f => iTema(f) && ny(f)), fri.filter(iTema), fri.filter(f => !f.tema && ny(f)), fri.filter(ny), fri, nara, alla]) {
     const f = shuffle(lista.slice())[0];
     if (f) return { id:f.id, q:f.q, a:f.a, tema:f.tema || '' };
   }
@@ -1022,11 +1036,12 @@ function pickDoubles(){
 }
 /* Hur många omgångar som går: varje omgång behöver sex kategorier med minst fem frågor. */
 const maxRundor = () => Math.max(1, Math.min(MAX_RUNDOR, Math.floor(kategorier().filter(k => k.fr.length >= 5).length / 6)));
-const barnNamn = () => new Set(lsGet('fk-barnnamn', []) || []);
+/* Barnens ålder per namn. fk-barnnamn är listan från före 2.19.0, utan åldrar. */
+const barnNamn = () => Object.assign({}, Object.fromEntries((lsGet('fk-barnnamn', []) || []).map(n => [n, 5])), lsGet('fk-barnalder', {}));
 function minnsBarn(){
   const s = barnNamn();
-  S.names.forEach((n,i) => { if (ararNamn(n)) return; if (arBarn(i)) s.add(norm(n)); else s.delete(norm(n)); });
-  lsSet('fk-barnnamn', [...s]);
+  S.names.forEach((n,i) => { if (ararNamn(n)) return; s[norm(n)] = alder(i); });
+  lsSet('fk-barnalder', s);
 }
 function fresh(names, rundor, barn){
   const nm = (names || (D.spelare.length >= MIN_SPELARE ? D.spelare : DEF)).slice(0, MAX_SPELARE), n = nm.length;
@@ -1035,7 +1050,7 @@ function fresh(names, rundor, barn){
   return { v:3, id:uid(), t:0, variant:lsGet('fk-variant', 'tur') === 'snabb' ? 'snabb' : 'tur', game:buildGame(nR), screen:'setup', names:nm, scores:nollor(n, 0),
     rf:nollor(n, () => [0,0]), turn:0, round:0, used:nollor(nR, () => []), dbl:nollor(nR, pickDoubles), open:null,
     bets:nollor(n, 0), fres:nollor(n, null), adjust:false,
-    barn:nm.map((x,i) => barn ? !!barn[i] : (!ararNamn(x) && bn.has(norm(x)))), barnAnv:[] };
+    barn:nm.map((x,i) => barn ? alderAv(barn[i]) : ararNamn(x) ? 0 : alderAv(bn[norm(x)])), barnAnv:[] };
 }
 function migreraSpel(g){
   /* Ett pågående spel från version 1.2–1.3 får nya id och de fält som saknas. */
@@ -1289,7 +1304,7 @@ async function pull(){
   saveD();
   /* Ett spel som fortsatt på en annan enhet tas över. */
   if (d.spel && d.spel.v === 3 && (d.spelT || 0) > (S.t || 0)) { S = utanFinal(d.spel); saveS(); UNDO = []; lsSet('fk-angra', UNDO); toast('Spelet hämtades från Homey'); }
-  else if (S.screen === 'setup' && D.spelare.length >= MIN_SPELARE && S.names.every(ararNamn)) { S.names = D.spelare.slice(0, MAX_SPELARE); const bn = barnNamn(); S.barn = S.names.map(n => bn.has(norm(n))); saveS(); }
+  else if (S.screen === 'setup' && D.spelare.length >= MIN_SPELARE && S.names.every(ararNamn)) { S.names = D.spelare.slice(0, MAX_SPELARE); const bn = barnNamn(); S.barn = S.names.map(n => alderAv(bn[norm(n)])); saveS(); }
   sattStatus('ok');
   render(true);
   flush();
@@ -1374,18 +1389,26 @@ function lagaKategorier(){
 }
 /* Kategorierna med minst ospelade barnfrågor först. */
 const barnIKat = k => barnPool().filter(f => samma(f.tema, k.t));
-const barnOspeladeIKat = k => barnIKat(k).filter(f => !arSpelad(f.id)).length;
-const barnFattiga = n => kategorier().sort((a,b) => barnOspeladeIKat(a) - barnOspeladeIKat(b) || a.t.localeCompare(b.t, 'sv')).slice(0, n).map(k => k.t);
+const barnOspeladeIKat = (k, g) => barnIKat(k).filter(f => barnPassar(f, g) && !arSpelad(f.id)).length;
+const barnFattiga = (n, g) => kategorier().sort((a,b) => barnOspeladeIKat(a, g) - barnOspeladeIKat(b, g) || a.t.localeCompare(b.t, 'sv')).slice(0, n).map(k => k.t);
 /* teman: kategorierna barnfrågorna ska höra till. Tom lista = allmänna barnfrågor. */
-function byggBarnPrompt(antal, teman){
+/* Vad som är lagom i varje åldersgrupp, till Gemini. */
+const BARNSTIL = [
+  'Frågorna ska vara mycket enkla och korta, en mening. Tänk färger, djurläten, kroppen, mat och saker hemma. Svaret ska vara ett ord som en treåring säger varje dag.',
+  'Frågorna ska vara enkla och korta, en mening. Svaret ska vara ett eller två ord som en förskoleklassare kan.',
+  'Frågorna ska passa barn i ettan och tvåan: sådant de lär sig i skolan, läser om eller ser på. Inte babyfrågor om djurläten och färger. Svaret ska vara ett till tre ord.',
+  'Frågorna ska passa barn i trean och fyran: lagom kluriga, om skolämnen, natur, länder, böcker, filmer, spel och sport. Svaret ska vara ett till tre ord.',
+  'Frågorna ska passa barn i femman och sexan: riktiga frågesportsfrågor som utmanar men som många i klassen kan. Svaret ska vara ett till tre ord.'];
+function byggBarnPrompt(antal, teman, grupp){
   const finns = shuffle(barnPool().filter(f => !teman.length || teman.some(t => samma(t, f.tema))).map(f => f.q)).slice(0, 150);
   return [
-    `Skriv ${antal} frågor på svenska till barn som är 3–6 år gamla. En vuxen läser upp frågan högt och barnet svarar muntligt.`,
-    teman.length === 1 ? `Alla frågor ska höra till temat "${teman[0]}", men vara anpassade för små barn. Är temat svårt för barn, ta det inom temat som ett litet barn känner till (till exempel för "Sport": bollar, simma, cykla, åka skidor). Sätt "kategori" till "${teman[0]}".`
-      : teman.length ? `Fördela frågorna jämnt på dessa teman och anpassa dem för små barn: ${teman.join(', ')}. Är ett tema svårt för barn, ta det inom temat som ett litet barn känner till. Sätt "kategori" till temats namn exakt som det står.`
+    `Skriv ${antal} frågor på svenska till barn som är ${ALDRAR[grupp - 1]} gamla. En vuxen läser upp frågan högt och barnet svarar muntligt.`,
+    teman.length === 1 ? `Alla frågor ska höra till temat "${teman[0]}", men vara anpassade för åldern. Är temat svårt för barn, ta det inom temat som ett barn i den åldern känner till. Sätt "kategori" till "${teman[0]}".`
+      : teman.length ? `Fördela frågorna jämnt på dessa teman och anpassa dem för åldern: ${teman.join(', ')}. Är ett tema svårt för barn, ta det inom temat som ett barn i den åldern känner till. Sätt "kategori" till temats namn exakt som det står.`
+      : grupp > 2 ? 'Blanda ämnen som barn i den åldern tycker om. Sätt "kategori" till "Barnfrågor".'
       : 'Ämnen: djur och vad de säger, färger, former, kroppen, mat och frukt, årstider och väder, fordon, vardag hemma och på förskolan, siffror upp till 10, kända svenska barnfigurer (Pippi, Alfons, Pettson och Findus, Bamse, Babblarna, Emil med flera) och enkla sagor. Sätt "kategori" till "Barnfrågor".',
-    'Frågorna ska vara mycket enkla och korta, en mening. Svaret ska vara ett eller två ord som ett litet barn kan säga.',
-    'Inget skrämmande, inget våldsamt, inga lurfrågor, inga flervalsfrågor och inga frågor som kräver att barnet kan läsa eller klockan.',
+    BARNSTIL[grupp - 1],
+    'Inget skrämmande, inget våldsamt, inga lurfrågor, inga flervalsfrågor' + (grupp > 2 ? '.' : ' och inga frågor som kräver att barnet kan läsa eller klockan.'),
     'Varje fråga ska ha ett entydigt svar som en vuxen lätt kan bedöma.',
     'Till varje fråga: en kort och sann fakta som en vuxen kan berätta för barnet (en mening, högst 100 tecken, enkla ord).',
     finns.length ? 'Dessa frågor finns redan och får inte upprepas eller omformuleras:\n- ' + finns.join('\n- ') : '',
@@ -1432,8 +1455,9 @@ async function geminiSvar(nycklar, prompt){
 }
 /* vem: 'bada' (vuxna och barn), 'vuxna' eller 'barn'. Barnfrågorna hamnar i
    samma kategori som vuxenfrågorna, så ett barn får en fråga i rutans kategori. */
-async function genereraFragor(kat, antal, mal, vem){
+async function genereraFragor(kat, antal, mal, vem, grupp){
   if (GEN.kor) return;
+  grupp = grupp || 2;
   vem = vem || 'vuxna';
   GEN = { kor:true, text:'Hämtar nyckeln…', nya:[] }; render(true);
   const kanda = new Set(allaVuxna().concat(allaBarn()).map(f => f.id.slice(2)).concat([...D.slangda].map(id => id.slice(2))));
@@ -1456,16 +1480,16 @@ async function genereraFragor(kat, antal, mal, vem){
       if (!vuxna.length) throw new Error('Alla frågor Gemini föreslog fanns redan eller gick inte att läsa. Försök igen.');
     }
     if (vem !== 'vuxna') {
-      const teman = kat ? [kat] : mal ? mal : vem === 'bada' ? [...new Set(vuxna.map(f => f.kat))] : barnFattiga(Math.max(1, Math.ceil(antal / 5)));
+      const teman = kat ? [kat] : mal ? mal : vem === 'bada' ? [...new Set(vuxna.map(f => f.kat))] : barnFattiga(Math.max(1, Math.ceil(antal / 5)), grupp);
       const nB = vem === 'barn' ? antal : Math.max(5, Math.round(antal / 2));
       GEN.text = (vuxna.length ? vuxna.length + ' frågor klara. ' : '') + 'Skriver barnfrågor…'; render(true);
       try {
-        const text = await geminiSvar(nycklar, byggBarnPrompt(nB, teman));
+        const text = await geminiSvar(nycklar, byggBarnPrompt(nB, teman, grupp));
         for (const f of tolkaFragor(text, { kat:teman.length === 1 ? teman[0] : BARNKAT, niva:1 })) {
           const h = hash(f.q); if (kanda.has(h) || finnsBarn.some(x => sammaSak(x, f))) continue; kanda.add(h); finnsBarn.push(f);
           const tema = teman.find(t => samma(t, f.kat)) || (teman.length === 1 ? teman[0] : '');
           const befintlig = tema && kategorier().find(k => samma(k.t, tema));
-          barn.push(Object.assign({ id:'e-' + h, at:Date.now() }, f, { kat:barnKatFor(befintlig ? befintlig.t : tema), niva:1 }));
+          barn.push(Object.assign({ id:'e-' + h, at:Date.now() }, f, { kat:barnKatFor(befintlig ? befintlig.t : tema), niva:grupp }));
         }
       } catch(e) { if (vem === 'barn') throw e; barnFel = e.message; }
       if (vem === 'barn' && !barn.length) throw new Error('Alla barnfrågor Gemini föreslog fanns redan eller gick inte att läsa. Försök igen.');
@@ -1688,6 +1712,11 @@ function tryckMin(){
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#minknapp')) { e.preventDefault(); tryckMin(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'minknapp' && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tryckMin(); } });
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#minknapp')) e.preventDefault(); });
+document.addEventListener('change', e => {
+  const m = /^alder(\d)$/.exec(e.target.id || ''); if (!m || S.screen !== 'setup') return;
+  lasNamn(); S.barn = S.names.map((n, i) => i === +m[1] ? alderAv(e.target.value) : alder(i)); minnsBarn(); saveS(); render();
+  const f = document.getElementById(e.target.id); if (f) f.focus();
+});
 document.addEventListener('change', e => { if (e.target.id !== 'minval') return; if (S.screen === 'setup') lasNamn(); sattMig(e.target.value === '' ? null : +e.target.value); render(true); });
 /* ----- Snabbast på knappen utan tv -----
    Den här enheten (gärna en padda) styr spelet. De andra skannar QR-koden och får frågan och
@@ -1940,7 +1969,7 @@ function seatsHTML(highlight){
   return `<section class="seats" aria-label="Poängställning">${S.names.map((n,i)=>`
     <div class="seat${highlight && i===ans() ? ' active' : ''}${fragar(i) ? ' asking' : ''}">
       <span class="lbl">${fragar(i) ? 'Frågar' : highlight && i===ans() ? (snabbt() && !S.open ? 'Väljer' : 'Svarar') : ''}</span>
-      <span class="nm">${figHTML(i)}${esc(n)}${arBarn(i) ? '<small class="btag">Barn</small>' : ''}</span>
+      <span class="nm">${figHTML(i)}${esc(n)}${arBarn(i) ? `<small class="btag">${alder(i)} år</small>` : ''}</span>
       <span class="sc${S.scores[i]<0?' neg':''}">${S.scores[i]}${highlight && jokerPa() ? `<span class="jchip${jokerKvar(i) ? '' : ' slut'}" title="${jokerKvar(i) ? 'Jokern finns kvar' : 'Jokern är använd'}">J</span>` : ''}</span>
       ${S.adjust ? `<div class="adj"><button data-act="adj" data-p="${i}" data-d="-100">−100</button><button data-act="adj" data-p="${i}" data-d="100">+100</button></div>` : ''}
     </div>`).join('')}</section>`;
@@ -1956,11 +1985,11 @@ function setupHTML(){
   const egna = pool().filter(f => f.id.startsWith('e-')).length;
   return `<section class="panel">
     <h2>Vilka är med och spelar?</h2>
-    <p class="note">${snabbt() ? 'Skriv in alla som är med.' : tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'}${snabbt() ? ' Barnfrågor kommer bara när ni turas om.' : ' Tryck <b>Barn</b> för barn i åldern 3–6 år.'}</p>
+    <p class="note">${snabbt() ? 'Skriv in alla som är med.' : tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'}${snabbt() ? ' Barnfrågor kommer bara när ni turas om.' : ' Är ett barn med? Byt <b>Vuxen</b> till barnets ålder, så får barnet frågor som passar.'}</p>
     <ol class="order">${S.names.map((n,i)=>`<li class="orow">
       ${visaFigurer() ? `<button class="figbtn${FIGVAL === i ? ' on' : ''}" data-act="figur" data-p="${i}" aria-expanded="${FIGVAL === i}" aria-label="Välj figur för spelare ${i+1}">${figHTML(i)}</button>` : `<label class="onr" for="p${i}">${i+1}</label>`}
       <input id="p${i}" value="${ararNamn(n) ? '' : esc(n)}" placeholder="Spelare ${i+1}" maxlength="18" autocomplete="off" list="kanda" aria-label="Spelare ${i+1}">
-      <button class="obtn barnbtn${arBarn(i) ? ' on' : ''}" data-act="pbarn" data-p="${i}" aria-pressed="${arBarn(i)}" title="Barn 3–6 år får barnfrågor">Barn</button>
+      <select class="obtn barnbtn${arBarn(i) ? ' on' : ''}" id="alder${i}" aria-label="Ålder på ${esc(namnPa(i))}">${[0].concat(BARNALDER).map(a => `<option value="${a}"${a === alder(i) ? ' selected' : ''}>${a ? a + ' år' : 'Vuxen'}</option>`).join('')}</select>
       <button class="obtn" data-act="pupp" data-p="${i}" ${i===0?'disabled':''} aria-label="Flytta upp ${esc(n)}">↑</button>
       <button class="obtn" data-act="pned" data-p="${i}" ${i===S.names.length-1?'disabled':''} aria-label="Flytta ned ${esc(n)}">↓</button>
       <button class="obtn" data-act="pbort" data-p="${i}" ${S.names.length<=MIN_SPELARE?'disabled':''} aria-label="Ta bort ${esc(n)}">✕</button>
@@ -1995,7 +2024,7 @@ function setupHTML(){
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
       ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> fyra rutor per omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
-        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en enkel barnfråga i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
+        return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
     </ul>
     <p class="note">Frågebanken: <b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade${egna ? `, varav ${egna} egna` : ''}. Varje spel drar ${antalRundor() * 30} nya.${S.game.recycled ? ' Alla frågor hade använts, så banken har börjat om.' : ''}</p>
@@ -2083,7 +2112,7 @@ function modalHTML(){
   const o = S.open; if (!o) return '';
   const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
   const pHTML = o.bild ? `<span class="bildp">${pts}</span>` : pts;
-  const meta = `<div class="qmeta"><span>${o.barn && !o.bild ? `<span class="btag stor">Barnfråga</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
+  const meta = `<div class="qmeta"><span>${o.barn && !o.bild ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
     <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body;
@@ -2172,7 +2201,7 @@ function bankHTML(){
   return `<section class="panel"><h2>Frågebanken</h2>
     <p class="note"><b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade · ${pool().length - egna} inbyggda, ${egna} egna · ${D.slangda.size} slängda · ${kats.length} kategorier</p>
     ${lika ? `<p class="note">${lika === 1 ? 'En fråga är dold' : lika + ' frågor är dolda'}, för att samma fråga redan finns med andra ord eller för att svaret var fel.</p>` : ''}
-    <p class="note">Barnfrågor (3–6 år): <b>${barnOspelade()}</b> av ${barnPool().length} ospelade. Ett barn får en barnfråga i rutans kategori.${(() => { const utan = kats.filter(k => !barnIKat(k).length); return utan.length ? ` <b>Utan barnfrågor:</b> ${esc(utan.map(k => k.t).join(', '))}. Välj kategorin och Bara barn för att skapa.` : ''; })()}</p>
+    <p class="note">Barnfrågor: <b>${barnOspelade()}</b> av ${barnPool().length} ospelade (${ALDRAR.map((t, i) => `${t}: ${barnPool().filter(f => barnPassar(f, i + 1) && !arSpelad(f.id)).length}`).join(', ')}). Ett barn får en fråga för sin ålder, helst i rutans kategori.${(() => { const utan = kats.filter(k => !barnIKat(k).length); return utan.length ? ` <b>Utan barnfrågor:</b> ${esc(utan.map(k => k.t).join(', '))}. Välj kategorin och Bara barn för att skapa.` : ''; })()}</p>
     <div class="split">
       <div class="panel" style="padding:16px;gap:12px">
         <h3>Skapa fler frågor</h3>
@@ -2183,8 +2212,10 @@ function bankHTML(){
           <label class="field" for="gen-antal">Antal
             <select id="gen-antal"><option>10</option><option selected>20</option><option>30</option></select></label>
           <label class="field" for="gen-vem">Frågor för
-            <select id="gen-vem"><option value="bada" selected>Vuxna och barn</option><option value="vuxna">Bara vuxna</option><option value="barn">Bara barn (3–6 år)</option></select>
+            <select id="gen-vem"><option value="bada" selected>Vuxna och barn</option><option value="vuxna">Bara vuxna</option><option value="barn">Bara barn</option></select>
             <small>Vuxna och barn ger också hälften så många barnfrågor i samma kategorier. Bara barn med Blandat fyller på de kategorier som har minst barnfrågor.</small></label>
+          <label class="field" for="gen-alder">Barnens ålder
+            <select id="gen-alder">${ALDRAR.map((t, i) => `<option value="${i + 1}"${i + 1 === gruppFor(alderAv((S.barn || []).find(b => b)) || 5) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         </div>
         <label class="check" for="gen-fyll"><input type="checkbox" id="gen-fyll"><span>Fyll bara på tomma eller nästan slut kategorier</span>
           <small>${(() => { const l = lagaKategorier(); return l.length ? 'Just nu: ' + l.slice(0, 6).map(k => `${esc(k.t)} (${ospelade(k)})`).join(', ') + (l.length > 6 ? ' …' : '') : 'Alla kategorier har minst 10 ospelade just nu.'; })()}</small></label>
@@ -2438,13 +2469,13 @@ function tryck(el){
     case 'gen': {
       const kat = document.getElementById('gen-ny').value.trim() || document.getElementById('gen-kat').value;
       const antal = +document.getElementById('gen-antal').value || 20;
-      const vem = document.getElementById('gen-vem').value || 'bada';
+      const vem = document.getElementById('gen-vem').value || 'bada', grupp = +document.getElementById('gen-alder').value || 2;
       if (!kat && vem !== 'barn' && document.getElementById('gen-fyll').checked) {
         const mal = lagaKategorier().slice(0, Math.max(1, Math.floor(antal / 5))).map(k => k.t);
         if (!mal.length) { GEN = { kor:false, text:'Alla kategorier har minst 10 ospelade frågor, så det finns inget att fylla på.', nya:[] }; render(true); return; }
-        genereraFragor('', antal, mal, vem); return;
+        genereraFragor('', antal, mal, vem, grupp); return;
       }
-      genereraFragor(kat, antal, null, vem); return; }
+      genereraFragor(kat, antal, null, vem, grupp); return; }
     case 'tabortkat': {
       const namn = el.dataset.k;
       if (confirmArm !== 'tabortkat:' + namn) { arm('tabortkat:' + namn); render(true); return; }
@@ -2492,21 +2523,19 @@ function tryck(el){
       lasNamn(); S.fig = S.names.map((n, i) => figurFor(i));
       S.fig[p] = act === 'figtyp' ? { f:+el.dataset.f, c:S.fig[p].c } : { f:S.fig[p].f, c:+el.dataset.c };
       minnsFigurer(); saveS(); render(); return; }
-    case 'pupp': case 'pned': case 'pbort': case 'pny': case 'pblanda': case 'pbarn': {
+    case 'pupp': case 'pned': case 'pbort': case 'pny': case 'pblanda': {
       if (S.screen !== 'setup') return;
       lasNamn();
       /* Namn och barnmarkering flyttas ihop. */
-      const jag = minSpelare(), nm = S.names.map((n,i) => ({ n, b:arBarn(i), g:figurFor(i), jag:i === jag }));
+      const jag = minSpelare(), nm = S.names.map((n,i) => ({ n, b:alder(i), g:figurFor(i), jag:i === jag }));
       FIGVAL = null;
       if (act === 'pupp' && p > 0) [nm[p-1], nm[p]] = [nm[p], nm[p-1]];
       if (act === 'pned' && p < nm.length-1) [nm[p+1], nm[p]] = [nm[p], nm[p+1]];
       if (act === 'pbort' && nm.length > MIN_SPELARE) nm.splice(p, 1);
-      if (act === 'pny' && nm.length < MAX_SPELARE) { const t = new Set(nm.map(x => x.g.f)), f = FIGURER.findIndex((x, i) => !t.has(i)); nm.push({ n:'', b:false, g:{ f:f < 0 ? 0 : f, c:nm.length % FIGFARGER.length } }); }
+      if (act === 'pny' && nm.length < MAX_SPELARE) { const t = new Set(nm.map(x => x.g.f)), f = FIGURER.findIndex((x, i) => !t.has(i)); nm.push({ n:'', b:0, g:{ f:f < 0 ? 0 : f, c:nm.length % FIGFARGER.length } }); }
       if (act === 'pblanda') shuffle(nm);
-      if (act === 'pbarn') nm[p].b = !nm[p].b;
       S.names = nm.map(x => x.n); S.barn = nm.map(x => x.b); S.fig = nm.map(x => x.g);
       if (jag >= 0) { const i = nm.findIndex(x => x.jag); sattMig(i < 0 ? null : i); }
-      if (act === 'pbarn') minnsBarn();
       const fokus = act === 'pny' ? 'p' + (nm.length-1) : (act === 'pupp' || act === 'pned') ? 'p' + (act === 'pupp' ? p-1 : p+1) : null;
       saveS(); render();
       if (fokus) { const f = document.getElementById(fokus); if (f) f.focus(); }
@@ -2520,7 +2549,7 @@ function tryck(el){
       lasNamn();
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
-        S.barn = S.names.map((x,i) => arBarn(i)); S.barnAnv = []; S.rad = nollor(n, 0); S.fig = S.names.map((x,i) => figurFor(i)); }
+        S.barn = S.names.map((x,i) => alder(i)); S.barnAnv = []; S.rad = nollor(n, 0); S.fig = S.names.map((x,i) => figurFor(i)); }
       FIGVAL = null; forstaTur();
       minnsBarn(); minnsFigurer();
       D.spelare = S.names.slice(); saveD(); enq('PUT', '/spelare', { namn:S.names }, 'spelare');

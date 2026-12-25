@@ -4,9 +4,9 @@ Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3�
 
 ## Var saker finns
 - **Live:** https://mwennberg8.github.io/spel/ (repo `mwennberg8/spel`, branch `main`, GitHub Pages).
-- **Aktuell version:** 2.17.1 (samma ämne får ha många frågor, men samma faktum bara en; sedan 2.17.0 `fragor.js` med 462 nya vuxenfrågor, 78 barnfrågor och grupper för samma fråga i olika formuleringar; sedan 2.16.0 ingen stöld när något barn är med, svaret visas med ett tryck; sedan 2.15.0 den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
+- **Aktuell version:** 2.19.0 (barnens ålder väljs per barn, 3–12 år; sedan 2.18.0 Snabbast på knappen med en padda som huvudenhet utan tv, och bildfrågor bara i den varianten; sedan 2.17.1 samma ämne får ha många frågor, men samma faktum bara en; sedan 2.17.0 `fragor.js` med 462 nya vuxenfrågor, 78 barnfrågor och grupper för samma fråga i olika formuleringar; sedan 2.16.0 ingen stöld när något barn är med, svaret visas med ett tryck; sedan 2.15.0 den som styr har en egen knapp i Snabbast på knappen, via tv:n som alla andra; sedan 2.14.0 spelvarianten Snabbast på knappen, egna figurer, drama om poängen, överraskningsrutor och bildfrågor; sedan 2.13.0 tv:ns fjärrkontroll, jokern ger halva svaret, ingen final, vem som frågar syns inte med tv; svaret kräver två tryck sedan 2.12.0; ljudeffekter sedan 2.11.0; tv-stöd sedan 2.10.0, se `tv/README.md`). Versionen syns i foten (`APP_VERSION` i index.html).
 - **Källkod:** `index.html` i repot är nu enda källan. Den tidigare uppdelningen (`src/head.html`, `src/app.js`, `bank.js`, `bygg.sh`) och den gamla testsviten (163 tester) fanns bara i en container som har försvunnit. Redigera index.html direkt.
-- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.17.1`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
+- **Övriga filer i repot:** `fragekampen.webmanifest` (`"id": "/spel/"`, scope/start_url `./`), `sw.js` (fast cache `fragekampen-2.19.0`, network-first, rör bara egna filer), ikoner (192/512/maskable/apple-touch). `manifest.webmanifest` är en gammal rest.
 - **Homey-appen `com.mawe.fragekampen` v1.1.0:** källkoden finns inte i GitHub. Markus har `fragekampen-homey-app-1.1.0.zip`. Ladda upp zippen om appen ska ändras. Installeras med `homey app install`, valideras med `homey app validate --level publish`.
 - **Artifact-variant** (utan manifest/SW, för förhandsvisning): claude.ai/artifact/7ySHDNdKyAi5oJ6FdVgsNt. Den byggs från index.html genom att ta bort `<!doctype>`/`<html>`/`<head>` och meta/link-raderna.
 
@@ -26,8 +26,8 @@ Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3�
 - **Frågebank:**
   - `BANK`: 26 kategorier × 10 frågor, `[nivå, fråga, svar, fakta]`. **De första 18 kategorierna måste ligga kvar i samma ordning**, eftersom de gamla LEG-id:na bygger på index.
   - `FINALS`: 9 gamla finalfrågor, används inte längre men ger id:n.
-  - `BARN`: 157 frågor, `[fråga, svar, kategori]`, minst 5 per kategori.
-  - `fragor.js` (2.17.0, laddas före index.html:s egen kod): `NYA` (467 frågor i 38 kategorier, varav 5 nya och 7 som förut bara fanns som egna), `NYA_BARN` (78), `LIKA` och `BORT`. **Nya frågor läggs här**, inte i `BANK`. Ändra aldrig texten på en fråga som är ute, då får den nytt id.
+  - `BARN`: 157 frågor, `[fråga, svar, kategori, åldersgrupp]`. Grupperna (`ALDRAR`): 1 = 3–4 år, 2 = 5–6, 3 = 7–8, 4 = 9–10, 5 = 11–12. Gruppen blir frågans `niva`.
+  - `fragor.js` (2.17.0, laddas före index.html:s egen kod): `NYA` (467 frågor i 38 kategorier, varav 5 nya och 7 som förut bara fanns som egna), `NYA_BARN` (296), `LIKA` och `BORT`. **Nya frågor läggs här**, inte i `BANK`. Ändra aldrig texten på en fråga som är ute, då får den nytt id.
   - **Samma fråga i olika formuleringar:** `LIKA` är grupper av id. `utanLika()` låter bara den första i gruppen vara med, `arSpelad()` räknar den som spelad om någon i gruppen är spelad, och slängs en är hela gruppen borta. `BORT` är frågor med fel svar. Inget ändras i Homey, så allt går att backa genom att ta bort raden. Använd `arSpelad(id)`, inte `D.spelade.has(id)`.
   - `sammaSak(a, b)` stoppar nya Gemini-frågor som frågar om samma faktum som en befintlig, även åt andra hållet, och prompten får alla redan använda svar i kategorin. **Markus regel (2026-12-25):** flera frågor om samma ämne är bra (Minecraft och monster, Minecraft och filmen), men inte "vilket företag gjorde Minecraft" och "vilket spel gjorde Mojang".
 - **Spelplanen** har 6 kategorier per omgång och 1–4 omgångar (val på startsidan). Ospelade frågor väljs först. Banken börjar om när den tar slut, men spelade final- och barnfrågor sparas.
@@ -40,16 +40,23 @@ Frågespel för 2–8 spelare runt bordet (familj/vänner, 34–65 år + barn 3�
   - Nyckel från Logic-variabeln `gemini_api_key` (och `_2`) i Homey, med en egen nyckel som reserv.
   - Modellkedja: `gemini-flash-latest` → `gemini-flash-lite-latest` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`.
   - Valet "Frågor för": Vuxna och barn (förval, ger hälften så många barnfrågor i samma kategori), Bara vuxna, Bara barn (med Blandat går de till kategorierna med minst barnfrågor).
-  - Egna barnfrågor sparas med `kat` = `"Barn · <Kategori>"`, eller `"Barnfrågor"` om de inte hör till någon kategori. Därför behövdes ingen ny Homey-app.
+  - Egna barnfrågor sparas med `kat` = `"Barn · <Kategori>"`, eller `"Barnfrågor"` om de inte hör till någon kategori. Därför behövdes ingen ny Homey-app. `niva` är åldersgruppen (2.19.0). Egna barnfrågor från före 2.19.0 har `niva` 1; de som passar 5–6 år står i `EGNA_5_6` i `fragor.js`.
 
 ## Funktioner som finns (2.9.0)
 Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet. "Redan fått – ny fråga". Byta kategori mitt i spelet. Ta bort kategori (tar även med kategorins barnfrågor). Dubbel. Stöld (halva poängen, minst 3 spelare) och Joker (byt fråga eller få hälften av bokstäverna i svaret, `ledtrad()`), båda med av/på i Inställningar. Ingen final sedan 2.13.0: flest poäng efter sista omgången vinner (`avsluta()`), med grattisskärm. Fakta och "Googla svaret" vid varje svar. Statistik. Antal spelare och deras ordning. Inställningar bakom kugghjulet (justera poäng, statistik, regler, jultema, Homey, Gemini-nyckel). Installationsknapp för PWA.
 
-**Barnläge:** en Barn-knapp per spelare, och namnet kommer ihåg att det är ett barn. När ett barn svarar visas en barnfråga i rutans kategori. Har alla i kategorin spelats tas en från ett tidigare spel, och först när kategorin är helt slut i spelet tas en annan kategori. Barnfrågor kan inte stjälas, barn stjäl inte vuxnas frågor.
+**Barnläge:** ålder väljs per spelare (Vuxen, 3–12 år). `S.barn[i]` är åldern, 0 = vuxen, och `true` från äldre spel räknas som 5. `fk-barnalder` minns åldern per namn. När ett barn svarar kommer en fråga ur barnets åldersgrupp, helst i rutans kategori. Har alla i kategorin spelats tas en från ett tidigare spel, sedan en annan kategori och sist närmaste åldersgrupp, hellre lättare. Barnfrågor kan inte stjälas, barn stjäl inte vuxnas frågor.
 
 **Roligare (2.14.0):** `S.spec` lottar specialrutor per omgång: tre överraskningar (sno, byt, sist) och fyra bildfrågor, aldrig på en dubbelruta. `S.fig` är spelarnas figurer, `S.rad` hur många rätt i rad. Allt går att stänga av i Inställningar (`regler()`).
 
-**Snabbast på knappen (2.14.0):** `S.variant === 'snabb'`. `S.open.snabb` är den som var först, `S.open.sparr` de som svarat fel. Ingen stöld, joker eller barnfråga i varianten. Utan tv trycker man på namnen i telefonen.
+**Snabbast på knappen (2.14.0):** `S.variant === 'snabb'`. `S.open.snabb` är den som var först, `S.open.sparr` de som svarat fel. Ingen stöld, joker eller barnfråga i varianten. Bildfrågor kommer bara i den här varianten (Markus 2026-12-25).
+
+**Snabbast på knappen utan tv (2.18.0):** en padda (eller vilken enhet som helst) styr, och de andra skannar QR-koden på startsidan. `knapp.html` visar frågan, bilden, klockan och knappen på varje telefon.
+- Allt går via Markus server på minidatorn i Gottskär, samma tjänst och Funnel-adress som Målarbokens utskrifter: `farg/server/skrivut.py` + `knapprum.py`. Rummen ligger bara i minnet. Adressen och nyckeln hämtas från Homey (`farg_utskrift_url`, `farg_utskrift_nyckel`) och sparas i `fk-nat`. Nyckeln behövs bara för att skapa rum.
+- Cron på minidatorn startar tjänsten med `python3 -I`, och därför lägger skrivut.py själv till sin mapp i `sys.path`. Ändras filerna måste de läggas in på minidatorn för hand.
+- Rättvisa: alla knappar tänds på samma klockslag (`oppnar`), varje tryck bär tiden då fingret nådde skärmen (`Nat.Klocka`), och servern väntar 0,25 s på de andra innan den sorterar.
+- `natLageData()` bygger telefonernas läge ur `tvLageData()`. Svaret skickas först när frågan är avgjord (`NATRES` eller `o.ingen`).
+- Når spelet inte servern trycker man på namnen i spelet, som förut.
 
 **Tv (2.10.0):** knappen Tv kopplar telefonen till Google TV-appen (`tv.apk`, källkod i `tv/app/`). Svaret syns först när man trycker Visa svaret (ett tryck sedan 2.16.0). Med tv på syns svaret då bara på telefonen (`S.open.sett`) och klockan går vidare. Allt om tv:n finns i `tv/README.md`.
 

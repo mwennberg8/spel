@@ -78,7 +78,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
     return typeof (await (await fetch(u + '&efter=-1', o)).json()).n === 'number' && (await (await fetch(u + '&nyckel=x', { ...o, method:'POST' })).json()).ok === false; }, TV), 'spelets egen knapp når servern enligt Chromes regler');
   await tryck('[data-act=pbort][data-p="5"]'); await tryck('[data-act=pbort][data-p="4"]');
   await tf.fill('#p0', 'Markus'); await tf.fill('#p1', 'Anna <b>'); await tf.fill('#p2', 'Lisa'); await tf.fill('#p3', 'Olle');
-  await tryck('[data-act=pbarn][data-p="3"]');
+  await tf.selectOption('#alder3', '4');
   await tills(() => senast().spelare.length === 4 && senast().spelare[1].n === 'Anna <b>', 'namnen');
   await bild(tv, 'tv-2-start'); await bild(tf, 'telefon-1-start');
   await tryck('[data-act=start]'); await tills_vy('plan');
