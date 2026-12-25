@@ -26,8 +26,8 @@ Tv:ns fjärrkontroll går åt andra hållet (tv-appen 1.1.0): tv-vyn lägger val
 
 Tv:n visar en QR-kod till `http://<tv-ip>:8765/?k=<knappkod>`. Knappkoden är en annan än spelets kod och kan bara trycka på knappen. Sidan är vanlig http på hemnätet, så den fungerar i alla webbläsare, även Safari på iPhone.
 
-- `GET /knapp?k=&s=<spelare>&efter=<n>` svarar när läget ändras, senast efter 10 sekunder: `{n, lage:{spelare, oppen, nyckel, forst, sparr, slut}}`. Varken frågan eller svaret finns med.
-- `POST /knapp?k=&s=&nyckel=` trycker. Servern godtar ett tryck per spelare och läge, och den som når servern först hamnar först i kön till telefonen (`act:'knapp'`), som bestämmer.
+- `GET /knapp?k=&s=<spelare>&efter=<n>` svarar när läget ändras, senast efter 10 sekunder: `{n, lage:{spelare, oppen, nyckel, fran, forst, ko, sparr, egen, svar, slut}}`. Frågan finns aldrig med. `svar` finns bara med medan den som svarar har svaret framme på sin telefon, och bara den telefonen visar det.
+- `POST /knapp?k=&s=&nyckel=` trycker. Servern godtar ett tryck per spelare och läge, och den som når servern först hamnar först i kön till telefonen (`act:'knapp'`), som bestämmer. Vad trycket betyder beror på läget, se `knappTryck()` i spelets index.html: först, i kön, visa svaret, eller rätt (plats 1) och fel (plats 0).
 - Tv-vyn lämnar läget till servern (`TvApp.knappar`), hämtar senaste `knapp.html` från webben (`TvApp.knappsida`) och bockar av de som är kopplade (`TvApp.kopplade`).
 - Den som styr spelet har sin knapp i spelet (2.15.0). Den lyssnar och trycker på samma `/knapp`, så att servern avgör vem som var först. Koden får spelet av tv-vyn (`villKnapp` i läget, svaret `act:'knappkod'` i `/fjarr`). Tryck åt någon som saknar telefon går samma väg.
 - `/fjarr` svarar med `"knapp":true`, så spelet vet om tv-appen är ny nog.
