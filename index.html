@@ -807,7 +807,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.22.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1699,13 +1699,18 @@ function tvKoppla(){
   TVK.pa = false; tvSpara(); TVS = 'av'; TVFEL = ''; TVRES = null; tvVaken(); render(true);
 }
 async function tvPost(lage, ms){
-  const ctl = tvCtl = new AbortController(), tid = setTimeout(() => ctl.abort(), ms);
+  const ctl = tvCtl = new AbortController(), tid = setTimeout(() => ctl.abort(), ms), start = performance.now();
+  const skicka = extra => fetch(`http://${TVK.ip}:${TVK.port}/lage?k=${encodeURIComponent(TVK.kod)}`, Object.assign({ method:'POST', cache:'no-store', signal:ctl.signal, body:JSON.stringify(lage) }, extra));
+  const rum = { targetAddressSpace: TVK.ip.startsWith('127.') ? 'loopback' : 'local' };
   try {
-    const r = await fetch(`http://${TVK.ip}:${TVK.port}/lage?k=${encodeURIComponent(TVK.kod)}`, {
-      method:'POST', cache:'no-store', signal:ctl.signal, body:JSON.stringify(lage),
-      targetAddressSpace: TVK.ip.startsWith('127.') ? 'loopback' : 'local' });
+    let r;
+    /* Med vpn kan Chrome räkna tv:n till ett annat nät än det utpekade och stoppa anropet
+       direkt. Adressen är ändå privat, så då räcker det att skicka utan att peka ut nätet. */
+    try { r = await skicka(rum); } catch(e) { if (ctl.signal.aborted || performance.now() - start > 1500) throw e; r = await skicka({}); }
     if (r.status === 403) throw felMed('kod', 'Koden stämmer inte. Skanna QR-koden på tv:n igen.');
     if (!r.ok) throw felMed('svar', 'Tv:n svarade ' + r.status);
+  } catch(e) {
+    e.tvNat = !e.kod; e.tvTid = Math.round(performance.now() - start); throw e;
   } finally { clearTimeout(tid); }
 }
 /* Ett anrop i taget. Ändras något under tiden skickas det nyaste läget direkt efter. */
@@ -1729,7 +1734,7 @@ async function tvSkicka(){
       tvMiss++;
       /* Ett enstaka missat anrop ska inte byta läge mitt i en fråga. */
       if (e.kod === 'kod' || TVS !== 'ok' || tvMiss >= 3) {
-        const nytt = e.kod === 'kod' ? e.message : await tvVarfor();
+        const nytt = e.kod === 'kod' ? e.message : await tvVarfor(e);
         if (till === TVK && tvPa() && (TVS !== 'fel' || TVFEL !== nytt)) { TVS = 'fel'; TVFEL = nytt; tvVaken(); render(true); }
       }
     }
@@ -1741,9 +1746,13 @@ async function tvSkicka(){
 async function tvBehorighet(){
   try { return (await navigator.permissions.query({ name:'local-network' })).state; } catch(e) { return ''; }
 }
-async function tvVarfor(){
-  if (await tvBehorighet() === 'denied') return 'Chrome får inte ansluta till enheter på det lokala nätverket. Tillåt det i webbplatsinställningarna för spelet och försök igen.';
-  return 'Tv:n svarar inte. Kolla att Frågekampen är öppen på tv:n och att telefonen är på samma wifi.';
+async function tvVarfor(e){
+  const lov = await tvBehorighet();
+  if (lov === 'denied') return 'Chrome får inte ansluta till enheter på det lokala nätverket. Tillåt det i webbplatsinställningarna för spelet och försök igen.';
+  if (e.kod === 'svar') return `${e.message}. Starta om Frågekampen på tv:n.`;
+  if (!e.tvNat) return `Något gick fel i spelet: ${e.message}`;
+  /* Sista raden är till för felsökning: hur anropet tog slut och hur lång tid det tog. */
+  return `Tv:n svarar inte. Kolla att Frågekampen är öppen på tv:n, att telefonen är på samma wifi och att ingen vpn är på. (${e.name === 'AbortError' ? 'inget svar' : 'stoppat'} efter ${e.tvTid} ms, behörighet: ${lov || 'okänd'})`;
 }
 /* ----- Min knapp i Snabbast på knappen -----
    Den som styr spelet har sin knapp här. Den tänds av tv-appens server och trycker mot den,
