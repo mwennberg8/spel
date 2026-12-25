@@ -136,7 +136,7 @@ kor(async () => {
   await tills(() => tf.evaluate(p => S.scores[0] === p, p2), 'bildens poäng'); kolla(p2 <= p1, 'nästa får poängen som gäller då (' + p2 + ')');
 
   console.log('Karta på telefonerna');
-  await tf.evaluate(() => { TVRES = null; FRAGEFOTO.set(curRound().cats[5].q[0][2], { fil:'pl-k-italien.webp', foto:'x', lic:'', sida:'https://x' }); render(); }); await h.tryck('#cell-5-0');
+  await tf.evaluate(() => { TVRES = null; const k = INBYGGDA.find(f => f.id === 'b-' + hash('plats k-italien')); Object.assign(curRound().cats[5], { t:'Världen' }); curRound().cats[5].q[0] = [k.q, k.a, k.id]; FRAGEFOTO.set(k.id, { fil:'pl-k-italien.webp', foto:'x', lic:'', sida:'https://x' }); render(); }); await h.tryck('#cell-5-0');
   for (const s of G) { await visar(s, 'Tryck!'); await tills(() => s.evaluate(() => { const f = document.getElementById('foto'); return !f.hidden && f.naturalWidth > 100; }), 'kartan'); kolla(await s.evaluate(() => document.getElementById('under').getBoundingClientRect().bottom <= innerHeight + 1), 'kartan, frågan och knappen ryms samtidigt'); }
   await h.bild(G[1], 'knapp-9-karta'); await h.bild(G[2], 'knapp-9-karta-liten'); await tf.evaluate(() => { S.open = null; S.used[S.round].push('5-0'); render(); });
 

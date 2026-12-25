@@ -88,6 +88,17 @@ kor(async () => {
   await tryck('#cell-2-0'); await tills(async () => /Överraskning/.test(await text(G[0])), 'överraskningen'); await tryck('[data-act=over]'); await tryck('[data-act=dblgo]');
   await tills(async () => await kn(G[0]) === 'Tryck!', 'frågan efter överraskningen');
 
+  console.log('Närmast vinner');
+  await tf.evaluate(() => { S.scores = [0, 0, 0]; S.open = null; S.used[S.round].push('2-0'); curRound().cats[5].t = 'Världen'; S.spec[S.round] = { '5-0':'narm' }; const f = NARMFRAGOR.find(x => /ekvatorn/.test(x.q)); lsSet('fk-media', NARMFRAGOR.filter(x => x !== f && x.kat === f.kat).map(x => x.id)); commit(); });
+  await tryck('#cell-5-0'); await Promise.all(G.map(s => s.locator('#narmtal').waitFor())); kolla(await G[0].evaluate(() => lage.spelare.length === 3) && !await tf.locator('#modal input').count(), 'alla skriver på sin telefon, och paddan visar inga fält');
+  kolla(!/4008/.test(await natlage()), 'svaret skickas inte ut'); await bild(G[0], 'padda-10-narmast'); await bild(tf, 'padda-10-paddan');
+  const t0 = Date.now(); await Promise.all(G.map(async (s, i) => { await s.fill('#narmtal', ['4500', '77', '3900'][i]); await s.click('#narmskicka'); }));
+  await tills(() => tf.evaluate(() => S.open && S.open.ingen), 'resultatet', 30000); console.log('  tre svar framme på', ((Date.now() - t0) / 1000).toFixed(1), 's');
+  kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(0)) && /Närmast: Lisa/.test(await tf.innerText('#modal')), 'närmast får poängen, och paddan visar resultatet');
+  await Promise.all(G.map(s => tills(async () => /Närmast: Lisa/.test(await text(s)) && /4.500 mil/.test(await text(s)), 'resultatet på telefonen'))); kolla(true, 'telefonerna visar allas svar'); await bild(G[2], 'padda-11-narmast-liten');
+  await tryck('[data-act=stang]'); kolla(await tf.evaluate(() => ans()) === 2, 'Lisa väljer nästa ruta');
+  await tf.evaluate(() => { S.open = null; S.scores = [0, 0, 0]; S.spec[S.round] = {}; commit(); }); await tryck('#cell-4-1'); await tills(async () => await kn(G[0]) === 'Tryck!', 'knappen igen');
+
   console.log('Någon saknar telefon, och ingen vet');
   await G[1].click('#byt'); await tills(() => tf.locator('.knapprad [data-act=knapp]').count().then(n => n === 1), 'namnet på paddan'); kolla(/Anna/.test(await tf.innerText('.knapprad')), 'bara den som saknar telefon står på paddan'); await bild(tf, 'padda-8-saknar');
   await tryck('.knapprad [data-act=knapp]'); await tills(() => tf.evaluate(() => S.open.snabb === 1), 'tryck åt Anna'); await h.visaSvar(); await tryck('[data-act=dres][data-v="0"]');

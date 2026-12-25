@@ -58,6 +58,10 @@ p{color:var(--muted)}
 .forst #knapp{width:min(56vw,26vh,260px);font-size:clamp(22px,7vw,34px)}
 .dom{gap:16px!important}
 @media (max-height:620px){ main{gap:8px;padding-top:10px;padding-bottom:10px} .medfraga{gap:10px!important} #fraga{padding:10px 14px;gap:5px} #foto{max-height:21vh} .medfraga #knapp{width:min(56vw,30vh);font-size:26px;padding:4%} #under{font-size:17px;min-height:44px} }
+.narm{width:100%;display:grid;gap:12px} .narm form{display:grid;gap:12px}
+.narm .rad{display:flex;align-items:center;gap:10px;justify-content:center} .narm input{flex:1 1 120px;min-width:0;max-width:260px;min-height:68px;font:800 32px var(--f-body);text-align:center;border-radius:16px;border:3px solid var(--brass);background:#fff;color:var(--mork);padding:4px 10px}
+.narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
+.narm p{text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere} .narm .mitt{font-family:var(--f-display);font-size:30px;font-weight:400}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
 </style>
@@ -66,7 +70,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -103,6 +107,36 @@ let lage = null, nr = -1, jag = null, tryckt = 0, kontakt = 'ny', fraga = null;
 try { jag = JSON.parse(localStorage.getItem('fk-knapp')); } catch(e) {}
 if (!jag || typeof jag.n !== 'string' || !(jag.i >= 0)) jag = null;
 const spara = () => { try { jag ? localStorage.setItem('fk-knapp', JSON.stringify(jag)) : localStorage.removeItem('fk-knapp'); } catch(e) {} };
+
+/* Närmast vinner. Servern kan bara föra vidare en plats 0–7, så talet skickas i flera tryck: först min
+   plats, och när spelet ger mig ordet (las) antalet siffror minus ett och siffrorna i åttabas.
+   Nyckeln byts efter varje tryck, så varje nyckel får ett tryck. Se narmTryck() i spelets index.html. */
+let gissning = null;      /* { fran, v } */
+let narmNyckel = '', narmNar = 0;
+const narmNu = () => jag && lage && !lage.res && lage.fraga && lage.fraga.narm || null;
+const narmTal = v => (n => n.enhet ? v.toLocaleString('sv-SE') + ' ' + n.enhet : String(v))(narmNu());
+function ritaNarm(){
+  const n = kontakt === 'ok' ? narmNu() : null; $('narm').hidden = !n; $('knapp').style.display = $('under').style.display = n ? 'none' : ''; if (!n) return;
+  if (gissning && gissning.fran !== lage.fran) gissning = null;
+  const framme = n.svarat.includes(jag.i), kvar = lage.spelare.map((s, i) => n.svarat.includes(i) ? '' : s.n).filter(Boolean);
+  $('narmform').hidden = framme || !!gissning; $('narmenhet').textContent = n.enhet || ''; $('narmtal').placeholder = n.enhet ? '' : 'årtal';
+  $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning ? narmTal(gissning.v) : 'Svaret är inne';
+  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : 'Närmast vinner. Ingen annan ser ditt svar.';
+  narmSkicka();
+}
+async function narmSkicka(){
+  const n = kontakt === 'ok' ? narmNu() : null; if (!n || !gissning || n.svarat.includes(jag.i) || n.las && n.las.i !== jag.i) return;
+  if (narmNyckel === lage.nyckel && Date.now() - narmNar < 1200) return;
+  narmNyckel = lage.nyckel; narmNar = Date.now();
+  const o = gissning.v.toString(8), s = n.las ? [o.length - 1, ...o].map(Number)[n.las.n] : jag.i;
+  if (s != null) try { await fetch(`/knapp?k=${encodeURIComponent(K)}&s=${s}&nyckel=${encodeURIComponent(lage.nyckel)}`, { method:'POST', cache:'no-store' }); } catch(e) {}
+}
+setInterval(narmSkicka, 400);
+$('narmtal').oninput = () => { const e = $('narmtal'), r = e.value.replace(/\D/g, '').slice(0, 7); if (r !== e.value) e.value = r; };
+$('narmform').onsubmit = e => {
+  e.preventDefault(); const r = $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
+  hallVaken(); gissning = { fran:lage.fran, v:+r }; $('narmtal').value = ''; $('narmtal').blur(); ritaNarm();
+};
 
 let vaken = null;
 function hallVaken(){ try { vaken = vaken || new NoSleep(); if (!vaken.isEnabled) Promise.resolve(vaken.enable()).catch(() => {}); } catch(e) {} }
@@ -160,14 +194,14 @@ function rita(){
   }
   $('svar').hidden = !(egen && kontakt === 'ok' && lage.svar); $('knapp').hidden = !$('svar').hidden;
   if (egen && lage.svar) { $('sv').textContent = lage.svar.a; $('fakta').textContent = lage.svar.fakta || ''; $('under').textContent = 'Svarade du rätt?'; }
-  ritaDom();
+  ritaDom(); ritaNarm();
 }
 /* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
    sig i kön under tiden. */
 const jagSvarar = () => !!(jag && lage && lage.forst === jag.i && (lage.oppen || lage.egen));
 const iKo = () => jag && lage && lage.forst != null ? (lage.ko || []).indexOf(jag.i) : -1;
 const sparrad = () => !!(jag && lage && (lage.sparr || []).includes(jag.i));
-const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
+const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && !(lage.fraga && lage.fraga.narm) && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
 const vanta = ms => new Promise(f => setTimeout(f, ms));
 /* Skickar ett tryck så länge det gäller. Har läget bytt nyckel under tiden skickas det igen. */
 async function skicka(plats, galler, t){
