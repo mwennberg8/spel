@@ -9,6 +9,8 @@ kor(async () => {
   assert.deepEqual(await tf.evaluate(() => S.barn), [0, 3, 8]); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'startsidan ryms på 360 px');
   await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => S.barn), [0, 8, 3]); kolla(true, 'åldern följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]');
   assert.deepEqual(await tf.evaluate(() => fresh(['Olle', 'Markus', 'Ella', 'Ny']).barn), [8, 0, 3, 0]); kolla(true, 'åldern är kopplad till namnet till nästa spel');
+  kolla(!await tf.locator('.rules').count(), 'reglerna är dolda från början'); await tf.fill('#p0', 'Marja'); await tryck('[data-act=visaregler]'); await bild(tf, 'regler-2');
+  kolla(/Dubbel/.test(await tf.innerText('.rules')) && await tf.innerText('[data-act=visaregler]') === 'Dölj regler' && await tf.inputValue('#p0') === 'Marja', 'Visa regler visar dem, och namnen ligger kvar'); await tryck('[data-act=visaregler]'); kolla(!await tf.locator('.rules').count(), 'och går att dölja igen');
   const r = await tf.evaluate(() => {
     const ut = {}, alla = new Map(allaBarn().map(f => [f.id, f])), teman = kategorier().map(k => k.t);
     ut.grupper = BARNALDER.map(gruppFor).join('');
