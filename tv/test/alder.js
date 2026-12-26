@@ -7,6 +7,16 @@ kor(async () => {
   kolla(await tf.evaluate(() => alder(1)) === 5 && await tf.inputValue('#alder1') === '5', 'ett barn från förut räknas som fem år');
   await tf.selectOption('#alder1', '3'); await tf.selectOption('#alder2', '8'); await bild(tf, 'alder-1-start');
   assert.deepEqual(await tf.evaluate(() => S.barn), [0, 3, 8]); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'startsidan ryms på 360 px');
+  /* Svar från Homey, tv:n eller telefonerna medan väljaren är öppen får inte rita om den. */
+  const bytt = () => tf.evaluate(() => window.sel !== document.getElementById('alder2'));
+  await tf.evaluate(() => { window.sel = document.getElementById('alder2'); }); await tf.tap('#alder2');
+  await tf.evaluate(() => { render(true); VISAREGLER = true; render(true); });
+  kolla(!await bytt() && !await tf.locator('.rules').count(), 'en öppen väljare ritas inte om av något i bakgrunden');
+  await tf.selectOption('#alder2', '9'); await tills(bytt, 'omritning efter valet');
+  kolla(await tf.evaluate(() => S.barn[2]) === 9 && await tf.locator('.rules').count() === 1, 'valet sparas och det som väntade ritas efteråt');
+  await tf.evaluate(() => { VISAREGLER = false; render(); window.sel = document.getElementById('alder2'); }); await tf.tap('#alder2'); await tf.evaluate(() => render(true)); kolla(!await bytt(), 'andra gången också');
+  await tf.evaluate(() => document.querySelector('h2').dispatchEvent(new MouseEvent('mousedown', { bubbles:true }))); await tills(bytt, 'omritning när väljaren stängs utan val');
+  kolla(await tf.evaluate(() => !VALJARE && S.barn[2] === 9), 'stängs den utan val ritas sidan ändå om'); await tf.selectOption('#alder2', '8');
   await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => S.barn), [0, 8, 3]); kolla(true, 'åldern följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]');
   assert.deepEqual(await tf.evaluate(() => fresh(['Olle', 'Markus', 'Ella', 'Ny']).barn), [8, 0, 3, 0]); kolla(true, 'åldern är kopplad till namnet till nästa spel');
   kolla(!await tf.locator('.rules').count(), 'reglerna är dolda från början'); await tf.fill('#p0', 'Marja'); await tryck('[data-act=visaregler]'); await bild(tf, 'regler-2');

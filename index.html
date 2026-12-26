@@ -823,7 +823,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.27.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2723,7 +2723,36 @@ function undoHTML(){
 }
 
 let lastOpenKey = null;
+/* Medan en väljare (select) är öppen får inget i bakgrunden rita om den, för då stängs den.
+   Det gäller svar från Homey, tv:n och telefonerna. Omritningen väntar tills väljaren är stängd.
+   Webbläsaren säger inte till när man stänger utan att välja, så det märks med :open där det
+   finns, annars vid nästa tryck på sidan eller efter en minut. */
+let VALJARE = null, valjVantar = false;
+const kanOpen = !!(window.CSS && CSS.supports && CSS.supports('selector(:open)'));
+function valjOppnad(el){
+  if (VALJARE) clearInterval(VALJARE.koll);
+  const v = VALJARE = { el, tid:Date.now(), sedd:false };
+  v.koll = setInterval(() => {
+    const oppen = kanOpen && el.matches(':open'); if (oppen) v.sedd = true;
+    if (!el.isConnected || (v.sedd && !oppen) || Date.now() - v.tid > 60000) valjStangd();
+  }, 300);
+}
+function valjStangd(){
+  if (!VALJARE) return;
+  clearInterval(VALJARE.koll); VALJARE = null;
+  /* Lite senare, så att trycket som stängde väljaren hinner fram till sin knapp. */
+  if (valjVantar) setTimeout(() => { if (valjVantar && !VALJARE) render(true); }, 400);
+}
+document.addEventListener('mousedown', e => { const el = e.target.closest && e.target.closest('#main select'); if (el && !el.disabled) valjOppnad(el); else valjStangd(); }, true);
+document.addEventListener('keydown', e => { if (e.target.matches && e.target.matches('#main select') && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) valjOppnad(e.target); }, true);
+document.addEventListener('change', e => { if (VALJARE && e.target === VALJARE.el) valjStangd(); }, true);
 function render(bevaraFalt){
+  const hall = !!(bevaraFalt && VALJARE && VALJARE.el.isConnected);
+  valjVantar = hall;
+  if (!hall) { valjStangd(); ritaMain(bevaraFalt); }
+  ritaResten();
+}
+function ritaMain(bevaraFalt){
   const fokus = bevaraFalt && document.activeElement && document.activeElement.id;
   const falt = {};
   if (bevaraFalt) document.querySelectorAll('#main input, #main select').forEach(e => { falt[e.id] = e.type === 'checkbox' ? { kryss:e.checked } : e.value; });
@@ -2732,6 +2761,8 @@ function render(bevaraFalt){
     : ({ setup:setupHTML, board:boardHTML, end:endHTML })[S.screen]();
   for (const id in falt) { const e = document.getElementById(id); if (!e || e.type === 'password') continue; if (e.type === 'checkbox') e.checked = falt[id].kryss; else e.value = falt[id]; }
   if (fokus) { const e = document.getElementById(fokus); if (e) e.focus(); }
+}
+function ritaResten(){
   document.getElementById('tools').innerHTML = toolsHTML();
   julTema();
   if (BYTKAT != null && (VIEW || S.screen !== 'board' || S.open)) BYTKAT = null;
