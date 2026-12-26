@@ -21,7 +21,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 727 + 36 + r.foton[0] && r.barn === 453 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 1229 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   kolla(!r.trasiga.length, 'alla har nivå, svar och fakta ' + r.trasiga);
   kolla(!r.avslojar.length, 'ingen fråga avslöjar sitt svar ' + r.avslojar.join(' | '));

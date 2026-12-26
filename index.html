@@ -823,7 +823,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.26.0';
+const APP_VERSION = '2.27.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1040,7 +1040,7 @@ function valjFraga(fr, niva, tagna){
   return null;
 }
 const KLASSISKA = new Set(['Sverige runt','Mat & dryck','Sport','Natur & vetenskap','Världen','Historia','Ord & språk',
-  'Svenskt påhitt','Blandat','Djur','Rymden','Litteratur','Kroppen'].map(norm));
+  'Svenskt påhitt','Blandat','Djur','Rymden','Litteratur','Böcker','Kroppen'].map(norm));
 const MAX_KLASSISKA = 5;
 const arKlassisk = k => KLASSISKA.has(norm(k.t));
 function buildGame(antal){
