@@ -70,6 +70,12 @@ p{color:var(--muted)}
 .narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
 .narm p{text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere} .narm .mitt{font-family:var(--f-display);font-size:30px;font-weight:400}
 .narmlista{list-style:none;padding:0;display:grid;gap:6px;font-size:17px;font-weight:600} .narmlista li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:#ece2ca} .narmlista .vann{background:#bfe6c3;font-weight:800}
+#arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1.1;text-align:center;min-height:52px} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:52px;color:var(--muted)}
+.arrad{display:flex;align-items:center;gap:10px} .narm .arrad button{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;background:var(--felt-3);color:var(--ink);font-size:30px;line-height:1;touch-action:manipulation}
+.narm .arrad input{flex:1;min-width:0;max-width:none;min-height:52px;padding:0;border:0;background:none;accent-color:var(--brass);-webkit-appearance:none;appearance:none}
+#arlinje::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,var(--line) 2px 10%)} #arlinje::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
+#arlinje::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6} #arlinje::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6}
+.arskala{display:flex;justify-content:space-between;padding:0 62px;font-weight:800;font-size:16px;color:var(--muted)} .arskala i{font-style:normal}
 [hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none} #spel:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr auto} #kort{grid-row:1/3} #knapp{min-height:0} #kort{grid-row:1/4}
@@ -82,7 +88,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="kort" aria-live="polite"></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><button id="knapp"></button><p id="under" role="status"></p><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="kort" aria-live="polite"></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <script src="nat.js"></script>
 <script src="tv/bild.js"></script>
@@ -109,8 +115,9 @@ function ritaNarm(){
   if (gissning && gissning.fran !== lage.fran) gissning = null;
   const framme = n.svarat.includes(jag.i), kvar = lage.spelare.map((s, i) => n.svarat.includes(i) ? '' : s.n).filter(Boolean);
   $('narmform').hidden = framme || !!gissning; $('narmenhet').textContent = n.enhet || ''; $('narmtal').placeholder = n.enhet ? '' : 'årtal';
+  ritaAr(n);
   $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning ? narmTal(gissning.v) : 'Svaret är inne';
-  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : 'Närmast vinner. Ingen annan ser ditt svar.';
+  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : 'Närmast får poängen. Ingen annan ser ditt svar.';
   narmSkicka();
 }
 async function narmSkicka(){
@@ -120,10 +127,27 @@ async function narmSkicka(){
   const o = gissning.v.toString(8), s = n.las ? [o.length - 1, ...o].map(Number)[n.las.n] : jag.i;
   if (s != null) try { await Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${s}&nyckel=${encodeURIComponent(lage.nyckel)}&t=${klocka.nu()}`, { method:'POST' }, 4000); } catch(e) {}
 }
+/* Vilket år: tidslinjen sitter där talet annars skrivs. Året räknas först när man har rört linjen. */
+let ar = null;      /* { fran, v } */
+const arNu = n => ar && ar.fran === lage.fran ? ar.v : null;
+function ritaAr(n){
+  const linje = n.typ === 'ar', v = linje ? arNu(n) : null, e = $('arlinje'); $('arval').hidden = !linje; $('narmtal').parentNode.hidden = linje;
+  $('narmskicka').disabled = linje && v == null; if (!linje) return;
+  e.min = n.fran; e.max = n.till; const mitt = Math.round((n.fran + n.till) / 2); if (+e.value !== (v == null ? mitt : v)) e.value = v == null ? mitt : v;
+  $('arstort').textContent = v == null ? 'Dra till rätt år' : v; $('arstort').className = v == null ? 'tom' : ''; $('arfran').textContent = n.fran; $('armitt').textContent = mitt; $('artill').textContent = n.till;
+}
+function sattAr(v){ const n = narmNu(); if (!n || n.typ !== 'ar') return; ar = { fran:lage.fran, v:Math.min(n.till, Math.max(n.fran, v)) }; ritaAr(n); }
+$('arlinje').oninput = () => sattAr(+$('arlinje').value);
+/* Plus och minus flyttar ett år, och fortsätter så länge man håller. */
+for (const [id, d] of [['arminus', -1], ['arplus', 1]]) {
+  let t = 0; const steg = () => sattAr(+$('arlinje').value + d), slut = () => { clearTimeout(t); t = 0; };
+  $(id).onpointerdown = () => { slut(); steg(); const mer = () => { steg(); t = setTimeout(mer, 70); }; t = setTimeout(mer, 450); };
+  $(id).onpointerup = $(id).onpointerleave = $(id).onpointercancel = slut; $(id).onclick = e => { if (!e.detail) steg(); };      /* tangentbord */
+}
 setInterval(narmSkicka, 400);
 $('narmtal').oninput = () => { const e = $('narmtal'), r = e.value.replace(/\D/g, '').slice(0, 7); if (r !== e.value) e.value = r; };
 $('narmform').onsubmit = e => {
-  e.preventDefault(); const r = $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
+  e.preventDefault(); const n = narmNu(), r = n && n.typ === 'ar' ? String(arNu(n) || '') : $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
   hallVaken(); gissning = { fran:lage.fran, v:+r }; $('narmtal').value = ''; $('narmtal').blur(); ritaNarm();
 };
 

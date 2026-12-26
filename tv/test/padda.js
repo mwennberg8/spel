@@ -97,6 +97,12 @@ kor(async () => {
   kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(0)) && /Närmast: Lisa/.test(await tf.innerText('#modal')), 'närmast får poängen, och paddan visar resultatet');
   await Promise.all(G.map(s => tills(async () => /Närmast: Lisa/.test(await text(s)) && /4.500 mil/.test(await text(s)), 'resultatet på telefonen'))); kolla(true, 'telefonerna visar allas svar'); await bild(G[2], 'padda-11-narmast-liten');
   await tryck('[data-act=stang]'); kolla(await tf.evaluate(() => ans()) === 2, 'Lisa väljer nästa ruta');
+  await tf.evaluate(() => { S.scores = [0, 0, 0]; S.used[S.round] = S.used[S.round].filter(x => x !== '5-1'); S.spec[S.round] = { '5-1':'ar' }; const f = ARFRAGOR.find(x => /Eiffeltornet/.test(x.q)); lsSet('fk-media', ARFRAGOR.filter(x => x !== f && x.kat === f.kat).map(x => x.id)); pool().filter(x => x.kat === f.kat && arFraga(x)).forEach(x => D.spelade.add(x.id)); commit(); });
+  await tryck('#cell-5-1'); await Promise.all(G.map(s => s.locator('#arlinje').waitFor())); await G[1].locator('#arlinje').fill('1850'); await bild(G[1], 'padda-12-ar'); await bild(G[2], 'padda-12-ar-liten');
+  kolla(!/1889/.test(await natlage()) && (await Promise.all(G.map(s => s.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))).every(Boolean), 'Vilket år: tidslinjen kommer på telefonerna, utan svaret');
+  await Promise.all(G.map(async (s, i) => { await s.locator('#arlinje').fill(['1900', '1850', '1888'][i]); await s.click('#narmskicka'); }));
+  await tills(() => tf.evaluate(() => S.open && S.open.ingen), 'resultatet', 30000); await Promise.all(G.map(s => tills(async () => /Närmast: Lisa/.test(await text(s)) && /1889/.test(await text(s)), 'året på telefonen')));
+  kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(1)), 'och närmast får poängen'); await tryck('[data-act=stang]');
   await tf.evaluate(() => { S.open = null; S.scores = [0, 0, 0]; S.spec[S.round] = {}; commit(); }); await tryck('#cell-4-1'); await tills(async () => await kn(G[0]) === 'Tryck!', 'knappen igen');
 
   console.log('Någon saknar telefon, och ingen vet');

@@ -2,7 +2,7 @@
    riktiga server och tre telefoner.
      node tv/test/narmast.js [mapp för skärmbilder] */
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
-const N = require('../../narmast.js');
+const { NARMAST:N } = require('../../narmast.js');
 const PORT = 8794, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {
@@ -19,8 +19,8 @@ kor(async () => {
 
   console.log('Frågorna');
   const r = await tf.evaluate(() => ({ kat:[...new Set(INBYGGDA.map(f => f.kat))], id:NARMFRAGOR.map(f => f.id) }));
-  kolla(N.length >= 100 && new Set(r.id).size === N.length, N.length + ' frågor, inga dubbletter');
-  kolla(N.every(([k, n, q, a, e, f]) => r.kat.includes(k) && n >= 1 && n <= 5 && q.endsWith('?') && Number.isInteger(a) && a >= 0 && a <= 9999999 && typeof e === 'string' && (e || a > 1000 && a < 2100) && f), 'alla är kompletta, och årtal saknar enhet');
+  kolla(N.length >= 90 && new Set(r.id).size === N.length, N.length + ' frågor, inga dubbletter');
+  kolla(N.every(([k, n, q, a, e, f]) => r.kat.includes(k) && n >= 1 && n <= 5 && q.endsWith('?') && Number.isInteger(a) && a >= 0 && a <= 9999999 && typeof e === 'string' && e && f), 'alla är kompletta och har en enhet');
   kolla(await tf.evaluate(() => narmTal(4008, 'mil').replace(/\s/g, ' ') === '4 008 mil' && narmTal(1886, '') === '1886' && narmLas('40 075') === 40075 && narmLas('') === null && narmLas('12345678') === null), 'talen läses och skrivs rätt');
 
   console.log('Lottningen');
@@ -64,11 +64,11 @@ kor(async () => {
 
   await tf.evaluate(() => { const r = TVRES; r.narm = ['Alexandra', 'Bertil', 'Cecilia', 'David', 'Elisabeth', 'Fredrik', 'Gunilla', 'Henrik'].map((n, i) => ({ n, v:narmTal(4008 + i * 900000, 'meter per sekund'), vann:!i })); r.id = 'x'; r.q = NARMFRAGOR.map(f => f.q).sort((a, b) => b.length - a.length)[0]; render(); });
   await vanta(1300); await h.bild(tv, 'narm-4-manga'); await h.ryms('åtta svar');
-  console.log('Lika nära, prick rätt och årtal');
+  console.log('Lika nära och prick rätt');
   await tf.evaluate(() => { S.scores = [0, 0, 0]; }); await oppna('Hur många tidszoner', '1-0'); await svara(G[0], 10); await svara(G[1], 12); await svara(G[2], 0); await h.vy('plan');
   kolla(await poang() === '100,100,0', 'lika nära ger poäng till båda, och svaret noll går att skicka'); await h.bild(tv, 'narm-5-lika', 1300);
-  await oppna('såldes Coca-Cola', '1-1'); kolla(await G[0].evaluate(() => document.getElementById('narmenhet').textContent === '' && document.getElementById('narmtal').placeholder === 'årtal'), 'årtal har ingen enhet');
-  await svara(G[0], 1886); await svara(G[1], 1901);
+  await oppna('Turning Torso', '1-1'); const ratt = await tf.evaluate(() => S.open.narm.a);
+  await svara(G[0], ratt); await svara(G[1], ratt + 15);
   await tills(() => tf.evaluate(() => S.open.narm.ord.length === 2), 'två svar'); await h.knapp('ok', 'ok'); await vanta(500); await h.knapp('ok'); await h.vy('plan'); await tills(async () => /Prick rätt: Markus!/i.test(await h.tvText()), 'prick rätt'); kolla(true, 'fjärrkontrollen kan visa resultatet innan alla har svarat');
 
   console.log('Utan telefon');
