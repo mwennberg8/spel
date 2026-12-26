@@ -181,6 +181,20 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .forst .fig{width:7rem;flex:0 0 auto}
 #ruta.byte .forst{animation:vax .35s cubic-bezier(.2,1.6,.4,1) both}
 
+.kon{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+.linje{width:100%;padding:0 3rem} .linje .bana{position:relative;height:calc(var(--rader) * 3.5rem + 5rem)} .linje .spar{position:absolute;left:0;right:0;bottom:2.7rem;height:1.1rem;border-radius:.6rem;background:#2f6b46}
+.linje i{position:absolute;bottom:2.1rem;width:.25rem;height:1.7rem;margin-left:-.12rem;background:#2f6b46} .linje u{position:absolute;bottom:0;transform:translateX(-50%);text-decoration:none;font-weight:700;font-size:1.6rem;line-height:1.9rem;opacity:.75}
+.linje svg{position:absolute;left:0;width:100%;bottom:3.6rem;overflow:visible} .linje path{fill:none;stroke:#8a7a56;stroke-width:.25rem;vector-effect:non-scaling-stroke} .linje path.vann{stroke:#2f6b46} .svarrad{display:grid;grid-template-columns:auto 1fr;gap:2.4rem;align-items:center}
+.linje .giss{position:absolute;bottom:calc(var(--r) * 3.5rem + 4.7rem);height:3rem;line-height:3rem;border-radius:.8rem;background:#e0d1a8;text-align:center;font-size:1.8rem;font-weight:600;white-space:nowrap;overflow:hidden} .linje .giss.vann{background:#2f6b46;color:#fff}
+.linje em{position:absolute;bottom:0;transform:translateX(-50%);background:var(--coral);color:#2b2014;font-style:normal;font-weight:800;font-size:2rem;line-height:2.6rem;padding:0 1rem;border-radius:.7rem} .linje em::before{content:'';position:absolute;left:50%;bottom:100%;width:.6rem;height:1.6rem;margin-left:-.3rem;background:var(--coral);border-radius:.3rem .3rem 0 0}
+.narml{display:grid;gap:.6rem;width:100%} .narml.manga{gap:.4rem} .narml.manga div{padding:.35rem 1.6rem;font-size:1.9rem} .tva{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center} .tva>div:first-child{display:grid;gap:1.4rem;min-width:0} .narml div{display:flex;justify-content:space-between;gap:2rem;padding:.6rem 1.6rem;border-radius:1rem;background:rgba(0,0,0,.06);font-size:2.1rem;font-weight:700} .narml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} .narml b{white-space:nowrap} .narml .vann{background:#bfe6c3}
+.lugn .i-kon{background:#2f6b46;padding-left:1.8rem;animation:none} .lugn .konlbl{color:inherit}
+.stol.inne .lbl{color:#7fd18e}
+.konlbl{font-size:1.9rem;font-weight:800;color:#c23f22}
+.i-kon{display:flex;align-items:center;gap:.8rem;background:#c23f22;color:#fff;border-radius:3rem;padding:.5rem 1.8rem .5rem .6rem;font-size:2.2rem;font-weight:800;line-height:1.15;max-width:100%;overflow:hidden;white-space:nowrap}
+.i-kon b{font-family:var(--f-display);font-weight:400;background:#fff;color:#c23f22;border-radius:50%;width:3.2rem;height:3.2rem;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.i-kon:nth-child(2){animation:puls .5s ease-in-out infinite alternate;transform-origin:center}
+
 /* Bildfrågor */
 .bildrad{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:44rem minmax(0,1fr);gap:3rem;align-items:center}
 .bildram{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -243,7 +257,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.22.2';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.25.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -267,7 +281,7 @@ function foljKlipp(){
   const e = ruta.querySelector('.klipp'); if (!e) return;
   e.classList.toggle('gar', gar); e.querySelector('.klipptext').textContent = gar ? 'Lyssna!' : '';
 }
-const fotoHTML = (foto, lic) => foto ? `<p class="foto">Foto: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
+const fotoHTML = (foto, lic) => foto ? `<p class="foto">${/^(C|$)/.test(lic || '') ? 'Foto' : 'Bild'}: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
 /* Listan med placeringar, på ställningen och på grattisskärmen. */
 function listaHTML(o){
   let pos = 0;
@@ -276,19 +290,45 @@ function listaHTML(o){
 }
 /* Vem som svarar. I Snabbast på knappen: tryck nu, eller den som var först. */
 function vemHTML(q){
+  if (q.narm) {
+    const n = q.narm.svarat.length;
+    return `${q.narm.typ === 'ar' ? linjeHTML(q.narm) : ''}<div class="tryckpa">${q.narm.typ === 'ar' ? 'Dra till rätt år på telefonen!' : 'Skriv ditt svar på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
+  }
   if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
   if (q.oppen) return `<div class="tryckpa">${q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
-  return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${q.egen ? `${esc(q.svarar)} kollar svaret` : q.sparr.length ? `Fel svar! Nu ${esc(q.svarar)}` : `${esc(q.svarar)} var först!`}</div></div>`;
+  /* De som har tryckt och väntar, stort så att det stressar den som svarar (Markus 2026-12-25). */
+  const kon = (q.ko || []).map((i, n) => `<span class="i-kon"><b>${n + 2}</b>${esc(L.spelare[i].n)}</span>`).join('');
+  return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${q.egen ? `${esc(q.svarar)} kollar svaret` : q.sparr.length ? `Fel svar! Nu ${esc(q.svarar)}` : `${esc(q.svarar)} var först!`}</div></div>${kon ? `<div class="kon"><span class="konlbl">Redo att ta över:</span>${kon}</div>` : ''}`;
 }
 /* Pallen: tvåan till vänster, ettan i mitten, trean till höger. */
 function podieHTML(o){
   const m = o.slice(0, 3).map(s => ({ s, pos:o.findIndex(x => x.p === s.p) + 1 }));
   return `<div class="podie">${[m[1], m[0], m[2]].filter(Boolean).map(x => `<div class="${x.pos === 1 ? 'etta' : ''}">${figHTML(x.s, x.pos === 1 ? 'glad' : '')}<div class="steg s${x.pos}">${x.pos}</div></div>`).join('')}</div>`;
 }
+/* Närmast vinner: alla gissningar, den bästa först. */
+const narmLista = l => l && l.length ? `<div class="narml${l.length > 4 ? ' manga' : ''}">${l.map(x => `<div class="${x.vann ? 'vann' : ''}"><span>${esc(x.n)}</span><b>${esc(x.v)}</b></div>`).join('')}</div>` : '';
+/* Vilket år: tidslinjen. Under frågan är den tom, i resultatet står allas gissningar ovanför och det
+   rätta året under. Namnen ligger i högst tre rader. Trängs de flyttas de isär och ett streck visar året. */
+function linjeHTML(l, gissat){
+  const x = ar => (Math.min(l.till, Math.max(l.fran, ar)) - l.fran) / (l.till - l.fran) * 100, steg = [10, 20, 25, 50, 100, 200].find(s => (l.till - l.fran) / s <= 13) || 500;
+  let streck = ''; for (let a = Math.ceil(l.fran / steg) * steg; a <= l.till; a += steg) streck += `<i style="left:${x(a)}%"></i>${gissat && Math.abs(x(a) - x(l.a)) < 5 ? '' : `<u style="left:${x(a)}%">${a}</u>`}`;
+  const g = (gissat || []).slice().sort((a, b) => a.t - b.t).map(p => { const namn = p.n.length > 12 ? p.n.slice(0, 11) + '…' : p.n, b = 7 + namn.length * 1.15; return { p, namn, b, v:Math.max(0, Math.min(100 - b, x(p.t) - b / 2)) }; });
+  let slut = []; g.forEach(o => { const r = slut.findIndex(s => s <= o.v); o.r = r < 0 ? slut.length : r; slut[o.r] = o.v + o.b + .6; });
+  if (slut.length > 3) {
+    slut = [0, 0, 0]; g.forEach((o, i) => { o.r = i % 3; });
+    for (const r of [0, 1, 2]) {
+      const rad = g.filter(o => o.r === r);
+      for (let n = 0; n < 80; n++) rad.forEach((o, i) => { const f = rad[i - 1], over = f ? f.v + f.b + .6 - o.v : 0; if (over > 0) { f.v = Math.max(0, f.v - over / 2); o.v = Math.min(100 - o.b, o.v + over / 2); } });
+      let max = 100; rad.slice().reverse().forEach(o => { o.v = Math.min(o.v, max - o.b); max = o.v - .6; });
+    }
+  }
+  const h = slut.length * 3.5 + 1.6;
+  return `<div class="linje"><div class="bana" style="--rader:${slut.length}">${g.length ? `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h}rem">${g.map(o => `<path class="${o.p.vann ? 'vann' : ''}" d="M${x(o.p.t)} ${h}V${h - .5}L${Math.max(o.v + 1, Math.min(o.v + o.b - 1, x(o.p.t)))} ${h - 1.4 - o.r * 3.5}"/>`).join('')}</svg>` : ''}<div class="spar"></div>${streck}${g.map(o => `<span class="giss${o.p.vann ? ' vann' : ''}" style="left:${o.v}%;width:${o.b}%;--r:${o.r}">${esc(o.namn)} <b>${o.p.t}</b></span>`).join('')}${gissat ? `<em style="left:${x(l.a)}%">${l.a}</em>` : ''}</div></div>`;
+}
 function stolar(){
   const m = L.spelare.length > 5 ? ' manga' : '';
   return `<div class="stolar${m}">${L.spelare.map((s, i) => `<div class="stol ${s.roll || ''}">
-    ${figHTML(s, '')}<div class="lbl">${s.roll === 'svarar' ? (L.snabb && (L.vy !== 'fraga' || L.fraga.forst == null) ? 'Väljer' : 'Svarar') : s.roll === 'sparr' ? 'Fel svar' : s.roll === 'ko' && L.fraga ? `${(L.fraga.ko || []).indexOf(i) + 2}:a i kön` : ''}</div>
+    ${figHTML(s, '')}<div class="lbl">${s.roll === 'inne' ? 'Har svarat' : s.roll === 'svarar' ? (L.snabb && (L.vy !== 'fraga' || L.fraga.forst == null) ? 'Väljer' : 'Svarar') : s.roll === 'sparr' ? `Fel svar${L.fraga && L.fraga.av && L.fraga.av[i] ? ` −${L.fraga.av[i]}` : ''}` : s.roll === 'ko' && L.fraga ? `${(L.fraga.ko || []).indexOf(i) + 2}:a i kön` : ''}</div>
     <div class="nm">${esc(s.n)}</div>
     <div class="sc${s.p < 0 ? ' neg' : ''}"><span class="tal" data-i="${i}">${s.p}</span>${s.joker == null ? '' : `<span class="jok${s.joker ? '' : ' slut'}">J</span>`}</div></div>`).join('')}</div>`;
 }
@@ -312,7 +352,8 @@ function valen(){
     case 'over': return L.over.text ? [{ t:'Visa frågan', k:{ act:'dblgo' } }] : L.over.val.map(([v, t]) => ({ t, k:{ act:'over', v } }));
     case 'stallning': case 'plan': return L.plan.klar ? [{ t:L.plan.sista ? 'Visa vinnaren' : 'Nästa omgång', k:{ act:'next' } }] : [];
     case 'dubbel': return [{ t:'Visa frågan', k:{ act:'dblgo' } }];
-    case 'fraga': if (L.snabb && q.oppen) return [{ t:'Ingen vet: visa svaret', k:{ act:'ingen' }, saker:true }];
+    case 'fraga': if (q.narm) return [{ t:'Visa resultatet', k:{ act:'narmklar' }, saker:true }];
+      if (L.snabb && q.oppen) return [{ t:'Ingen vet: visa svaret', k:{ act:'ingen' }, saker:true }];
       return q.a ? ratt('dres') : [q.bild && !q.bild.skarp && !q.bild.poang && !L.snabb ? { t:'Stanna bilden', k:{ act:'stopp' } } : { t:'Visa svaret', k:{ act:'tvsvar' } }].concat(q.jokerKvar ? [{ t:'Joker: byt fråga', k:{ act:'joker', typ:'byt' }, saker:true }, { t:'Joker: halva svaret', k:{ act:'joker', typ:'halva' }, saker:true }] : []);
     case 'stold': return q.a ? ratt('stold') : [{ t:'Visa svaret', k:{ act:'tvsvar' } }];
     case 'slut': return [{ t:'Spela igen', k:{ act:'again' }, saker:true }];
@@ -427,8 +468,8 @@ const VYER = {
   resultat(){
     const r = L.res;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(r.kat)}</span><span></span></div>
-      ${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
-      ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto, r.bild.lic) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`;
+      ${r.narm ? `<div class="mitt narmres"><div class="dom ratt">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}${r.linje ? `<div class="q xl">${esc(r.q)}</div><div class="svarrad">${svarHTML(r.a, r.fakta)}</div>${linjeHTML(r.linje, r.narm)}` : `<div class="tva"><div><div class="q xl">${esc(r.q)}</div>${svarHTML(r.a, r.fakta)}</div>${narmLista(r.narm)}</div>`}</div></div>${stolar()}` : `${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
+      ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto, r.bild.lic) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`}`;
   },
   slut(){
     const o = L.spelare.map(s => s).sort((a, b) => b.p - a.p);
@@ -577,15 +618,17 @@ window.visaLage = function(json, gammalt){
   if (L.villKnapp && !gammalt && app && app.knappar) { const k = info().knappkod; if (k) app.skicka(JSON.stringify({ act:'knappkod', kod:k })); }
 };
 
-/* Snabbast på knappen. Tv-appen lämnar ut läget till spelarnas telefoner, som bara får veta
-   namnen, om det går att trycka, vem som var först och kön. Svaret följer med först när den som
+/* Snabbast på knappen. Tv-appen lämnar ut läget till spelarnas telefoner, som får
+   namnen, frågan, vem som väljer, om det går att trycka, vem som var först och kön. Svaret följer med först när den som
    svarar har tryckt Visa svaret, och bara den telefonen visar det. Ritas aldrig här. */
 let knappSkickat = '', medKnapp = [];
 function skickaKnappar(){
   if (!app || !app.knappar) return;
-  const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen);
-  const nyckel = oppen || egen ? L.nyckel : '';
-  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut' });
+  const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen), narm = q && q.narm || null;
+  const nyckel = oppen || egen || narm ? L.nyckel : '';
+  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
+    valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1,
+    fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL('bild/' + q.bild.fil, location.href).href : '' } : null });
   if (json === knappSkickat) return;
   knappSkickat = json; app.knappar(nyckel, json);
 }

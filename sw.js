@@ -1,8 +1,8 @@
 /* Frågekampens service worker. Nätet först, så en ny version syns direkt;
    cachen tar över när nätet saknas, så spelet går att köra offline.
    Bara egna filer: anrop till Homey, Gemini och typsnitten går orörda förbi. */
-const CACHE = 'fragekampen-2.22.2';
-const FILER = ['./', 'index.html', 'fragor.js', 'nat.js', 'knapp.html', 'tv/qr.js', 'tv/ljud.js', 'tv/figur.js', 'tv/bild.js', 'tv/klipp.js', 'tv/klipplista.js', 'tv/bild/bilder.js', 'tv/bild/spelare.js', 'fragekampen.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'fragekampen-2.25.0';
+const FILER = ['./', 'index.html', 'fragor.js', 'nat.js', 'knapp.html', 'tv/qr.js', 'tv/ljud.js', 'tv/figur.js', 'tv/bild.js', 'tv/klipp.js', 'tv/klipplista.js', 'tv/bild/bilder.js', 'tv/bild/spelare.js', 'tv/bild/platser.js', 'narmast.js', 'fragekampen.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILER)).then(() => self.skipWaiting()));
 });

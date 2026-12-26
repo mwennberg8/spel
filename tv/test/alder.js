@@ -16,7 +16,7 @@ kor(async () => {
     ut.grupper = BARNALDER.map(gruppFor).join('');
     for (const ar of BARNALDER) { S.barn = [ar, 0, 0]; S.turn = 2; S.barnAnv = []; ut[ar] = [...new Set(teman.flatMap(t => [0, 1, 2].map(() => alla.get(valjBarn(null, t).id).niva)))].join(); }
     S.barn = [8, 0, 0]; ut.tema = teman.filter(t => valjBarn(null, t).tema === t).length + '/' + teman.length;
-    S.barnAnv = []; const sedda = new Set(); for (let i = 0; i < 120; i++) { const b = valjBarn(null, 'Djur'); if (sedda.has(b.id)) { ut.igen = i; break; } sedda.add(b.id); S.barnAnv.push(b.id); }
+    S.barnAnv = []; const sedda = new Set(); for (let i = 0; i < 160; i++) { const b = valjBarn(null, 'Djur'); if (sedda.has(b.id)) { ut.igen = i; break; } sedda.add(b.id); S.barnAnv.push(b.id); }
     ut.sist = alla.get(S.barnAnv[S.barnAnv.length - 1]).niva; S.barnAnv = [];
     D.egna = ['e-kjzr03', 'e-1an76ng'].map(id => ({ id, kat:'Barn · Djur', niva:1, q:id, a:'Ja', fakta:'' }));
     ut.egen = D.egna.map(x => allaBarn().find(f => f.id === x.id).niva).join(); D.egna = [];

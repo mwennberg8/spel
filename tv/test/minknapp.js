@@ -39,7 +39,7 @@ kor(async () => {
   const visar = (s, t) => tills(async () => (await s.locator('#knapp').innerText()).toLowerCase() === t.toLowerCase(), 'knappen visar ' + t);
 
   console.log('Samma väg för alla');
-  await h.tryck('[data-act=start]'); await h.vy('plan');
+  await h.utanFoton(); await h.tryck('[data-act=start]'); await h.vy('plan');
   await tf.evaluate(() => { S.spec = [{}, {}, {}]; S.dbl = [[], [], []]; S.turn = 2; render(); });
   const oppna = async (c, r) => { await tf.evaluate(() => { TVRES = null; render(); }); await h.tryck(`#cell-${c}-${r}`); await minVisar('Tryck!'); await visar(G[1], 'Tryck!'); await visar(G[2], 'Tryck!'); };
   const ner = s => s.dispatchEvent('pointerdown');
@@ -57,7 +57,7 @@ kor(async () => {
   await h.bild(tf, 'min-3-anna');
 
   console.log('Fel svar: den som sett svaret spärras');
-  const reveal = async () => { await h.tryck('[data-act=reveal]'); };
+  const reveal = async () => { await h.visaSvar(); };
   const dom = async t => tf.locator('[data-act=dres]', { hasText:t }).first().click();
   await reveal(); await dom(/fel/i); await minVisar('Spärrad'); await visar(G[2], 'Tryck!'); await h.bild(tf, 'min-4-sparrad');
   await ner(min()); await vanta(200); kolla(await tf.evaluate(() => S.open.snabb == null), 'spärrad knapp gör inget');
@@ -72,7 +72,7 @@ kor(async () => {
   console.log('Kön när den som styr är med');
   await oppna(3, 0); await ner(G[1].locator('#knapp')); await visar(G[1], 'Du var först!'); await minVisar('Tryck!'); await h.bild(tf, 'min-7-kan-koa');
   await ner(min()); await minVisar('Du är 2:a'); await h.bild(tf, 'min-7-ko'); await vanta(650);
-  await G[1].locator('#visa').tap(); await G[1].locator('#fel').waitFor(); await vanta(650); await G[1].locator('#fel').tap();
+  await h.dubbel(G[1]); await G[1].locator('#fel').waitFor(); await vanta(650); await G[1].locator('#fel').tap();
   await minVisar('Din tur!'); kolla(await tf.evaluate(() => S.open.snabb === 0 && !S.open.sett), 'fel svar på Annas telefon ger mig chansen, utan att jag har sett svaret');
   await vanta(650); await G[2].locator('#knapp').dispatchEvent('pointerdown'); await visar(G[2], 'Du är 2:a'); await reveal(); await dom(/rätt/i); await h.vy('plan'); kolla(true, 'och jag dömer mig själv här');
 
