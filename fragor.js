@@ -921,7 +921,7 @@ const NYA = {
     [2, 'Vilket bilmärke har en blixt i loggan?', 'Opel', 'Opel gjorde symaskiner innan de började med bilar.'],
     [2, 'Vilket bilmärke har sitt namn i vit skrivstil på en blå oval?', 'Ford', 'Grundaren gjorde bilen billig genom att bygga den på löpande band.'],
     [2, 'Vilket sportmärke har ett hoppande kattdjur i loggan?', 'Puma', 'Det grundades av Rudolf Dassler, bror till mannen bakom Adidas.'],
-    [2, 'Vilket tjeckiskt bilmärke har en pil med vingar i loggan?', 'Skoda', 'Företaget började med cyklar 1895, då under ett annat namn.'],
+    [2, 'Vilket bilmärke har en pil med vingar i loggan?', 'Skoda', 'Företaget började med cyklar 1895, då under ett annat namn.'],
     [3, 'Vilket flygbolag har en flygande trana i loggan?', 'Lufthansa', 'Tranan ritades redan 1918.'],
     [3, 'Vilket svenskt klädmärke har en räv i loggan?', 'Fjällräven', 'Företaget stöder forskning om fjällräven.'],
     [3, 'Vad står bokstäverna BMW för?', 'Bayerische Motoren Werke', 'Det betyder Bayerska motorfabriken.'],
