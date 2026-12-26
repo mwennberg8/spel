@@ -64,7 +64,8 @@ p{color:var(--muted)}
 #dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
 .forst #knapp{min-height:96px;font-size:clamp(24px,8vw,36px)}
-.dom #under{min-height:0}
+/* Rätt/fel-vyn: knapparna ligger fast längst ner på skärmen och allt ovanför är tätare, så att man slipper rulla. */
+.dom #dom{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--felt)} #spel.dom{gap:10px} .dom #under{min-height:0;font-size:18px}
 .narm{width:100%;display:grid;gap:12px} .narm form{display:grid;gap:12px}
 .narm .rad{display:flex;align-items:center;gap:10px;justify-content:center} .narm input{flex:1 1 120px;min-width:0;max-width:260px;min-height:68px;font:800 32px var(--f-body);text-align:center;border-radius:16px;border:3px solid var(--brass);background:#fff;color:var(--mork);padding:4px 10px}
 .narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
