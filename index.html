@@ -168,6 +168,16 @@ td.lag{color:var(--coral);font-weight:800}
 .secs{font-family:var(--f-display);font-size:20px;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
 .tbtn{background:transparent;border:1px solid var(--card-edge);color:var(--card-ink);padding:6px 10px;font-weight:700;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.overlay.doma{padding:10px} .domvy{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:0;gap:0;overflow:hidden}
+.domskroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 12px;display:flex;flex-direction:column;gap:10px} .domskroll>*{flex:0 0 auto} .domskroll>.qmeta+.who{display:none}
+.domskroll .qtext{font-size:clamp(20px,3.4vw,32px)} .domskroll .bildram{min-height:0} .domskroll .bildram canvas{max-height:24vh}
+.domskroll .barahar{padding:10px;gap:8px} .domskroll .svar{gap:8px} .domskroll .atext{padding:10px 14px} .domskroll .fakta{font-size:15px;line-height:1.35;padding:8px 12px} .domskroll .big{font-size:34px}
+.domskroll .barahar{position:relative} .domskroll .barahar .who{font-size:12px;letter-spacing:.06em} .domskroll .barahar .glink{position:absolute;top:0;right:2px} .domskroll .barahar .glank{display:block;font-size:13px;padding:9px 10px}
+.domskroll .jokerrad{flex-wrap:nowrap;gap:8px;padding-top:8px;font-size:12px} .domskroll .jokerrad .pbtn{font-size:13px;padding:8px 10px;min-height:40px;white-space:nowrap} .domskroll .timer .pbtn{padding:6px 12px;min-height:40px}
+.domfot{flex:0 0 auto;padding:12px 18px 10px;border-top:1px solid var(--card-edge);display:flex;flex-direction:column;gap:8px;background:var(--card)} .domrad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.domrad .pbtn{min-height:62px;font-size:22px;font-weight:800;border-radius:14px} .domrad small{font-size:16px;font-weight:700;opacity:.9} .domrad .ratt{background:#2f6b46;color:#fff} .domrad .fel{background:#b0402a;color:#fff}
+.dommer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px} .dommer .plain{font-size:14px;min-height:40px;padding:6px 0} .dommer .qundo{margin:0}
+@media (min-width:700px){ .domskroll{padding:28px 32px 18px;gap:16px} .domfot{padding:16px 32px} }
 .who{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--card-label);margin:0}
 .pbtn{background:var(--felt);color:var(--ink);padding:10px 14px;font-weight:700}
 .pbtn:hover{background:var(--felt-3)}
@@ -813,7 +823,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.25.0';
+const APP_VERSION = '2.26.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2473,7 +2483,7 @@ function modalHTML(){
   const meta = `<div class="qmeta"><span>${o.barn && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
     <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
-  let body;
+  let body, fot = '', mer = '';
   if (o.narm) return narmHTML(o);
   if (o.phase === 'dbl') {
     body = `<div class="double"><p class="big">Dubbel!</p>
@@ -2489,14 +2499,15 @@ function modalHTML(){
     body = `<p class="qtext${visas ? ' liten' : ''}">${esc(q)}</p>`;
     if (o.klipp) body += klippHTML(o);
     if (visas) body += trasig ? '<p class="who">Bilden gick inte att ladda. Tryck Redan fått – ny fråga så kommer en vanlig fråga.</p>' : '<div class="bildram"><canvas id="bildc" role="img" aria-label="Bilden som ska gissas"></canvas></div>';
-    const doma = `<p class="who">Svarade ${who} rätt?</p><div class="row"><button class="pbtn" data-act="dres" data-v="1">Rätt, +${pHTML}</button><button class="pbtn alt" data-act="dres" data-v="0">Fel${avdrag(o) ? `, −${avdrag(o)}` : ''}</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`;
+    /* Rätt och Fel ligger i foten, som alltid syns (se domvy). */
+    const doma = () => { fot = `<p class="who">Svarade ${who} rätt?</p><div class="domrad"><button class="pbtn ratt" data-act="dres" data-v="1">Rätt <small>+${pHTML}</small></button><button class="pbtn fel" data-act="dres" data-v="0">Fel${avdrag(o) ? ` <small>−${avdrag(o)}</small>` : ''}</button></div>`; mer = '<button class="plain" data-act="nyfraga" aria-label="Redan fått – ny fråga">Redan fått – byt</button>' + slang; return ''; };
     const slang = o.bild || o.klipp ? '' : D.slangda.has(id)
         ? `<p class="who">Frågan är slängd och kommer inte tillbaka</p>`
-        : `<div><button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Fel i frågan eller svaret? Släng den', 'Släng frågan för gott? Tryck igen')}</button></div>`;
+        : `<button class="plain warn" data-act="slangq" data-id="${esc(id)}">${armBtn('slangq', 'Släng frågan', 'Släng för gott? Tryck igen')}</button>`;
     /* Den som var först ska hinna säga svaret högt, så då krävs två tryck. */
     const visa = `<button class="cta${confirmArm === 'reveal' ? ' coral' : ''}" data-act="reveal">${armBtn('reveal', 'Visa svaret', 'Är svaret sagt högt? Tryck igen')}</button>`;
     const svaret = svarHTML(q, a, id) + (visas ? fotoHTML(visas) : '');
-    const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här, inte på tv:n'}</p>${svaret}</div>` : '';
+    const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här'}</p>${svaret}</div>` : '';
     if (o.phase === 'q' && snabbt()) {
       const kvar = S.names.map((n, i) => i).filter(i => !(o.sparr || []).includes(i));
       const sjalv = domerSjalv(o) && !o.sett, ko = o.snabb != null && o.ko || [];
@@ -2505,7 +2516,7 @@ function modalHTML(){
       if (sjalv) body += `<p class="sjalv">${o.egen ? `<b>${who}</b> ser svaret på sin telefon och trycker Rätt eller Fel.` : `<b>${who}</b> svarar högt och trycker sedan Visa svaret på sin telefon.`}</p>`;
       if (ko.length) body += `<p class="who">Näst på tur: ${esc(ko.map(namnPa).join(', '))}</p>`;
       if (sjalv) body += `<div><button class="plain" data-act="reveal">${armBtn('reveal', 'Visa svaret här i stället', 'Är svaret sagt högt? Tryck igen')}</button></div>`;
-      else if (o.snabb != null) body += o.sett ? doma : `<div class="row">${visa}</div>`;
+      else if (o.snabb != null) body += o.sett ? doma() : `<div class="row">${visa}</div>`;
       else {
         const nat = natLage(), via = knappViaTv(), jag = via ? minSpelare() : null, oppen = !via && !(nat && kvar.every(natMed)) || UTANKNAPP || via && jag == null;
         /* Utan tv vet servern vilka som har en telefon, så här syns bara de andra. */
@@ -2515,25 +2526,27 @@ function modalHTML(){
         if (via && jag != null && namn.length || nat && kvar.some(natMed)) body += `<div><button class="plain" data-act="utanknapp" aria-expanded="${UTANKNAPP}">${UTANKNAPP ? 'Dölj namnen' : nat && oppen ? 'Visa alla namn' : 'Någon saknar knapp'}</button></div>`;
         if (oppen && namn.length) body += `<p class="who">${via || nat ? 'Tryck åt någon som saknar knapp:' : 'Tryck på den som var först:'}</p>${lista}`;
       }
-      if (o.sett) body += slang;
+      if (o.sett && !fot) body += slang;
     } else if (o.ingen) {
       body += svaret + '<div class="row"><button class="cta" data-act="stang">Till spelplanen</button></div>' + slang;
     } else if (o.phase === 'q') {
-      body += (o.tvsvar || o.bild && o.bild.poang ? '' : timerHTML()) + (o.sett ? (barahar || svaret) + doma
+      body += (o.tvsvar || o.bild && o.bild.poang ? '' : timerHTML()) + (o.sett ? (barahar || svaret) + doma()
         : `<div class="row">${gar && !trasig ? '<button class="cta" data-act="stopp">Stanna bilden</button>' : visa}<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`);
       if (jokerKvar(ans()) && !o.ledtrad && !o.tvsvar) body += `<div class="jokerrad"><span>${esc(genitiv(S.names[ans()]))} joker:</span><button class="pbtn alt" data-act="joker" data-typ="byt">Byt fråga</button><button class="pbtn alt" data-act="joker" data-typ="halva">Halva svaret</button></div>`;
-      if (o.sett) body += slang;
     } else if (o.phase === 'stold') {
       const t = esc(S.names[tjuv()]), h = halva(pts);
       body += `<div class="stold"><p class="big">Stöld!</p>
         <p>${who} svarade fel. <b>${t}</b> får försöka för <b>${h}</b> poäng.</p>
-        <p class="who">Läs inte upp svaret ännu</p></div>${barahar}
-        <div class="row"><button class="pbtn" data-act="stold" data-v="1">Rätt, +${h} till ${t}</button><button class="pbtn alt" data-act="stold" data-v="0">Fel</button></div>`;
+        <p class="who">Läs inte upp svaret ännu</p></div>${barahar}`;
+      fot = `<p class="who">Svarade ${t} rätt?</p><div class="domrad"><button class="pbtn ratt" data-act="stold" data-v="1">Rätt <small>+${h}</small></button><button class="pbtn fel" data-act="stold" data-v="0">Fel</button></div>`;
     } else {
       body += barahar || svaret;
-      body += doma + slang;
+      body += doma();
     }
   }
+  /* Rätt/fel-vyn (2.26.0): kortet är aldrig högre än skärmen och knapparna ligger fast längst ner. Blir
+     frågan och svaret ändå för långa rullar bara de. */
+  if (fot) return `<div class="overlay doma" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard domvy"><div class="domskroll">${meta}${body}</div><div class="domfot">${fot}<div class="dommer">${mer}${angraHTML()}</div></div></div></div>`;
   const angra = angraHTML(), min = minKnappHTML();
   return `<div class="overlay${min ? ' medknapp' : ''}" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard">${meta}${body}${angra}</div>${min}</div>`;
 }
@@ -2722,7 +2735,13 @@ function render(bevaraFalt){
   document.getElementById('tools').innerHTML = toolsHTML();
   julTema();
   if (BYTKAT != null && (VIEW || S.screen !== 'board' || S.open)) BYTKAT = null;
-  if (!narmSkriver()) document.getElementById('modal').innerHTML = (!VIEW && S.screen === 'board') ? (BYTKAT != null ? bytkatHTML() : modalHTML()) : '';
+  if (!narmSkriver()) {
+    /* Rutan ritas om vid varje ändring, även när någon annan trycker. Den som har rullat ner ska stå kvar. */
+    const ruta = document.getElementById('modal'), del = () => ['.overlay', '.domskroll'].map(s => ruta.querySelector(s)), o = S.open, steg = o && !VIEW ? [S.round, o.c, o.r, o.fran, o.phase, !!o.sett, !!o.ingen].join() : '';
+    const lagen = steg && steg === ruta.dataset.steg ? del().map(e => e ? e.scrollTop : 0) : [];
+    ruta.innerHTML = (!VIEW && S.screen === 'board') ? (BYTKAT != null ? bytkatHTML() : modalHTML()) : '';
+    ruta.dataset.steg = steg; del().forEach((e, i) => { if (e && lagen[i]) e.scrollTop = lagen[i]; });
+  }
   document.getElementById('kanda').innerHTML = kandaNamn().map(n => `<option value="${esc(n)}"></option>`).join('');
   document.getElementById('foot').innerHTML = `Frågekampen ${APP_VERSION} · ${fotSpar()} · ${arApp() ? 'körs som app' : 'körs i webbläsaren'}`
     + (installEvent && !arApp() ? ` <button class="ghost" data-act="installera" style="margin-left:8px">Installera som app</button>` : '');

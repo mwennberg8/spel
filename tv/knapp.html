@@ -58,6 +58,9 @@ p{color:var(--muted)}
 #svar{width:100%;background:#f6efdf;color:var(--mork);border-radius:20px;padding:18px;display:grid;gap:8px;overflow-wrap:anywhere}
 #svar b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.12} #svar p,#svar small{color:#7a6440;font-size:16px;font-weight:600}
 .forst #knapp{width:min(56vw,26vh,260px);font-size:clamp(22px,7vw,34px)}
+/* Rätt/fel-vyn: knapparna ligger fast längst ner på skärmen och allt ovanför är tätare, så att man slipper rulla. */
+.dom #dom{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--felt)} #spel.dom{gap:10px} .dom #under{min-height:0;font-size:18px}
+.dom #foto{max-height:17vh} .dom #fraga b{font-size:19px} .dom #svar{padding:12px 14px;gap:4px} .dom #svar b{font-size:24px}
 @media (max-height:620px){ main{gap:8px;padding-top:10px;padding-bottom:10px} #spel{gap:10px} #fraga{padding:10px 14px;gap:5px} #foto{max-height:21vh} .medfraga #knapp{width:min(56vw,30vh);font-size:26px;padding:4%} .medfraga #under{font-size:17px;min-height:44px} #arstort{font-size:36px;min-height:42px} .narm button{min-height:62px} }
 .narm{width:100%;display:grid;gap:12px} .narm form{display:grid;gap:12px}
 .narm .rad{display:flex;align-items:center;gap:10px;justify-content:center} .narm input{flex:1 1 120px;min-width:0;max-width:260px;min-height:68px;font:800 32px var(--f-body);text-align:center;border-radius:16px;border:3px solid var(--brass);background:#fff;color:var(--mork);padding:4px 10px}
