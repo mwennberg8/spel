@@ -9,9 +9,10 @@ kor(async () => {
   const deezer = async sida => {
     await sida.route('https://api.deezer.com/**', r => { if (nere) return r.abort(); const u = new URL(r.request().url()), id = u.pathname.split('/').pop(); fragade.push(+id);
       r.fulfill({ contentType:'text/javascript', body:`${u.searchParams.get('callback')}({"id":${id},"preview":"https://cdnt-preview.dzcdn.net/api/${id}.mp3?hdnea=exp"});try{parent.document.title='kapad';localStorage.setItem('x','kapad')}catch(e){}` }); });
-    await sida.route('https://cdnt-preview.dzcdn.net/**', r => trasigt ? r.fulfill({ status:403 }) : r.fulfill({ contentType:'audio/wav', body:WAV }));
+    await sida.route('https://cdnt-preview.dzcdn.net/**', r => trasigt || r.request().url().includes('/utgangen/') ? r.fulfill({ status:403 }) : r.fulfill({ contentType:'audio/wav', body:WAV }));
   };
   const h = await starta({ fore:async h => { await deezer(h.tf); await deezer(h.tv);
+    await h.tv.addInitScript(() => { const A = window.Audio; window.ALLA_LJUD = []; window.Audio = function(){ const a = new A(); window.ALLA_LJUD.push(a); return a; }; });
     /* Id:n som inte är ifyllda än får påhittade, så att testet inte beror på listan. */
     await h.tf.route('**/tv/klipplista.js', async r => { const s = await r.fetch(); let n = 900000; r.fulfill({ response:s, body:(await s.text()).replace(/^    \[\d+,/gm, () => `    [${++n},`) }); }); } });
   const { tf, tv, tryck, bild, vy, ryms } = h, tid = s => s.evaluate(() => Klipp.tid()), spelar = s => s.evaluate(() => Klipp.spelar());
@@ -45,7 +46,21 @@ kor(async () => {
   await lagg(); await tills(() => h.lage.klippen.length === 4, 'klipp'); await tryck('#cell-1-1'); await vy('fraga'); const a = h.lage.fraga; kolla(/Vilken film|Vilken tv-serie/.test(a.q), 'filmmusik i filmkategorin');
   await tills(() => h.lage.klippen.length, 'reservklippet'); await tryck('[data-act=joker][data-typ=byt]'); await tills(() => h.lage.fraga.klipp && h.lage.fraga.klipp.id !== a.klipp.id, 'nytt klipp'); kolla(await tf.evaluate(() => S.jokerAnv[0]), 'jokern byter till ett annat klipp'); const id2 = h.lage.fraga.klipp.id;
   await tills(() => tf.evaluate(id => { const k = valjKlipp(1, 1, 'reserv'); return k && k.id !== id && Klipp.url(k.id); }, id2), 'nästa reserv'); await tryck('[data-act=nyfraga]'); await tills(() => h.lage.fraga.klipp && ![a.klipp.id, id2].includes(h.lage.fraga.klipp.id), 'tredje klippet'); kolla(true, 'Redan fått ger ännu ett klipp');
-  await tf.evaluate(() => { tvTryck({ act:'klippfel', nyckel:tvNyckel(), id:S.open.klipp.id }); }); kolla(/gick inte att spela/i.test(await tf.innerText('#modal')), 'tv:n kan säga till att klippet inte går att spela'); await tryck('[data-act=nyfraga]'); await tills(() => !h.lage.fraga.klipp && h.lage.fraga.q, 'vanlig fråga'); kolla(true, 'då blir det en vanlig fråga');
+  await tills(() => tf.evaluate(() => S.open.klipp.hors), 'klippet hörs'); await tf.evaluate(() => { S.open.klipp.fel = KLIPPFORSOK; tvTryck({ act:'klippfel', nyckel:tvNyckel(), id:S.open.klipp.id }); }); kolla(/gick inte att spela/i.test(await tf.innerText('#modal')), 'tv:n kan säga till att klippet inte går att spela'); await tryck('[data-act=nyfraga]'); await tills(() => !h.lage.fraga.klipp && h.lage.fraga.q, 'vanlig fråga'); kolla(true, 'då blir det en vanlig fråga');
+
+  /* Markus 2026-12-27: ljudet spelades, men spelet sa att det inte gick och staplarna syntes inte. */
+  console.log('Ljudet hörs fast något gick fel på vägen');
+  const fel = async () => /gick inte att spela/i.test(await tf.innerText('#modal')), staplar = () => tv.locator('.klipp.gar').count();
+  const oppnaKlipp = async () => { await tf.evaluate(() => { KLIPPVAL = {}; lsSet('fk-klipp', []); }); await lagg(); await tills(async () => { const v = await tf.evaluate(() => forladdaKlipp().map(k => k[0]).join()); return v.split(',').length === 4 && v === await tv.evaluate(() => (L.klippen || []).map(k => k[0]).join()); }, 'samma klipp på tv:n'); };
+  /* Som när adressen har gått ut innan klippet är laddat: ljudet på tv:n får 403. */
+  const gammal = () => tv.evaluate(() => { const id = L.fraga && L.fraga.klipp ? [L.fraga.klipp.id] : L.klippen.map(k => k[0]); ALLA_LJUD.filter(a => a.adr && id.some(i => a.adr.includes('/' + i + '.mp3'))).forEach(a => { a.src = 'https://cdnt-preview.dzcdn.net/utgangen/1.mp3'; a.load(); }); });
+  await oppnaKlipp(); await gammal(); await vanta(300); await tryck('#cell-0-0'); await tills(() => spelar(tv), 'ljud trots en gammal adress'); await vanta(500);
+  kolla(!await fel() && await staplar() === 1 && await tf.locator('.klipp.gar').count() === 1, 'gick klippet sönder innan rutan öppnades hämtas det på nytt, med animationen kvar');
+  await gammal(); await vanta(200); await tills(async () => await spelar(tv) && await tid(tv) > .1, 'ljudet igen'); await vanta(500);
+  await tills(() => tf.evaluate(() => S.open.klipp.hors && S.open.klipp.fel === 2), 'andra försöket'); kolla(!await fel() && await staplar() === 1, 'går det sönder medan rutan är öppen också');
+  nere = true; await tf.evaluate(() => { const nu = Date.now; Date.now = () => nu() + 10 * 60000; laddaKlippen(); Date.now = nu; render(); }); await vanta(1500);
+  kolla(await spelar(tv) && !await fel() && await staplar() === 1, 'går adressen inte att förnya medan klippet hörs syns inget fel'); nere = false;
+  trasigt = true; await tf.evaluate(() => { S.open = null; TVRES = null; render(); }); await oppnaKlipp(); await gammal(); await tryck('#cell-0-0'); await tills(fel, 'felmeddelandet'); await tills(async () => !await spelar(tv) && await tv.locator('.klipp').count() === 0, 'tyst tv'); kolla(await fel(), 'ett klipp som verkligen är trasigt säger fortfarande det'); trasigt = false; await vanta(900); kolla(await fel(), 'och det ligger kvar');
 
   console.log('Barn');
   await tf.evaluate(() => { KLIPPVAL = {}; }); await lagg(3, { barn:[6, 0, 0, 0] }); await tills(() => h.lage.klippen.some(k => 1) , 'barnklipp'); const barn = await tf.evaluate(() => Object.entries(KLIPPVAL).filter(([n]) => n.split('/')[4] === '6').map(([, id]) => KLIPPID[id].barn)); kolla(barn.length && barn.every(x => x && x <= 6), 'ett barn på 6 år får bara klipp som passar: ' + barn);
