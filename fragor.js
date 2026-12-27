@@ -7,6 +7,7 @@
              andra). Bara en i varje grupp kommer i spel, och är någon spelad räknas alla
              som spelade. Inget tas bort i Homey, så en grupp går att ändra i efterhand.
    BORT:     frågor med fel svar eller som inte går att begripa. Kommer aldrig i spel.
+   FORLATTA: frågor som är för lätta för vuxna. NYNIVA: frågor som har fått en annan nivå.
    Id = prefix + hash av frågetexten: b- inbyggd, k- inbyggd barnfråga, e- egen i Homey.
    Ändra därför aldrig texten på en fråga som är ute, då räknas den som ny. */
 const NYA = {
@@ -146,6 +147,9 @@ const NYA = {
     [4, 'Vilket land dricker mest te per person i världen?', 'Turkiet', 'Det serveras i små tulpanformade glas.'],
     [5, 'Vad heter den franska grytan med vita bönor, anka och korv?', 'Cassoulet', 'Tre städer bråkar om vem som gör den rätta.'],
     [5, 'Vad heter den franska fisksoppan från Marseille?', 'Bouillabaisse', 'Fiskarna kokade den från början på fisk som inte gick att sälja.'],
+    [1, 'I vilken månad är det traditionellt kräftskiva?', 'Augusti', 'Förr var det förbjudet att fiska kräftor före augusti.'],
+    [1, 'Från vilket land kommer vinet Rioja?', 'Spanien', 'Regionen Rioja ligger i norra Spanien och är mest känd för sina röda viner.'],
+    [2, 'Vad heter skalan som mäter hur stark chili är?', 'Scovilleskalan', 'Den är uppkallad efter apotekaren Wilbur Scoville.'],
   ],
   'Sport': [
     [1, 'Vad kallas det när en fotbollsspelare gör tre mål i samma match?', 'Hattrick', 'Ordet kommer från cricket på 1800-talet, där den som lyckades kunde få en hatt.'],
@@ -176,6 +180,8 @@ const NYA = {
     [5, 'I vilken stad hölls de första vinter-OS 1924?', 'Chamonix', 'De kallades från början bara en vintersportvecka.'],
     [5, 'Vilken rumänsk gymnast fick den första tian i OS, 1976?', 'Nadia Comăneci', 'Tavlan kunde bara visa 1,00, eftersom ingen trodde att tio var möjligt.'],
     [5, 'Vem var förbundskapten när Sverige vann fyra EM-guld i handboll 1994–2002?', 'Bengt Johansson', 'Laget kallades Bengan Boys.'],
+    [1, 'Vad kallas Sveriges herrlandslag i ishockey?', 'Tre Kronor', 'Namnet kommer från de tre kronorna på landslagströjan.'],
+    [2, 'Vilken boxare kallade sig The Greatest?', 'Muhammad Ali', 'Han hette Cassius Clay tills han bytte namn 1964.'],
   ],
   'Film & TV': [
     [1, 'Vad heter trollkarlsskolan i Harry Potter?', 'Hogwarts', 'Tåget dit går från perrong nio och trekvart.'],
@@ -190,6 +196,7 @@ const NYA = {
     [4, 'Vem fick en Oscar efter sin död för rollen som Jokern i "The Dark Knight"?', 'Heath Ledger', 'Han förde dagbok som Jokern för att förbereda sig.'],
     [5, 'Vilken svensk regissör vann Guldpalmen för både "The Square" och "Triangle of Sadness"?', 'Ruben Östlund', 'Han började med att göra skidfilmer.'],
     [5, 'Vem regisserade stumfilmen "Metropolis" från 1927?', 'Fritz Lang', 'Roboten i filmen var en förebild för C-3PO i Star Wars.'],
+    [1, 'I vilken film säger huvudpersonen att livet är som en chokladask?', 'Forrest Gump', 'Tom Hanks fick en Oscar för rollen.'],
   ],
   'Natur & vetenskap': [
     [1, 'Vilket träd får ekollon?', 'Eken', 'En ek kan bli över tusen år gammal.'],
@@ -222,6 +229,11 @@ const NYA = {
     [5, 'Vilken svensk kemist räknade redan 1896 ut att koldioxid värmer jorden?', 'Svante Arrhenius', 'Han trodde att lite varmare klimat mest skulle vara trevligt.'],
     [5, 'Vad heter läran om svampar?', 'Mykologi', 'Svampar är närmare släkt med djur än med växter.'],
     [5, 'Vad kallas mark som är frusen året runt, år efter år?', 'Permafrost', 'Den finns i stora delar av Sibirien, Alaska och Kanada.'],
+    [1, 'Vem blev berömd för sin bok om arternas uppkomst 1859?', 'Charles Darwin', 'Han reste jorden runt med fartyget Beagle i nästan fem år.'],
+    [1, 'Vad kallas det när havet stiger och sjunker på grund av månen?', 'Tidvatten (ebb och flod)', 'I Fundybukten i Kanada kan skillnaden bli över 15 meter.'],
+    [1, 'Vilken ädelsten består av rent kol?', 'Diamant', 'Blyertsen i en penna innehåller grafit, som också är kol.'],
+    [2, 'Vilken metall är flytande i rumstemperatur?', 'Kvicksilver', 'Det fryser vid ungefär minus 39 grader.'],
+    [2, 'Vilket ämne gör bladen gröna?', 'Klorofyll', 'På hösten bryts det gröna ner, och då syns de gula färgerna.'],
   ],
   'Världen': [
     [1, 'Vilken stad kallas "The Big Apple"?', 'New York', 'Smeknamnet spreds av en sportjournalist på 1920-talet.'],
@@ -236,6 +248,7 @@ const NYA = {
     [4, 'Vad heter den stora röda klippan mitt i Australien?', 'Uluru (Ayers Rock)', 'Berget är heligt för urbefolkningen, och sedan 2019 är det förbjudet att klättra på det.'],
     [5, 'Vilket land är helt omgivet av Sydafrika?', 'Lesotho', 'Hela landet ligger över 1 000 meters höjd.'],
     [5, 'Vad heter huvudstaden i Burkina Faso?', 'Ouagadougou', 'Staden är värd för en av Afrikas största filmfestivaler.'],
+    [1, 'Vilket är världens högsta berg?', 'Mount Everest', 'Edmund Hillary och Tenzing Norgay nådde toppen först, 1953.'],
   ],
   'Musik': [
     [1, 'Hur många strängar har en vanlig gitarr?', 'Sex', 'En vanlig elbas har fyra.'],
@@ -281,6 +294,8 @@ const NYA = {
     [5, 'Vad hette den svenska koloni i Amerika som grundades 1638?', 'Nya Sverige', 'Huvudorten Fort Christina låg där Wilmington i Delaware ligger nu.'],
     [5, 'Vad hette det mongoliska rikets grundare, född som Temüjin?', 'Djingis khan', 'Han byggde det största sammanhängande riket i historien, färdigt under hans barnbarn.'],
     [5, 'Vad hette freden 1658 som gav Sverige Skåne, Halland och Blekinge?', 'Freden i Roskilde', 'Karl X Gustav hade gått med hären över isen på Stora Bält.'],
+    [1, 'Vad kallas den långa spänningen mellan USA och Sovjetunionen efter andra världskriget?', 'Kalla kriget', 'Det räknas som över när Sovjetunionen upplöstes 1991.'],
+    [1, 'Vilket passagerarfartyg förliste på Östersjön i september 1994?', 'Estonia', '852 människor dog.'],
   ],
   'Ord & språk': [
     [1, 'Fyll i ordspråket: "Borta bra men … bäst"', 'hemma', 'Tyskarna har nästan samma ordspråk: "Ost und West, daheim das Best".'],
@@ -312,6 +327,7 @@ const NYA = {
     [5, 'Vad kallas ett ord som härmar ett ljud, som "plask" och "surr"?', 'Onomatopoetiskt ord (ljudhärmande)', 'Tuppen säger kuckeliku på svenska men cock-a-doodle-doo på engelska.'],
     [5, 'Vilket konstgjort språk skapade Ludwik Zamenhof 1887?', 'Esperanto', 'Namnet betyder "en som hoppas".'],
     [5, 'Vad heter SAOB i sin helhet?', 'Svenska Akademiens ordbok', 'Arbetet började 1893 och sista bandet kom 2023.'],
+    [1, 'Vad betyder förkortningen etc.?', 'Et cetera (och så vidare)', 'Det är latin och betyder och de övriga.'],
   ],
   'Svenskt påhitt': [
     [1, 'Vilket svenskt godis i form av små skumbilar har funnits sedan 1953?', 'Ahlgrens bilar', 'De har marknadsförts som Sveriges mest köpta bil.'],
@@ -370,6 +386,12 @@ const NYA = {
     [4, 'Hur många pjäser står det på ett schackbräde när partiet börjar?', '32', 'Sexton vita och sexton svarta.'],
     [5, 'Vad kallas skräck för talet tretton?', 'Triskaidekafobi', 'Många hotell hoppar över våning tretton.'],
     [5, 'Vilken svensk konstnär gjorde skulpturen av en revolver med knut på pipan?', 'Carl Fredrik Reuterswärd', 'En kopia står utanför FN i New York.'],
+    [1, 'Vad heter myndigheten som man lämnar sin deklaration till?', 'Skatteverket', 'Myndigheten sköter också folkbokföringen.'],
+    [1, 'Vilken myndighet betalar ut barnbidraget?', 'Försäkringskassan', 'Det allmänna barnbidraget infördes i Sverige 1948.'],
+    [1, 'Vilket datum är den klassiska lönedagen i Sverige?', 'Den 25:e', 'Infaller den 25:e på en helg kommer lönen oftast fredagen före.'],
+    [1, 'Vilken ädelsten är känd för att vara röd?', 'Rubin', 'Rubin och safir är samma mineral, korund. Det är spårämnen som ger färgen.'],
+    [2, 'Hur många år har ett par varit gifta när de firar silverbröllop?', '25', 'Guldbröllop firar man efter 50 år.'],
+    [2, 'Vilket tal betyder bokstaven C bland de romerska siffrorna?', '100', 'C står för centum, som är latin för hundra.'],
   ],
   'Djur': [
     [1, 'Vilket djur är känt för att bygga dammar?', 'Bävern', 'Bävern var utrotad i Sverige men återinfördes från Norge på 1920-talet.'],
@@ -400,6 +422,12 @@ const NYA = {
     [5, 'Vad heter världens minsta hjortdjur, som lever i Sydamerika?', 'Pudun', 'Den blir bara runt 35 centimeter hög.'],
     [5, 'Vilken sorts haj kan leva i flera hundra år i Nordatlantens kalla vatten?', 'Håkäringen', 'Den blir könsmogen först vid omkring 150 års ålder.'],
     [5, 'Vilket djur är elefantens lilla släkting som ser ut som ett marsvin?', 'Klippgrävlingen (hyrax)', 'De har små betar, precis som sin stora släkting.'],
+    [1, 'Vilket djur är symbol för Världsnaturfonden WWF?', 'Pandan', 'Förebilden var pandan Chi-Chi, som kom till London Zoo 1958.'],
+    [1, 'Vilken hundras är Lassie?', 'Collie', 'Lassie är en tik, men hunden som spelade henne på film 1943 var hanen Pal.'],
+    [1, 'Vilken tysk hundras är den mest klassiska polishunden?', 'Schäfer', 'Rasen togs fram i slutet av 1800-talet av Max von Stephanitz.'],
+    [2, 'Vilken fågel lägger sina ägg i andra fåglars bon?', 'Göken', 'Gökungen knuffar ut de andra äggen ur boet.'],
+    [2, 'Vilket svenskt kräldjur saknar ben men är ingen orm?', 'Kopparödlan', 'Den kan släppa svansen för att komma undan.'],
+    [2, 'Vilken smal och snabb hundras används i hundkapplöpning?', 'Greyhound', 'Den kan springa omkring 70 kilometer i timmen.'],
   ],
   'Rymden': [
     [1, 'Vad kallas ljusstrecket på himlen som man önskar sig något av?', 'Stjärnfall (meteor)', 'Det är oftast ett gruskorn som brinner upp i atmosfären.'],
@@ -430,6 +458,7 @@ const NYA = {
     [5, 'Vad heter den stjärna som ligger närmast solen?', 'Proxima Centauri', 'Ljuset därifrån tar drygt fyra år hit.'],
     [5, 'Vad heter den första människan som gjorde en rymdpromenad, 1965?', 'Aleksej Leonov', 'Dräkten svällde upp så att han knappt kom in igen.'],
     [5, 'Vad heter området av isiga himlakroppar utanför Neptunus bana?', 'Kuiperbältet', 'Pluto finns där.'],
+    [1, 'Vem blev den första svensken i rymden?', 'Christer Fuglesang', 'Det var i december 2006.'],
   ],
   'Litteratur': [
     [1, 'Vilken träfigur får en längre näsa när han ljuger?', 'Pinocchio', 'Boken skrevs av italienaren Carlo Collodi på 1880-talet.'],
@@ -473,6 +502,9 @@ const NYA = {
     [5, 'Vad heter den lilla körtel under hjärnan som styr många av kroppens andra körtlar?', 'Hypofysen', 'Den är stor som en ärta.'],
     [5, 'I vilket organ finns Langerhans öar?', 'Bukspottkörteln', 'Där tillverkas insulinet.'],
     [5, 'Vad heter kroppens smalaste ben, på utsidan av underbenet?', 'Vadbenet (fibula)', 'Det bär nästan ingen vikt alls.'],
+    [1, 'Vad heter senan längst ner på baksidan av underbenet?', 'Hälsenan (akillessenan)', 'Den är kroppens starkaste sena.'],
+    [1, 'Vilket könshormon har män mest av?', 'Testosteron', 'Även kvinnor har testosteron, men mycket mindre.'],
+    [2, 'Vad kallas det när man har för lite hemoglobin i blodet?', 'Blodbrist (anemi)', 'Den vanligaste orsaken är järnbrist.'],
   ],
   'Teknik & prylar': [
     [1, 'Vad heter Microsofts kalkylprogram?', 'Excel', 'Det kom först till Apples datorer, 1985.'],
@@ -505,6 +537,8 @@ const NYA = {
     [5, 'Vad heter det brittiska företaget vars processorritningar finns i nästan alla mobiler?', 'Arm', 'Företaget säljer ritningarna och bygger sällan egna chip.'],
     [5, 'Vem uppfann datormusen på 1960-talet?', 'Douglas Engelbart', 'Han tjänade nästan inget på den.'],
     [5, 'Vad hette dvd-skivans föregångare, en filmskiva stor som en lp?', 'Laserdisc', 'Den såldes redan 1978.'],
+    [1, 'I vilket längdmått anger man storleken på en tv-skärm?', 'Tum', 'En tum är 2,54 centimeter, och skärmen mäts diagonalt.'],
+    [2, 'Vem grundade Apple tillsammans med Steve Wozniak?', 'Steve Jobs', 'Ronald Wayne var också med, men sålde sin andel efter tolv dagar.'],
   ],
   'Appar & internet': [
     [1, 'Vad kallas skräppost med ett engelskt ord?', 'Spam', 'Ordet kommer från en sketch av Monty Python om konserverat kött.'],
@@ -538,6 +572,7 @@ const NYA = {
     [4, 'Vad heter sajten där programmerare delar kod, med en bläckfiskkatt som maskot?', 'Github', 'Microsoft köpte den 2018.'],
     [5, 'Vad heter arkivet på nätet där man kan se gamla versioner av webbsidor?', 'Wayback Machine (Internet Archive)', 'Det har sparat sidor sedan 1996.'],
     [5, 'Vad hette den svenska fildelningssajten med ett piratskepp i loggan?', 'The Pirate Bay', 'Grundarna dömdes 2009.'],
+    [2, 'Vad heter e-postprogrammet i Microsofts Officepaket?', 'Outlook', 'Programmet kom 1997 och har mejl, kalender och kontakter i samma fönster.'],
   ],
   'Streaming & serier': [
     [1, 'Vad heter Addams-dottern som har en egen Netflix-serie sedan 2022?', 'Wednesday', 'Jenna Ortega hittade på seriens berömda dans själv.'],
@@ -600,6 +635,7 @@ const NYA = {
     [4, 'Vad heter smaksättningen av rostade sesamfrön, nori och torkad fisk som strös på ris?', 'Furikake', 'Den togs fram som kalktillskott i början av 1900-talet.'],
     [4, 'Vad heter den georgiska båtformade brödrätten med ost och ägg?', 'Chatjapuri', 'Man bryter av brödet och doppar i mitten.'],
     [5, 'Vad heter det etiopiska surdegsbrödet som man äter maten med?', 'Injera', 'Det bakas på mjöl av teff.'],
+    [2, 'Vad kallas den som äter fisk och skaldjur men inte kött?', 'Pescetarian', 'Ordet är en blandning av italienskans pesce, fisk, och vegetarian.'],
   ],
   'Musik idag': [
     [1, 'Vilken grupp från Österbotten vann Melodifestivalen 2025 med "Bara bada bastu"?', 'KAJ', 'De tävlade för Sverige men kommer från Vörå i Finland.'],
@@ -663,6 +699,9 @@ const NYA = {
     [5, 'Vad visar siffrorna i märkningen IP67 på en mobil?', 'Hur bra den tål damm och vatten', 'Sexan gäller damm och sjuan vatten.'],
     [5, 'Vilken gas i kylskåp skadade ozonlagret och förbjöds?', 'Freon', 'Ozonlagret är nu på väg att läka.'],
     [5, 'Vad mäter man i lumen?', 'Hur mycket ljus en lampa ger', 'En gammal 60-wattslampa gav ungefär 800.'],
+    [1, 'Vilken kontakt har EU gjort till standard för att ladda mobiler?', 'USB-C', 'Kravet började gälla för nya mobiler i slutet av 2024.'],
+    [1, 'Vad kallas den fyrkantiga koden som man skannar med mobilen?', 'QR-kod', 'Den togs fram i Japan 1994 för att hålla reda på bildelar.'],
+    [2, 'Vad kallas värmesystemet som hämtar energi ur berget under huset?', 'Bergvärme', 'Borrhålet är ofta mellan 100 och 200 meter djupt.'],
   ],
   'Hudvård och smink': [
     [1, 'Vilken grönsak lägger man på ögonen i den klassiska ansiktsbehandlingen?', 'Gurka', 'Det är mest kylan och vattnet som gör nytta mot svullnad.'],
@@ -693,6 +732,7 @@ const NYA = {
     [5, 'Vad heter hudlagret under överhuden, där hårsäckar och svettkörtlar finns?', 'Läderhuden (dermis)', 'Det är den delen av djurhud som blir läder.'],
     [5, 'Vad heter hudsjukdomen där huden tappar sin färg i fläckar?', 'Vitiligo', 'Modellen Winnie Harlow har gjort den känd.'],
     [5, 'Vad heter cellerna i huden som bildar pigment?', 'Melanocyter', 'Alla människor har ungefär lika många, men de är olika aktiva.'],
+    [2, 'Vilken syra binder fukt i hudkrämer och används också i läppfillers?', 'Hyaluronsyra', 'Ämnet finns naturligt i kroppen, bland annat i huden och lederna.'],
   ],
   'Melodifestivalen': [
     [1, 'Vilket tv-bolag arrangerar Melodifestivalen?', 'SVT', 'Den första svenska tävlingen hölls 1958.'],
@@ -725,6 +765,7 @@ const NYA = {
     [5, 'Vilken grupp vann 1997 med Bara hon älskar mig?', 'Blond', 'Gruppen bestod av tre killar och kom på fjortonde plats i Eurovision.'],
     [5, 'Vilken grupp vann 1996 med Den vilda?', 'One More Time', 'Peter Grönvall i gruppen är son till Benny Andersson.'],
     [5, 'Vem vann 1998 med Kärleken är?', 'Jill Johnson', 'Hon blev senare countrystjärna.'],
+    [1, 'Vem vann 2023 med Tattoo?', 'Loreen', 'Hon blev den första kvinnan som har vunnit Eurovision två gånger.'],
   ],
   'Båtliv': [
     [1, 'I vilken enhet mäter man en båts fart?', 'Knop', 'Förr mätte man farten med en lina med knutar som löpte ut i vattnet.'],
@@ -757,6 +798,10 @@ const NYA = {
     [5, 'Vad heter den bakre, lägre masten på en ketch?', 'Mesanmasten', 'Den främre och högre heter stormast.'],
     [5, 'Vilken kanal på vhf-radion är för nöd och anrop?', 'Kanal 16', 'Kustbevakning och fartyg lyssnar alltid på den.'],
     [5, 'Vad heter tävlingen där man seglar ensam jorden runt utan stopp, med start i Frankrike?', 'Vendée Globe', 'Den seglas vart fjärde år.'],
+    [1, 'Vad kallas hamnen där tillfälliga besökare får ligga över natten mot en avgift?', 'Gästhamn', 'I många gästhamnar bokar man numera plats i förväg i en app.'],
+    [2, 'Vad kallas en båt med två skrov?', 'Katamaran', 'En båt med tre skrov heter trimaran.'],
+    [2, 'Vad heter radioprogrammet i P1 som läser upp vädret till havs?', 'Sjörapporten (Land- och sjöväderrapporten)', 'Rapporten räknar upp havsområden som Skagerrak, Kattegatt och Bottenviken.'],
+    [2, 'Vad kallas det när en båt välter så att masten hamnar i vattnet?', 'Kapsejsa (kantra)', 'Rådet är att stanna vid båten så länge den flyter, för den syns bättre än en simmare.'],
   ],
   'Beauty': [
     [1, 'Vad använder man en plattång till?', 'Att göra håret rakt', 'Många lockar också håret med den.'],
@@ -788,6 +833,8 @@ const NYA = {
     [5, 'Vilken brittisk makeupartist adlades 2021 för sitt arbete med mode och skönhet?', 'Pat McGrath', 'Hon har arbetat bakom kulisserna på hundratals modevisningar.'],
     [5, 'Vilket djur gav förr parfymer ämnet mysk?', 'Myskhjort', 'I dag används nästan alltid syntetisk mysk.'],
     [5, 'Vilken grekisk gudinna står för skönhet och kärlek?', 'Afrodite', 'Romarna kallade henne Venus.'],
+    [2, 'Vad kallas hårfärgen som är så ljus att den nästan är vit?', 'Platinablont', 'Marilyn Monroe är en av de mest kända med hårfärgen.'],
+    [2, 'Vad kallas den klassiska nagelstilen med rosa bas och vita toppar?', 'Fransk manikyr', 'Trots namnet blev stilen populär i USA på 1970-talet.'],
   ],
   'Sport & fritid': [
     [1, 'Hur många käglor står uppställda i bowling?', 'Tio', 'Slår man ner alla på första klotet kallas det strike.'],
@@ -819,6 +866,8 @@ const NYA = {
     [4, 'I vilket kortspel är hålkort, flopp, turn och river viktiga ord?', 'Texas hold\'em (poker)', 'Bara de fem bästa korten räknas.'],
     [4, 'Hur många röda klot ligger på bordet när ett snookerparti börjar?', '15', 'Den klassiska maxserien är 147 poäng.'],
     [5, 'Vad heter det gamla kinesiska brädspelet med svarta och vita stenar?', 'Go', 'En dator slog en av världens bästa spelare först 2016.'],
+    [1, 'Vad måste man oftast köpa för att få fiska i en svensk insjö?', 'Fiskekort', 'I Vänern, Vättern, Mälaren, Hjälmaren och Storsjön får man fiska med spö utan kort.'],
+    [1, 'Vad kallas övningen där man håller kroppen rak på underarmar och tår?', 'Plankan', 'Övningen tränar framför allt magen och ryggen.'],
   ],
   'Sociala medier': [
     [1, 'Vad kallas en bild man tar av sig själv med mobilen?', 'Selfie', 'Ordet blev årets ord i Oxfords ordbok 2013.'],
@@ -850,6 +899,7 @@ const NYA = {
     [4, 'Vad betyder "IRL"?', 'In real life (i verkliga livet)', 'Uttrycket användes redan i nätets chattrum på 1990-talet.'],
     [5, 'Vilket ord blev årets ord i Oxford 2024 och betyder att hjärnan blir slö av skräp på nätet?', 'Brain rot (hjärnröta)', 'Författaren Thoreau använde uttrycket redan 1854.'],
     [5, 'Vad heter mannen som startade Twitter och skrev det första inlägget 2006?', 'Jack Dorsey', 'Det första inlägget såldes senare för miljoner dollar.'],
+    [2, 'Vilken videotjänst belönar 100 000 prenumeranter med en silverknapp?', 'YouTube', 'Vid en miljon prenumeranter får man en guldknapp.'],
   ],
   'Bilar': [
     [1, 'Vilket italienskt bilmärke har en svart stegrande häst som märke?', 'Ferrari', 'Hästen satt från början på ett flygplan i första världskriget.'],
@@ -898,6 +948,12 @@ const NYA = {
     [4, 'I vilket land kom traditionen med julgran till?', 'Tyskland', 'Den första i Sverige sägs ha stått på Stora Sundby 1741.'],
     [5, 'Vilken svensk illustratör gav jultomten sitt utseende i Viktor Rydbergs Tomten?', 'Jenny Nyström', 'Hennes pappa sägs ha varit modell.'],
     [5, 'Vad heter italienarnas julkaka med russin och kanderad frukt?', 'Panettone', 'Den kommer från Milano.'],
+    [1, 'Vilken tid börjar Kalle Anka på tv på julafton?', 'Klockan 15', 'Programmet har sänts varje julafton sedan 1960.'],
+    [1, 'Vad heter julbordets gratäng med potatis, lök och ansjovis?', 'Janssons frestelse', 'Det som säljs som ansjovis i Sverige är egentligen kryddad skarpsill.'],
+    [1, 'Vilket datum är det halloween?', '31 oktober', 'Namnet kommer från All Hallows\' Eve, kvällen före alla helgons dag.'],
+    [2, 'I vilket landskap är Mårten Gås allra störst?', 'Skåne', 'Mårtensafton firas den 10 november, ofta med gås och svartsoppa.'],
+    [2, 'Vilken fiskrätt till jul görs av torkad långa eller sej?', 'Lutfisk', 'Fisken läggs först i lut och sedan i vatten i flera dagar.'],
+    [2, 'Vem skrev sagan om Karl-Bertil Jonssons julafton?', 'Tage Danielsson', 'Filmen från 1975 är tecknad av Per Åhlin.'],
   ],
   'Loggor & varumärken': [
     [1, 'Vilket sportmärke har en "swoosh" som logga?', 'Nike', 'Studenten som ritade den fick 35 dollar.'],
@@ -979,6 +1035,7 @@ const NYA = {
     [4, 'Vad heter drottning Silvias stiftelse för utsatta barn, grundad 1999?', 'World Childhood Foundation', 'Den arbetar mot sexuella övergrepp på barn.'],
     [5, 'Vad hette prins Bertils fru, som han fick gifta sig med först 1976?', 'Lilian', 'Paret hade då hållit ihop i över 30 år.'],
     [5, 'Vad hette kung Carl Gustafs pappa, som dog i en flygolycka 1947?', 'Gustaf Adolf', 'Olyckan hände på Kastrup, när kungen var nio månader gammal.'],
+    [1, 'Vad heter kungens yngsta dotter?', 'Madeleine', 'Hon föddes 1982 på Drottningholms slott.'],
   ],
   'Hus & hem': [
     [1, 'Vad heter Ikeas mest kända bokhylla?', 'Billy', 'Den har funnits sedan 1979.'],
@@ -1013,6 +1070,9 @@ const NYA = {
     [5, 'Vad heter arkitekten som ritade stolen Barcelona tillsammans med Lilly Reich 1929?', 'Ludwig Mies van der Rohe', 'Den var tänkt för Spaniens kungapar på världsutställningen.'],
     [5, 'Vad heter det finska modehuset med valmomönstret Unikko?', 'Marimekko', 'Grundaren hade förbjudit blommönster, så formgivaren Maija Isola protesterade med vallmon.'],
     [5, 'Vad kallas den japanska konsten att laga trasigt porslin med guld?', 'Kintsugi', 'Tanken är att sprickan är en del av föremålets historia.'],
+    [1, 'Vad heter Ikeas stora blå kasse?', 'Frakta', 'Modehuset Balenciaga gjorde 2017 en mycket dyrare väska som liknade kassen.'],
+    [1, 'Vad heter skatteavdraget man får på arbetet när man renoverar hemma?', 'Rotavdrag', 'Rot står för reparation, ombyggnad och tillbyggnad.'],
+    [1, 'Vad kallas den sexkantiga nyckeln som följer med många platta paket?', 'Insexnyckel', 'På engelska kallas den ofta Allen key.'],
   ],
   'Fotboll': [
     [1, 'Vilka tre länder arrangerade fotbolls-VM 2026 tillsammans?', 'USA, Kanada och Mexiko', 'Det var första gången tre länder delade på ett herr-VM. Mexiko blev samtidigt först med att vara värd tre gånger.'],
@@ -1094,6 +1154,8 @@ const NYA = {
     [5, 'Vad heter Karl Ove Knausgårds självbiografiska romansvit i sex delar?', 'Min kamp', 'Den är på över 3 000 sidor och gjorde delar av släkten rasande.'],
     [5, 'Vilken kinesisk författare skrev Trekropparsproblemet?', 'Liu Cixin', 'Han jobbade på ett kraftverk när han skrev den.'],
     [5, 'Vilken svensk advokat och författare skrev Störst av allt?', 'Malin Persson Giolito', 'Boken blev Netflix första svenska originalserie.'],
+    [1, 'I vilken månad brukar den svenska bokrean starta?', 'Februari', 'Rean är en tradition från 1900-talet och brukar starta i slutet av månaden.'],
+    [2, 'Vad heter den svenska tjänsten för ljudböcker som grundades 2005?', 'Storytel', 'Bolaget grundades av Jonas Tellander och Jon Hauksson.'],
   ],
 };
 
@@ -1637,3 +1699,26 @@ const EGNA_5_6 = new Set(('e-6hee3w e-1an76ng e-11nsgqy e-kxqh89 e-wdyexo e-sxkd
   + 'e-1svt8sk e-sdt5c8 e-1nttddu e-1n9syx7 e-1ljqza3 e-78x037 e-ep30wu e-qsqg8y e-bnkpb4 e-tktci9 e-zkweis e-1qnmyqx '
   + 'e-minj0h e-n1vh9k e-14dpe4d e-11q1jcl e-3k0kjy e-ovcmed e-bzy5ph e-zxgvzg e-en8ete e-5ropwr e-1k2ex4f e-615v51 '
   + 'e-ewhrrl e-nai5bl e-glkj1v').split(' '));
+/* Frågor som känns som barnfrågor för vuxna (Markus 2026-12-27). De kommer aldrig på spelplanen,
+   men räknas som befintliga när nya frågor skrivs, så att de inte kommer tillbaka. Barnens egna
+   frågor påverkas inte. De som börjar på e- är Markus egna. */
+const FORLATTA = new Set(('b-16tfm3c b-3m5gtl b-1u7b4o3 b-1g3o6j4 b-1hdkidl b-azkc44 b-1078lqt b-1k9awor b-gaqkgd b-lp4duc '
+  + 'b-x2r6no b-1qlb5gq b-1x3zl2c b-c8i3l6 b-1xl62zz b-wvk2ln b-1ejw4ul b-1dhd2vr b-12x9dt b-t6be3y '
+  + 'b-u93ss0 b-1d5zb2i b-1m172a1 b-vkckfz b-2m1b9t b-1gw6cc2 b-gynwe5 b-gwioha b-1l66lpy b-1iljeoq '
+  + 'b-16chf63 b-1s8ay02 b-xom4a4 b-jmm8xk b-6fgw1n b-rmlnml b-1pe81yc b-18fi732 b-102kycs b-1229csz '
+  + 'b-1e70oks b-b5hd65 b-9knyib b-18t5zc8 b-sqr5nb b-17ccud5 b-p3n9kr b-o7466p b-1fs6x1d b-1oimxv1 '
+  + 'b-lucwc7 b-o7cf89 b-187ebw2 b-1fu1u56 b-1rtl0jl b-1s45fve b-11xxagf b-132bccn b-9eo0db b-itdn29 '
+  + 'b-8iy9ye b-1t7i47m b-11nckvt b-1aj5a2z b-9c0yzk b-1j8gi9p b-fjsgrr b-1pnt8a0 b-dx6f9z b-n8add1 '
+  + 'b-75wxhs b-1rj2wpg b-1tgtu1 b-ycak4c b-1m7nmk4 b-19f54tv b-1dklif8 b-yp1zat b-xtk17u b-mw66gg '
+  + 'b-c4sqng b-1efuptz b-nox6f b-1gnbxg2 b-p1w9e4 b-10z5kr6 b-rw5kv3 b-3f6ncs b-kedw62 b-gqj5tb '
+  + 'b-1kc1dbp b-clupem b-peo6d5 b-11yq0lf b-11na2wu b-103ybai b-m2m28s b-glhpc6 b-12q55lx b-1nn7jdk '
+  + 'b-1uongko b-14kdxw0 b-1jw9cpc b-1oqxfvx b-13torug b-ef4mk b-c36yqj b-1wv826z b-17mpt58 b-x0ycfg '
+  + 'b-fk3qq9 b-bkn10m b-y1df5d b-tzhbre e-prlun3 e-b16iwf e-1x59wjk e-1ahqpym e-urrppc e-ofte3u '
+  + 'e-1323mew e-jm5kj4').split(' '));
+/* Frågor som har fått en ny svårighetsgrad: nivå -> id. Går före nivån i frågan. */
+const NYNIVA = {
+  1:'b-cpbp26 b-f597dn b-2jbkae b-1g3rz9s b-1k8nykd b-1674m2n b-1j862em b-3dr7x3 b-1nm18u b-ui1fgx '
+    + 'b-h8pkc b-13546gc b-qpcw8k b-xbgmfh b-1hs6l78 b-icwo7 b-6to20h b-rum3n7 b-1gfdnlr b-1cma37h '
+    + 'b-1x2vjyk b-6fe63q b-1b77od1 b-p9ycu9 b-pt0f4l b-i9tr9t',
+  2:'b-xqv11y b-7p4dom b-1wdvbpd b-jcaodp b-zec2jp b-1o3g4yg',
+};

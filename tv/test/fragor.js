@@ -21,8 +21,14 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 1229 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 1290 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
+  const l = await e(() => { const p = pool(), id = new Set(INBYGGDA.map(f => f.id)), niva = {}; p.forEach(f => { (niva[f.kat] = niva[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
+    D.egna.push({ id:'e-prov', kat:'Djur', niva:5, q:'Provfråga?', a:'Ja' }); NIVAFOR.set('e-prov', 1); const egen = pool().find(f => f.id === 'e-prov').niva; D.egna.pop(); NIVAFOR.delete('e-prov');
+    return { okanda:[...FORLATTA, ...NIVAFOR.keys()].filter(x => !x.startsWith('e-') && !id.has(x)), kvar:p.filter(f => FORLATTA.has(f.id)).length, mu:p.some(f => /säger "mu"/.test(f.q)), barn:barnPool().length, niva, egen, bada:[...FORLATTA].filter(x => NIVAFOR.has(x)) }; });
+  kolla(!l.okanda.length && !l.kvar && !l.mu && !l.bada.length, 'barnsliga frågor kommer inte på spelplanen ' + l.okanda + l.bada);
+  kolla(l.barn > 450, 'barnen har kvar sina frågor'); kolla(l.egen === 1, 'en egen fråga kan få en ny nivå');
+  kolla(Object.values(l.niva).every(n => n[0] + n[1] >= 4), 'det finns lätta frågor kvar i varje kategori ' + JSON.stringify(Object.entries(l.niva).filter(([, n]) => n[0] + n[1] < 6)));
   kolla(!r.trasiga.length, 'alla har nivå, svar och fakta ' + r.trasiga);
   kolla(!r.avslojar.length, 'ingen fråga avslöjar sitt svar ' + r.avslojar.join(' | '));
   kolla(Object.values(r.per).every(n => n.every(x => x >= 2)), 'minst två frågor per nivå i varje kategori');
@@ -82,8 +88,9 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     await h.tryck('[data-act="reveal"]').catch(() => {}); await vanta(200); await h.ryms('längsta ' + vad + ' med svaret');
     await h.bild(tf, 'langst-' + vad);
   }
+  const dolda = () => { VIEW = 'bank'; render(); return +(document.body.innerText.match(/(\d+) frågor är dolda/) || [])[1]; }, utan = await e(dolda);
   await e(() => { D.egna = [{ id:'e-1ucwkyb', kat:'Bilar', niva:1, q:'Test tre?', a:'Audi' }, { id:'e-f0rjno', kat:'Bilar', niva:1, q:'Test fyra?', a:'Audi' }]; S.open = null; VIEW = 'bank'; render(); });
-  kolla(await tf.getByText('1 frågor är dolda').count() === 0 && await tf.getByText('fråga är dold').count() === 1, 'Frågebanken säger att en dubblett är dold');
+  kolla(utan > 0 && await e(dolda) === utan + 1, 'Frågebanken säger hur många som är dolda, och räknar en dubblett');
   kolla(await e(() => document.documentElement.scrollWidth <= innerWidth), 'Frågebanken ryms på 360 px'); await h.bild(tf, 'bank');
   await h.klar();
 })().catch(x => { console.error(x); process.exit(1); });
