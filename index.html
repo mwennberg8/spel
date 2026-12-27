@@ -124,6 +124,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (min-width:860px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .setup>.fyllpa,.setup>.startrad{grid-column:1/-1}}
 .order{list-style:none;margin:0;padding:0;background:var(--felt);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .orow{display:grid;grid-template-columns:42px minmax(0,1fr) 84px 44px;align-items:center;padding:4px 4px 4px 0} .orow+.orow{border-top:1px solid var(--line)}
+.orow input:focus,.orow input:focus-visible{outline:0} .orow input::-webkit-calendar-picker-indicator{display:none!important}
+.orow:has(input:focus){background:var(--felt-3);box-shadow:inset 0 0 0 2px var(--brass);border-radius:4px} .orow:first-child{border-top-left-radius:13px!important;border-top-right-radius:13px!important} .orow:last-child{border-bottom-left-radius:13px!important;border-bottom-right-radius:13px!important}
 .ordna .orow{grid-template-columns:42px minmax(0,1fr) 48px 48px;column-gap:6px}
 .parknappar{display:grid;grid-template-columns:1fr 1fr;gap:10px} .parknappar .ghost{min-height:46px;font-size:15px;color:var(--ink);padding:6px 8px;white-space:nowrap} .parknappar .pa{border-color:var(--brass);color:var(--brass)}
 .rubrad{display:flex;align-items:center;justify-content:space-between;gap:10px} .rubrad .ghost{flex:none}
@@ -846,7 +848,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.30.0';
+const APP_VERSION = '2.30.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2389,11 +2391,11 @@ function setupHTML(){
   </section>
   <section class="panel sattet">
     <div class="rubrad"><h2>Så spelar vi</h2><button class="ghost" data-act="visaregler" aria-expanded="${VISAREGLER}">${VISAREGLER ? 'Dölj regler' : 'Visa regler'}</button></div>
+    <div class="omgval"><div><b>Omgångar</b><span>${antalRundor() * 30} frågor</span></div><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div></div>
     <div class="varval" role="group" aria-label="Spelvariant">${[['tur', 'Turas om', 'En i taget svarar'], ['snabb', 'Snabbast på knappen', 'Först får svara']].map(([v, t, om]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}"><b>${t}</b><small>${om}</small></button>`).join('')}</div>
     ${snabbt() && tvPa() ? `<p class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Tv:n svarar inte än. Ska ni spela utan tv, tryck på tv-ikonen högst upp och koppla från den.'
         : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</p>` : ''}
     ${minvalHTML()}${natHTML()}
-    <div class="omgval"><div><b>Omgångar</b><span>${antalRundor() * 30} frågor</span></div><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div></div>
     ${VISAREGLER ? `<ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
       ${tvLage() || natVill() ? `<li>Säg svaret högt och tryck sedan <b>Visa svaret</b> på din telefon. Det syns bara där. Tryck Rätt eller Fel.</li>

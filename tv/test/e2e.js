@@ -23,6 +23,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   }).listen(8443, '127.0.0.1');
   cp.execSync(`javac -nowarn -d ${tmp} ${ROT}/tv/app/src/se/markus/fragekampen/tv/TvServer.java ${ROT}/tv/test/Provserver.java 2>&1`);
   let java, lagen = [], tv;
+  process.on('exit', () => { if (java) java.kill('SIGKILL'); });      /* annars håller den kvar porten när ett test faller */
   const startaTv = async () => {
     java = cp.spawn('java', ['-cp', tmp, 'Provserver'], { stdio:['pipe', 'pipe', 'ignore'] });
     let buf = '', uppe = false;
@@ -125,7 +126,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(senast().res.ratt === false && senast().spelare[2].p === 0, 'ångra följer med till tv:n');
 
   console.log('Svaret försvinner av sig självt');
-  await tills(async () => (await tvText()).includes(a), 'svaret'); await tills(async () => !(await tv.$('.svar')), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
+  await tills(async () => (await tvText()).includes(a), 'svaret efter stölden'); await tills(async () => !(await tv.$('.svar')), 'att svaret försvinner', 17000); kolla(true, 'efter 15 sekunder');
 
   console.log('Barnfråga');
   await tf.evaluate(() => { S.barn = [false, false, false, true]; S.turn = 3; render(); });
@@ -167,7 +168,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await bild(tv, 'fjarr-1-plan');
   let t0 = Date.now(); await knapp('ok'); l = await tills_vy('fraga'); kolla(Date.now() - t0 < 1000, 'OK öppnar rutan på ' + (Date.now() - t0) + ' ms'); a = await tf.evaluate(() => S.game.rounds[0][0].q[2][1]);
   await vanta(100); await bild(tv, 'fjarr-2-fraga'); await tf.evaluate(() => { dubbelskydd = 1e6; S.t = Date.now(); render(); }); await vanta(150); await knapp('ok'); await vanta(200); kolla(!('a' in senast().fraga), 'dubbeltryck på fjärren visar inte svaret'); await tf.evaluate(() => { dubbelskydd = 0; }); await knapp('ok');
-  await tills(() => senast().fraga.a === a, 'svaret'); kolla((await tvText()).includes(a) && !senast().timer, 'ett tryck visar svaret på tv:n och stannar klockan'); await bild(tv, 'fjarr-3-svar'); await bild(tf, 'fjarr-telefon');
+  await tills(() => senast().fraga.a === a, 'svaret med fjärrkontrollen'); kolla((await tvText()).includes(a) && !senast().timer, 'ett tryck visar svaret på tv:n och stannar klockan'); await bild(tv, 'fjarr-3-svar'); await bild(tf, 'fjarr-telefon');
   await knapp('hoger', 'ok'); await tills_vy('plan'); kolla(senast().res.ratt === false, 'Fel ger ingen stöld när svaret redan har visats');
   await knapp('ok'); await tills(async () => (await tvText()).includes('väljer ruta'), 'spelplanen'); kolla(true, 'OK stänger svaret');
   const fore = await tf.evaluate(() => S.t); await tv.evaluate(() => app.skicka(JSON.stringify({ act:'cell', c:3, r:3, nyckel:'gammal' }))); await tv.evaluate(() => app.skicka(JSON.stringify({ act:'reset', nyckel:L.nyckel }))); await vanta(500);
