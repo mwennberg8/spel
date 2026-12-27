@@ -50,7 +50,7 @@ kor(async () => {
   await oppna('runt jorden vid ekvatorn');
   kolla(/Skriv ditt svar på telefonen/i.test(await h.tvText()) && h.lage.timer.dur === 45, 'tv:n ber alla skriva, med 45 sekunder'); await h.bild(tv, 'narm-1-tv'); await h.ryms('frågan');
   kolla(await G[0].evaluate(() => !document.getElementById('knapp').offsetParent && document.getElementById('narmenhet').textContent === 'mil'), 'telefonen visar ett fält med enheten i stället för knappen');
-  kolla(!/4008|"a"/.test(sistaLage), 'svaret skickas inte till telefonerna');
+  kolla(!/\b4008\b|"a"/.test(sistaLage), 'svaret skickas inte till telefonerna');
   for (const s of G) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('narmskicka').getBoundingClientRect().bottom <= innerHeight), 'fältet ryms på telefonen');
   await h.bild(G[1], 'narm-2-skriv'); await h.bild(tf, 'narm-2-spelet');
   await svara(G[1], 3500); await tills(async () => /Väntar på Markus och Lisa/.test(await G[1].innerText('#narmtext')), 'Saras svar'); kolla(await tf.evaluate(() => S.open.narm.svar[1]) === 3500, 'svaret kommer fram');

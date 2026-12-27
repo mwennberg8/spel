@@ -161,7 +161,7 @@ function hittaMig(){
   const s = lage.spelare, i = s.findIndex(x => x.n === jag.n);
   if (s[jag.i] && s[jag.i].n === jag.n) { /* rätt redan */ }
   else if (i >= 0) jag.i = i;
-  else if (s[jag.i] && s.length === jag.antal) jag.n = s[jag.i].n;
+  else if (lage.vy === 'start' && s[jag.i] && s.length === jag.antal) jag.n = s[jag.i].n;
   else jag = null;
   if (jag) jag.antal = s.length;
   spara();

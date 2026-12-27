@@ -98,7 +98,7 @@ kor(async () => {
   console.log('Närmast vinner');
   await tf.evaluate(() => { S.scores = [0, 0, 0]; S.open = null; S.used[S.round].push('2-0'); curRound().cats[5].t = 'Världen'; S.spec[S.round] = { '5-0':'narm' }; const f = NARMFRAGOR.find(x => /ekvatorn/.test(x.q)); lsSet('fk-media', NARMFRAGOR.filter(x => x !== f && x.kat === f.kat).map(x => x.id)); commit(); });
   await tryck('#cell-5-0'); await Promise.all(G.map(s => s.locator('#narmtal').waitFor())); kolla(await G[0].evaluate(() => lage.spelare.length === 3) && !await tf.locator('#modal input').count(), 'alla skriver på sin telefon, och paddan visar inga fält');
-  kolla(!/4008/.test(await natlage()), 'svaret skickas inte ut'); await bild(G[0], 'padda-10-narmast'); await bild(tf, 'padda-10-paddan');
+  kolla(!/\b4008\b/.test(await natlage()), 'svaret skickas inte ut'); await bild(G[0], 'padda-10-narmast'); await bild(tf, 'padda-10-paddan');
   const t0 = Date.now(); await Promise.all(G.map(async (s, i) => { await s.fill('#narmtal', ['4500', '77', '3900'][i]); await s.click('#narmskicka'); }));
   await tills(() => tf.evaluate(() => S.open && S.open.ingen), 'resultatet', 30000); console.log('  tre svar framme på', ((Date.now() - t0) / 1000).toFixed(1), 's');
   kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(0)) && /Närmast: Lisa/.test(await tf.innerText('#modal')), 'närmast får poängen, och paddan visar resultatet');
