@@ -276,6 +276,8 @@ td.lag{color:var(--coral);font-weight:800}
 .nattext{flex:1 1 220px;min-width:0;display:grid;gap:8px}
 .natmed{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;overflow-wrap:anywhere}
 .natmed .med{color:var(--good);font-weight:700}
+/* Står koden ovanför texten (telefon) ligger allt i mitten, annars bredvid varandra. */
+.natruta{container-type:inline-size} @container (max-width:470px){.natqr{width:min(250px,100%);margin-inline:auto} .nattext{flex-basis:100%;text-align:center} .natmed{justify-content:center}}
 .sjalv{margin:0;font-size:18px;line-height:1.4}
 .knapprad{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .knapprad .pbtn{display:flex;align-items:center;gap:8px;min-height:52px;font-size:17px;overflow:hidden}
@@ -848,7 +850,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.30.1';
+const APP_VERSION = '2.30.2';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
