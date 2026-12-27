@@ -190,7 +190,7 @@ function ritaKort(){
     if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
     if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
   } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());
-  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : stallning());
+  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.vy === 'katval' ? 'Välj kategorier tillsammans' : lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : lage.vy === 'katval' ? el('p', '', 'Listan finns på paddan som styr spelet.') : stallning());
   k.replaceChildren(...ut); mala();
 }
 function bildEl(){ const d = el('div', 'bild'), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
