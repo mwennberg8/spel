@@ -84,7 +84,8 @@ kor(async () => {
   const p0 = parseInt(await G[1].innerText('.poang')); await tf.evaluate(() => { T.left = 12; natSkicka(); }); await tills(async () => parseInt(await G[1].innerText('.poang')) < p0 - 20, 'poängen sjunker');
   await tills(async () => await kn(G[1]) === 'Tryck!', 'knappen'); await G[1].locator('#knapp').dispatchEvent('pointerdown'); await tills(() => tf.evaluate(() => S.open.snabb === 1), 'Anna');
   await tills(async () => parseInt(await G[2].innerText('.poang')) === await tf.evaluate(() => S.open.bild.poang), 'samma poäng'); kolla(true, 'bilden stannar på samma poäng överallt');
-  await h.visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills(async () => /CC BY 2\.0/.test(await text(G[0])), 'fotografen'); kolla(true, 'fotografen visas med svaret'); await bild(G[0], 'padda-7-bildsvar');
+  const foto = await tf.evaluate(() => S.open.bild.foto + ', ' + (S.open.bild.lic || 'CC BY 2.0'));      /* bilden slumpas och har sin egen licens */
+  await h.visaSvar(); await tryck('[data-act=dres][data-v="1"]'); await tills(async () => (await text(G[0])).includes(foto), 'fotografen ' + foto); kolla(true, 'fotografen visas med svaret'); await bild(G[0], 'padda-7-bildsvar');
   await tryck('#cell-2-0'); await tills(async () => /Överraskning/.test(await text(G[0])), 'överraskningen'); await tryck('[data-act=over]'); await tryck('[data-act=dblgo]');
   await tills(async () => await kn(G[0]) === 'Tryck!', 'frågan efter överraskningen');
 
