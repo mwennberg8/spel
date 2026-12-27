@@ -13,7 +13,11 @@ kor(async () => {
     await tryck('[data-act=ordna]'); const f = await fel(); kolla(!f, `ordningen får plats på ${w} px${f ? ': ' + f : ''}`); await tryck('[data-act=ordna]'); }
   await h.bild(tf, 'startvy-padda'); await tf.setViewportSize({ width:360, height:780 });
   await lagg('tur', 3); await h.bild(tf, 'startvy-1'); await e(() => scrollTo(0, 9999)); await vanta(80);
-  kolla(await e(() => { const a = document.querySelector('.omgval').getBoundingClientRect(), b = document.querySelector('[data-act=start]').getBoundingClientRect(); return a.bottom <= b.top; }), 'startknappen täcker inget längst ner');
+  kolla(await e(() => { const a = document.querySelector('.sattet').getBoundingClientRect(), b = document.querySelector('[data-act=start]').getBoundingClientRect(); return a.bottom <= b.top; }), 'startknappen täcker inget längst ner');
+
+  kolla(await e(() => document.querySelector('.omgval').getBoundingClientRect().bottom <= document.querySelector('.varval').getBoundingClientRect().top), 'omgångarna ligger ovanför spelvarianterna');
+  for (const i of [0, 1, 2]) { await tf.click('#p' + i); await vanta(60);
+    kolla(await e(i => { const x = document.getElementById('p' + i), r = x.closest('.orow'); return getComputedStyle(x).outlineStyle === 'none' && getComputedStyle(r).boxShadow.includes('inset') && document.querySelectorAll('.orow:has(input:focus)').length === 1; }, i), `hela raden markeras när man skriver namn ${i + 1}`); if (i !== 1) await h.bild(tf, 'startvy-namn-' + i); }
 
   console.log('Ordning');
   await tryck('[data-act=ordna]'); await tf.fill('#p0', 'Maja'); await h.bild(tf, 'startvy-2');
