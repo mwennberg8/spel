@@ -179,7 +179,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   await knapp('ok'); await tills_vy('slut'); await vanta(900); await bild(tv, 'fjarr-7-slut'); await knapp('ok'); await vanta(450); await knapp('ok'); await tills_vy('plan'); kolla(senast().spelare.every(s => s.p === 0), 'visa vinnaren och spela igen');
 
   console.log('Koppla från');
-  await tryck('#tools [data-v=tv]'); await bild(tf, 'telefon-6-tv'); await tryck('[data-act=tvbort]'); await tills(() => senast().vy === 'vanta', 'frånkoppling');
+  await tryck('#ikoner [data-v=tv]'); await bild(tf, 'telefon-6-tv'); await tryck('[data-act=tvbort]'); await tills(() => senast().vy === 'vanta', 'frånkoppling');
   await tills(async () => (await tvText()).includes('Koppla telefonen'), 'QR-koden igen'); const n = lagen.length; await vanta(5500);
   kolla(lagen.length === n, 'inget skickas efter frånkoppling'); await bild(tf, 'telefon-7-anslut'); kolla(await bred() <= 0, 'tv-sidan ryms på 360 px');
 
