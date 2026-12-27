@@ -268,7 +268,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.33.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.33.1';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -542,8 +542,9 @@ function malaBild(){
   if (!res && !b.skarp && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
 }
 Bild.narKlar(() => malaBild());
-/* Klippet gick inte att spela här: telefonen får veta det och kan ta en vanlig fråga. */
-Klipp.narKlar(id => { if (L && L.fraga && L.fraga.klipp && L.fraga.klipp.id === id && app && app.skicka) skickaVal({ act:'klippfel', id }); });
+/* Telefonen får veta om klippet hörs eller inte går att spela. Går det inte skickar den en ny adress. */
+const sagKlipp = act => id => { if (L && L.fraga && L.fraga.klipp && L.fraga.klipp.id === id && app && app.skicka) skickaVal({ act, id }); };
+Klipp.narFel(sagKlipp('klippfel')); Klipp.narHors(sagKlipp('klippok'));
 
 /* Poängen räknas upp i stället för att bara bytas. visat = det som står på tv:n just nu. */
 let visat = [], raknarRaf = 0;
@@ -624,7 +625,7 @@ window.visaLage = function(json, gammalt){
   if (!n || typeof n !== 'object') return;
   if (n.vy === 'vanta') { L = null; resId = null; visat = []; stallKlocka(null); Klipp.folj(null); rita(); skickaKnappar(); return; }      /* telefonen kopplade från */
   nyVersion(n.app);
-  L = n; jul(!!L.jul); (L.forladda || []).forEach(f => Bild.hamta('bild/' + f)); (L.klippen || []).forEach(([id, u]) => Klipp.ladda(id, u));
+  L = n; jul(!!L.jul); (L.forladda || []).forEach(f => Bild.hamta('bild/' + f)); Klipp.laddaAlla(L.klippen || []);
   if (L.ljud && L.ljud.id !== ljudId) { ljudId = L.ljud.id; if (!gammalt) ljud(L.ljud.namn); }
   /* Svaret på förra frågan ligger kvar en stund, sedan kommer spelplanen fram av sig själv. */
   if (!L.res) { resId = null; resSlut = 0; }
