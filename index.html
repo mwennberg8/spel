@@ -128,6 +128,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .orow:has(input:focus){background:var(--felt-3);box-shadow:inset 0 0 0 2px var(--brass);border-radius:4px} .orow:first-child{border-top-left-radius:13px!important;border-top-right-radius:13px!important} .orow:last-child{border-bottom-left-radius:13px!important;border-bottom-right-radius:13px!important}
 .ordna .orow{grid-template-columns:42px minmax(0,1fr) 48px 48px;column-gap:6px}
 .parknappar{display:grid;grid-template-columns:1fr 1fr;gap:10px} .parknappar .ghost{min-height:46px;font-size:15px;color:var(--ink);padding:6px 8px;white-space:nowrap} .parknappar .pa{border-color:var(--brass);color:var(--brass)}
+.andraspel{display:flex;justify-content:center;margin-top:-6px} .andraspel .ghost{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.spllista{list-style:none;margin:0;padding:0;display:grid;color:var(--card-ink)} .spllista li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--card-edge)} .spllista b{font-size:18px;overflow-wrap:anywhere} .spllista small{font-weight:600;font-size:13px;opacity:.75;white-space:nowrap} .spllista span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spllista .pbtn,.splny .pbtn{min-height:44px;font-size:15px;padding:6px 10px;white-space:nowrap} .spllista .saker{background:#b0402a;color:#fff}
+.spllista .pbtn:not(.saker){background:transparent;color:var(--card-ink);border:1.5px solid var(--card-edge)}
+.splny{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px} @media (max-width:480px){.splny:has(select){grid-template-columns:1fr 1fr} .splny:has(select) input{grid-column:1/-1}} .splny input,.splny select{font:inherit;font-size:17px;min-width:0;min-height:48px;padding:6px 10px;border-radius:12px;border:2px solid #cdbf9e;background:#fff;color:#2b2014} .domfot .cta{min-height:54px}
 .rubrad{display:flex;align-items:center;justify-content:space-between;gap:10px} .rubrad .ghost{flex:none}
 .varval{display:grid;grid-template-columns:1fr 1fr;gap:10px} .varval button{display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;background:var(--felt);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:72px;line-height:1.2} .varval b{font-size:15px} .varval small{font-size:13px;color:var(--muted)}
 .varval .on{background:var(--brass);border-color:var(--brass);color:var(--card-ink)} .varval .on small{color:inherit;opacity:.8}
@@ -850,7 +855,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.30.2';
+const APP_VERSION = '2.31.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2211,7 +2216,7 @@ function knappTryck(t){
   const nu = o.snabb != null && o.egen && tid >= o.egen ? (t.s === 0 || t.s === 1 ? { act:'dres', v:String(t.s), egen:'1' } : null)
     : o.snabb != null && t.s === o.snabb ? (!o.egen && tid >= (o.sfran || 0) ? { act:'egensvar' } : null) : { act:'knapp', s:t.s };
   if (!nu) return;
-  VIEW = null; BYTKAT = null; KATVAL = null; tryck({ dataset:Object.assign({ tv:'1' }, nu) });
+  VIEW = null; BYTKAT = null; KATVAL = SPELVAL = null; tryck({ dataset:Object.assign({ tv:'1' }, nu) });
 }
 /* Ny fråga i rutan: ingen har tryckt än, och äldre tryck gäller inte. */
 function nollaTryck(o){ ['av', 'snabb', 'sparr', 'ko', 'egen', 'at', 'sfran'].forEach(k => delete o[k]); o.fran = Date.now(); }
@@ -2257,7 +2262,7 @@ function tvTryck(t){
   if (snabbt() && (a === 'stopp' || (a === 'tvsvar' || a === 'dres') && o.snabb == null)) return;
   if (a === 'dblgo' && o.phase !== 'dbl' && !(o.phase === 'over' && o.over.text) || a === 'stold' && o.phase !== 'stold' || a === 'dres' && (o.phase === 'dbl' || o.phase === 'stold') || a === 'joker' && (o.phase !== 'q' || !jokerKvar(ans()) || o.ledtrad)) return;
   if (a === 'next' && (o || !roundDone())) return;
-  VIEW = null; BYTKAT = null; KATVAL = null;
+  VIEW = null; BYTKAT = null; KATVAL = SPELVAL = null;
   tryck({ dataset:{ act:a, s:t.s, tv:'1', c:t.c, r:t.r, v:t.v, typ:t.typ } });
 }
 function tvLageData(){
@@ -2341,6 +2346,7 @@ function tvHTML(){
 /* ===================== Rendering ===================== */
 let BYTKAT = null;        /* kolumn vars kategori håller på att bytas */
 let KATVAL = null;        /* namnen som är förbockade medan alla väljer kategorier tillsammans */
+let SPELVAL = null;       /* { namn, alder } medan man ändrar spelare mitt i ett spel */
 let VIEW = null;          /* null = spelet, annars 'stats', 'bank' eller 'homey' */
 let confirmArm = null, confirmTimer = 0, toastTimer = 0;
 function toast(t){
@@ -2454,7 +2460,7 @@ function boardHTML(){
   if (kn.length) h += `<div class="planknappar">${kn.join('')}</div>`;
   if (qrTv) h += minvalHTML();
   if (qrHar && KNAPPQR) h += natHTML();
-  return h + seatsHTML(true);
+  return h + seatsHTML(true) + (kanSpelval() ? '<div class="andraspel"><button class="ghost" data-act="spelval">Lägg till eller ta bort spelare</button></div>' : '');
 }
 
 const radaUpp = n => n.length > 1 ? n.slice(0, -1).join(', ') + ' och ' + n[n.length - 1] : n[0];
@@ -2507,6 +2513,41 @@ function katvalLista(){
   const lasta = new Set(lastaKat().map(norm)), spelade = new Set(S.game.rounds.slice(0, S.round).flat().map(k => norm(k.t))), valda = new Set((KATVAL || []).map(norm));
   return kategorier().filter(k => lasta.has(norm(k.t)) || k.fr.length >= 5 && !spelade.has(norm(k.t))).sort((a, b) => a.t.localeCompare(b.t, 'sv'))
     .map((k, i) => ({ nr:i + 1, t:k.t, kvar:ospelade(k), last:lasta.has(norm(k.t)), vald:valda.has(norm(k.t)) }));
+}
+/* Ändra spelare mitt i ett spel (2.31.0, Markus 2026-12-27). De andras poäng, jokrar och tur ligger
+   kvar, och tv:n och telefonerna följer med. Går bara när ingen fråga är öppen. */
+const kanSpelval = () => S.screen === 'board' && !S.open;
+/* Medan man skriver får svar i bakgrunden inte rita om rutan, då försvinner tangentbordet. */
+const spelSkriver = () => { const e = document.activeElement; return !!SPELVAL && !!e && /^spl(namn|alder)$/.test(e.id); };
+const slutSkriva = () => { if (spelSkriver()) document.activeElement.blur(); };
+function spelvalHTML(){
+  const fullt = S.names.length >= MAX_SPELARE, minst = S.names.length <= MIN_SPELARE;
+  return `<div class="overlay doma" role="dialog" aria-modal="true" aria-label="Ändra spelare"><div class="qcard domvy">
+    <div class="domskroll"><div class="qmeta"><span>Ändra spelare</span><span role="status">${S.names.length} spelare</span></div>
+    <ul class="spllista">${S.names.map((n, i) => { const a = confirmArm === 'splbort:' + i;
+      return `<li><b>${esc(n)}${arBarn(i) ? ` <small>${alder(i)} år</small>` : ''}</b><span>${S.scores[i]} p</span><button class="pbtn${a ? ' saker' : ''}" data-act="splbort" data-p="${i}"${minst ? ' disabled' : ''} aria-label="Ta bort ${esc(n)}">${a ? 'Säker?' : 'Ta bort'}</button></li>`; }).join('')}</ul>
+    ${fullt ? `<p class="note katnote">Det går att vara högst ${MAX_SPELARE} spelare.</p>` : `<div class="splny"><input id="splnamn" value="${esc(SPELVAL.namn)}" placeholder="Ny spelare" maxlength="18" autocomplete="off" list="kanda" aria-label="Namn på den nya spelaren">
+      ${snabbt() ? '' : `<select id="splalder" aria-label="Ålder">${[0].concat(BARNALDER).map(a => `<option value="${a}"${a === SPELVAL.alder ? ' selected' : ''}>${a ? a + ' år' : 'Vuxen'}</option>`).join('')}</select>`}
+      <button class="pbtn" data-act="splny">Lägg till</button></div>
+    <p class="note katnote">En ny spelare börjar på 0 poäng${snabbt() ? '' : ' och hamnar sist i turordningen'}. Vill ni ge poäng från start finns Justera poäng i inställningarna.</p>`}</div>
+    <div class="domfot"><button class="cta" data-act="splklar">Klar</button></div>
+  </div></div>`;
+}
+/* Byter ut spelarna utan att röra något annat. behall är de gamla platserna i ny ordning, ny är { n, alder }. */
+function bytSpelare(behall, ny){
+  const v = ans(), jag = minSpelare(), nv = behall.indexOf(v), fig = S.names.map((n, i) => figurFor(i)), fick = (l, noll) => behall.map(i => (l || [])[i] == null ? noll() : l[i]).concat(ny ? [noll()] : []);
+  /* Den som skulle välja väljer fortfarande. Går hen ur går turen till nästa. */
+  const valjer = nv >= 0 ? nv : behall.filter(i => i < v).length % behall.length;
+  const alder0 = S.names.map((n, i) => alder(i));
+  Object.assign(S, { scores:fick(S.scores, () => 0), rf:fick(S.rf, () => [0, 0]), bets:fick(S.bets, () => 0), fres:fick(S.fres, () => null), jokerAnv:fick(S.jokerAnv, () => false), rad:fick(S.rad, () => 0) });
+  S.barn = behall.map(i => alder0[i]).concat(ny ? [ny.alder] : []);
+  const g = ny && figMinne()[norm(ny.n)], tagna = new Set(behall.map(i => fig[i].f)), ledig = FIGURER.findIndex((x, i) => !tagna.has(i));
+  S.fig = behall.map(i => fig[i]).concat(ny ? [g || { f:ledig < 0 ? 0 : ledig, c:behall.length % FIGFARGER.length }] : []);
+  S.names = behall.map(i => S.names[i]).concat(ny ? [ny.n] : []);
+  S.turn = foreSpelare(valjer);
+  if (jag >= 0) { const i = behall.indexOf(jag); sattMig(i < 0 ? null : i); }
+  minnsBarn(); minnsFigurer();
+  D.spelare = S.names.slice(); saveD(); enq('PUT', '/spelare', { namn:S.names }, 'spelare');
 }
 function katvalHTML(){
   const l = katvalLista(), n = l.filter(k => k.vald).length;
@@ -2840,11 +2881,12 @@ function ritaResten(){
   julTema();
   if (BYTKAT != null && (VIEW || S.screen !== 'board' || S.open)) BYTKAT = null;
   if (KATVAL && (VIEW || !kanKatval())) KATVAL = null;
-  if (!narmSkriver()) {
+  if (SPELVAL && (VIEW || !kanSpelval())) SPELVAL = null;
+  if (!narmSkriver() && !spelSkriver()) {
     /* Rutan ritas om vid varje ändring, även när någon annan trycker. Den som har rullat ner ska stå kvar. */
-    const ruta = document.getElementById('modal'), del = () => ['.overlay', '.domskroll'].map(s => ruta.querySelector(s)), o = S.open, steg = o && !VIEW ? [S.round, o.c, o.r, o.fran, o.phase, !!o.sett, !!o.ingen].join() : KATVAL ? 'katval' : '';
+    const ruta = document.getElementById('modal'), del = () => ['.overlay', '.domskroll'].map(s => ruta.querySelector(s)), o = S.open, steg = o && !VIEW ? [S.round, o.c, o.r, o.fran, o.phase, !!o.sett, !!o.ingen].join() : KATVAL ? 'katval' : SPELVAL ? 'spelval' : '';
     const lagen = steg && steg === ruta.dataset.steg ? del().map(e => e ? e.scrollTop : 0) : [];
-    ruta.innerHTML = (!VIEW && S.screen === 'board') ? (KATVAL ? katvalHTML() : BYTKAT != null ? bytkatHTML() : modalHTML()) : '';
+    ruta.innerHTML = (!VIEW && S.screen === 'board') ? (KATVAL ? katvalHTML() : SPELVAL ? spelvalHTML() : BYTKAT != null ? bytkatHTML() : modalHTML()) : '';
     ruta.dataset.steg = steg; del().forEach((e, i) => { if (e && lagen[i]) e.scrollTop = lagen[i]; });
   }
   document.getElementById('kanda').innerHTML = kandaNamn().map(n => `<option value="${esc(n)}"></option>`).join('');
@@ -3007,6 +3049,11 @@ function tryck(el){
     case 'bytkat': BYTKAT = +el.dataset.c; render(); return;
     case 'bytavbryt': BYTKAT = null; render(); return;
     case 'katval': if (!kanKatval()) return; KATVAL = lastaKat(); BYTKAT = null; TVRES = NATRES = null; KNAPPQR = false; render(); return;
+    case 'spelval': if (!kanSpelval()) return; SPELVAL = { namn:'', alder:0 }; BYTKAT = KATVAL = null; TVRES = NATRES = null; confirmArm = null; render(); return;
+    case 'splklar':
+      /* Ett inskrivet namn som inte är tillagt ska inte försvinna tyst. */
+      if (SPELVAL && SPELVAL.namn.trim()) { toast('Tryck Lägg till eller sudda namnet först.'); return; }
+      slutSkriva(); SPELVAL = null; confirmArm = null; render(); return;
     case 'katavbryt': KATVAL = null; render(); return;
     case 'katrensa': KATVAL = lastaKat(); render(); return;
     case 'katbock': {
@@ -3066,6 +3113,18 @@ function tryck(el){
       minnsBarn(); minnsFigurer();
       D.spelare = S.names.slice(); saveD(); enq('PUT', '/spelare', { namn:S.names }, 'spelare');
       S.screen = 'board'; break; }
+    case 'splny': {
+      if (!SPELVAL || !kanSpelval() || S.names.length >= MAX_SPELARE) return;
+      const n = SPELVAL.namn.trim().slice(0, 18);
+      if (!n) { const f = document.getElementById('splnamn'); if (f) f.focus(); return; }
+      if (S.names.some(x => norm(x) === norm(n))) { toast(`${n} är redan med. Skriv ett annat namn.`); return; }
+      slutSkriva(); snap(`${n} är med`); bytSpelare(S.names.map((x, i) => i), { n, alder:snabbt() ? alderAv(barnNamn()[norm(n)]) : SPELVAL.alder });
+      SPELVAL = { namn:'', alder:0 }; confirmArm = null; toast(`${n} är med i spelet`); break; }
+    case 'splbort': {
+      if (!SPELVAL || !kanSpelval() || S.names.length <= MIN_SPELARE || !S.names[p]) return;
+      slutSkriva();
+      if (confirmArm !== 'splbort:' + p) { arm('splbort:' + p); render(); return; }
+      const n = S.names[p]; confirmArm = null; snap(`${n} gick ur`); bytSpelare(S.names.map((x, i) => i).filter(i => i !== p)); toast(`${n} är borta ur spelet`); break; }
     case 'cell': {
       const c = +el.dataset.c, r = +el.dataset.r;
       snap(`Öppnade ${curRound().cats[c].t} ${val(r)}`);
@@ -3272,6 +3331,13 @@ window.addEventListener('storage', e => {
 /* Namnen syns på tv:n, och i spelarnas telefoner, medan de skrivs. */
 let namnTimer = 0;
 document.addEventListener('input', e => {
+  if (SPELVAL && e.target.id === 'splnamn') {
+    SPELVAL.namn = e.target.value;
+    /* Känner spelet igen ett barn fylls åldern i. */
+    const a = document.getElementById('splalder'), m = alderAv(barnNamn()[norm(e.target.value)]); if (a && m) { a.value = m; SPELVAL.alder = m; }
+    return;
+  }
+  if (SPELVAL && e.target.id === 'splalder') { SPELVAL.alder = alderAv(e.target.value); return; }
   const nr = /^narm-(\d)$/.exec(e.target.id || '');
   if (nr) { NARMUTKAST[nr[1]] = e.target.value; const u = document.getElementById('narmar-' + nr[1]); if (u) u.textContent = e.target.value; if (document.activeElement !== e.target) e.target.focus(); return; }
   if (S.screen !== 'setup' || !/^p\d$/.test(e.target.id || '')) return;
@@ -3280,6 +3346,7 @@ document.addEventListener('input', e => {
   if (val) S.names.forEach((n, i) => { if (val.options[i + 1]) val.options[i + 1].textContent = namnPa(i); });
   clearTimeout(namnTimer); namnTimer = setTimeout(() => { tvSkicka(); natSkicka(); }, 300);
 });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'splnamn') { e.preventDefault(); const k = document.querySelector('[data-act=splny]'); if (k) k.click(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && /^narm-\d$/.test(e.target.id || '')) { e.preventDefault(); const k = e.target.parentNode.querySelector('[data-act=narmsvar]'); if (k) k.click(); } });
 setInterval(() => tvSkicka(), 5000);
 window.addEventListener('online', () => { flush(); pull(); });
