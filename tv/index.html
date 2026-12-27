@@ -69,6 +69,9 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 /* Frågekortet */
 .kort{flex:1 1 auto;min-height:0;background:var(--card);color:var(--card-ink);border-radius:1.8rem;padding:2.4rem 3.4rem;display:flex;flex-direction:column;gap:1.4rem;box-shadow:0 1.2rem 3.5rem rgba(0,0,0,.45)}
 .meta{display:flex;justify-content:space-between;gap:2rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:1.7rem;color:var(--card-label)}
+/* Kategorin ska gå att läsa från soffan medan frågan är öppen. */
+.meta span:first-child{font-size:2.5rem;line-height:1.1;letter-spacing:.03em;color:var(--card-ink)}
+.meta{align-items:baseline} .meta span+span{white-space:nowrap}
 .mitt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
 .q{font-weight:800;font-size:4.6rem;line-height:1.14;text-wrap:balance;overflow-wrap:anywhere}
 .q.m{font-size:3.7rem}.q.l{font-size:3rem}.q.xl{font-size:2.4rem}
@@ -265,7 +268,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.32.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.33.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');

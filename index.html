@@ -857,7 +857,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.32.0';
+const APP_VERSION = '2.33.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -950,6 +950,10 @@ if (typeof PLATSER !== 'undefined') PLATSER.forEach(([nyckel, kat, q, a, niva, b
   INBYGGDA.push({ id, kat, niva, q, a, fakta });
   if (barn) BARNINB.push({ id, kat:barnKatFor(kat), tema:kat, niva:barn, q, a, fakta });
 });
+/* Nivån på en fråga som har fått en ny i fragor.js. Gäller även Markus egna frågor. */
+const NIVAFOR = new Map(Object.entries(NYNIVA).flatMap(([n, ids]) => ids.split(' ').map(id => [id, +n])));
+const medNiva = f => NIVAFOR.has(f.id) ? Object.assign({}, f, { niva:NIVAFOR.get(f.id) }) : f;
+INBYGGDA.forEach((f, i) => { INBYGGDA[i] = medNiva(f); });
 /* Finalen togs bort i 2.13.0. Frågorna ligger kvar för att gamla id:n ska gå att slå upp. */
 const FINALER = FINALS.map((f, i) => { const id = 'f-' + hash(f.q); LEG['f-' + i] = id; return { id, kat:f.cat, q:f.q, a:f.a, fakta:f.fakta || '' }; });
 /* De 60 frågorna + finalen som fanns i version 1.0 och 1.1, innan frågebanken kom */
@@ -1008,9 +1012,11 @@ function utanLika(lista){
     sedda.add(g); return true;
   });
 }
-const allaVuxna = () => INBYGGDA.concat(D.egna.filter(f => !arBarnKat(f.kat)));
+const allaVuxna = () => INBYGGDA.concat(D.egna.filter(f => !arBarnKat(f.kat)).map(medNiva));
 const allaBarn = () => BARNINB.concat(D.egna.filter(f => arBarnKat(f.kat)).map(f => Object.assign({}, f, { tema:barnTema(f.kat), niva:EGNA_5_6.has(f.id) ? 2 : f.niva || 1 })));
-const pool = () => utanLika(allaVuxna());
+/* Är en formulering för lätt är alla i gruppen det. */
+const forLatt = id => FORLATTA.has(id) || (LIKGRUPP.get(id) || []).some(x => FORLATTA.has(x));
+const pool = () => utanLika(allaVuxna().filter(f => !forLatt(f.id)));
 const barnPool = () => utanLika(allaBarn());
 const barnPassar = (f, g) => (f.niva || 1) === g;
 const barnOspelade = () => barnPool().filter(f => !arSpelad(f.id)).length;
@@ -1159,21 +1165,25 @@ const isUsed = (c,r) => S.used[S.round].includes(c+'-'+r);
 const ans = () => S.open && S.open.snabb != null ? S.open.snabb : (S.turn + 1) % S.names.length;
 const roundDone = () => S.used[S.round].length >= 30;
 
+/* Kategorin som visas medan frågan är öppen. Bild-, ljud- och gissningsfrågor visar både kategorin och sorten. */
+const katText = o => { const k = curRound().cats[o.c].t, e = fragaI(o)[3]; return o.narm || o.klipp || o.bild ? k + ' · ' + e : o.barn ? k : e || k; };
 /* Den öppna rutans fråga: [fråga, svar, id, etikett om den inte är kategorins]. */
 const fragaI = o => o.narm ? [o.narm.q, narmTal(o.narm.a, o.narm.enhet), o.narm.id, narmNamn(o.narm)] : o.klipp ? [o.klipp.q, o.klipp.a, 'l-' + o.klipp.id, 'Ljudfråga'] : o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
 const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1);
 
 /* ===================== Överraskningar och bildfrågor ===================== */
-/* Varje omgång gömmer tre överraskningar i olika kategorier och en bildfråga i varje kategori,
+/* Varje omgång gömmer tre överraskningar och tre bildfrågor i olika kategorier (Markus 2026-12-27),
    aldrig i en dubbelruta. Bildfrågorna kommer bara i Snabbast på knappen, och bilden hör till
    rutans kategori (Markus 2026-12-25). Finns ingen osedd bild i kategorin är rutan vanlig.
    S.spec lottas när första rutan öppnas. Är delen avstängd i inställningarna är rutan vanlig. */
+const BILDRUTOR = 3;      /* så många suddiga bilder per omgång, i olika kategorier (sex före 2.33.0) */
 function lottaSpec(dbl, omg){
   const fria = shuffle(Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)).filter(k => !dbl.includes(k)));
   const ut = {}, forsta = [0,1,2,3,4,5].map(c => fria.filter(k => k[0] === String(c)));
-  forsta.forEach(l => { ut[l[0]] = 'bild'; });
   shuffle(forsta.slice()).slice(0, 3).forEach((l, i) => { ut[l[1]] = ['sno', 'byt', 'sist'][i]; });
-  const kat = omg >= 0 && S.game.rounds[omg] || [];
+  const kat = omg >= 0 && S.game.rounds[omg] || [], sett = settBild();
+  const harBild = c => !kat[c] || katBilder(kat[c].t).some(b => !sett.has(b[0]));
+  shuffle(forsta.filter((l, c) => harBild(c))).slice(0, BILDRUTOR).forEach(l => { ut[l[0]] = 'bild'; });
   /* Två rutor med Närmast vinner och två med Vilket år, alla i olika kategorier om det går. */
   ['narm', 'ar'].forEach(typ => shuffle(forsta.filter((l, c) => l[2] && !ut[l[2]] && kat[c] && narmKvar(kat[c].t, typ).length)).slice(0, 2).forEach(l => { ut[l[2]] = typ; }));
   return ut;
@@ -1748,7 +1758,7 @@ function byggPrompt(kat, antal, mal){
         : `Fördela frågorna jämnt på några av dessa befintliga kategorier, med tyngdpunkt på de moderna: ${allaKat.join(', ')}. Använd kategorinamnen exakt som de står.`,
     'Stilen ska vara modern och varierad, inte klassisk frågesport. Undvik slitna standardfrågor om huvudstäder, kungar, grundämnen och årtal för krig. '
       + 'Ta gärna frågor om populärkultur, musik, film och serier, appar och internet, spel, mat och trender, sport från 2000-talet och framåt, svensk vardag och saker man stöter på i dag – men bara sådant som inte ändras över tid.',
-    `Svårighet 1–5: 1 = nästan alla vet, 3 = allmänbildad vet, 5 = svår men rättvis. Gör ${perNiva} frågor per svårighetsnivå${kat && !mal ? '' : ' och kategori'}.`,
+    `Svårighet 1–5: 1 = nästan alla vuxna vet, men aldrig en barnfråga (inte "Vilket djur säger mu?" eller "Vad kallas en båt som drivs av vinden?"), 3 = allmänbildad vet, 5 = svår men rättvis. Gör ${perNiva} frågor per svårighetsnivå${kat && !mal ? '' : ' och kategori'}.`,
     'Varje fråga ska ha ett entydigt, kort och faktamässigt säkert svar (helst 1–4 ord). Ta bara med frågor där du är helt säker på svaret.',
     'Till varje fråga: en kort, rolig och sann fakta (en mening, högst 120 tecken) som har med svaret att göra och som inte bara upprepar frågan.',
     'Inga flervalsfrågor, inga frågor om saker som kan ha ändrats de senaste åren, och inga frågor som avslöjar svaret.',
@@ -2193,8 +2203,8 @@ async function tvVaken(){
 /* Det som visas på tv:n när en fråga är avgjord: svaret och vem som fick poängen. */
 function tvResultat(rubrik, ratt, vem, rop){
   if (!tvLage() && !natPa()) return;
-  const o = S.open, kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o);
-  const res = { id:uid(), sek:TV_RESSEK, kat:egenKat || kat.t, q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild || fotoI(o) ? (b => ({ fil:b.fil, foto:b.foto, lic:b.lic || '' }))(o.bild || fotoI(o)) : null };
+  const o = S.open, [q,a,id] = fragaI(o);
+  const res = { id:uid(), sek:TV_RESSEK, kat:katText(o), q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild || fotoI(o) ? (b => ({ fil:b.fil, foto:b.foto, lic:b.lic || '' }))(o.bild || fotoI(o)) : null };
   if (o.narm) Object.assign(res, { narm:o.narm.lista, linje:o.narm.typ === 'ar' ? { fran:o.narm.fran, till:o.narm.till, a:o.narm.a } : null });
   if (!tvLage()) { NATRES = res; return; }
   TVRES = res;
@@ -2280,9 +2290,9 @@ function tvLageData(){
   else if (bord) {
     l.omgang = curRound().name;
     if (o) {
-      const kat = curRound().cats[o.c], [q,a,id,egenKat] = fragaI(o), dbl = isDbl(o.c, o.r), pts = poangI(o);
+      const [q,a,id] = fragaI(o), dbl = isDbl(o.c, o.r), pts = poangI(o);
       l.vy = o.phase === 'dbl' ? 'dubbel' : o.phase === 'over' ? 'over' : o.phase === 'stold' ? 'stold' : 'fraga';
-      l.fraga = { kat: o.barn && !o.bild && !o.klipp ? kat.t : egenKat || kat.t, poang:pts, dubbel:dbl, svarar:snabbt() && o.snabb == null && o.phase !== 'over' ? '' : S.names[ans()], fragar:S.names[S.turn] };
+      l.fraga = { kat:katText(o), poang:pts, dubbel:dbl, svarar:snabbt() && o.snabb == null && o.phase !== 'over' ? '' : S.names[ans()], fragar:S.names[S.turn] };
       if (snabbt()) {
         /* koa: någon svarar och de andra kan ställa sig i kön. egen: den som svarar ser svaret på sin telefon.
            svar skickas bara då, och bara den telefonen visar det. */
@@ -2424,7 +2434,7 @@ function setupHTML(){
       ${stoldGar() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen.</li>' : ''}
       ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
-      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> en ruta i de flesta kategorier visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
+      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> tre rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
@@ -2507,7 +2517,7 @@ function bytKategori(c, namn, omg = S.round){
   }) };
   return true;
 }
-/* Välj kategorier tillsammans (2.28.0, en flik per omgång sedan 2.32.0): alla kategorier visas på tv:n
+/* Välj kategorier tillsammans (2.28.0, en flik per omgång sedan 2.33.0): alla kategorier visas på tv:n
    medan den som styr bockar för sex per omgång på telefonen. En omgång som ingen rör behåller sina
    slumpade. En kategori med öppnade rutor ligger kvar, de som är spelade är inte med, och ingen kan
    väljas till två omgångar. Samma nummer på tv:n och på telefonen. */
@@ -2626,9 +2636,9 @@ function klippHTML(o){
 const angraHTML = () => UNDO.length ? `<button class="qundo" data-act="undo" title="Ångra: ${esc(UNDO[UNDO.length-1].l)}">↶ Ångra</button>` : '';
 function modalHTML(){
   const o = S.open; if (!o) return '';
-  const R = curRound(), cat = R.cats[o.c], [q,a,id,egenKat] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
+  const R = curRound(), cat = R.cats[o.c], [q,a,id] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
   const pHTML = o.bild ? `<span class="bildp">${pts}</span>` : pts;
-  const meta = `<div class="qmeta"><span>${o.barn && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(egenKat || cat.t)}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
+  const meta = `<div class="qmeta"><span>${o.barn && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(katText(o))}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
     <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body, fot = '', mer = '';
@@ -2726,7 +2736,7 @@ function bankHTML(){
   return `<section class="panel"><h2>Frågebanken</h2>
     ${S.screen === 'setup' && ORIGINAL.some(id => !D.spelade.has(id)) && !D.resultat.length ? '<div class="row"><button class="ghost" data-act="markold">Vi har redan spelat de första frågorna (version 1.0–1.1)</button></div>' : ''}
     <p class="note"><b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade · ${pool().length - egna} inbyggda, ${egna} egna · ${D.slangda.size} slängda · ${kats.length} kategorier</p>
-    ${lika ? `<p class="note">${lika === 1 ? 'En fråga är dold' : lika + ' frågor är dolda'}, för att samma fråga redan finns med andra ord eller för att svaret var fel.</p>` : ''}
+    ${lika ? `<p class="note">${lika === 1 ? 'En fråga är dold' : lika + ' frågor är dolda'}, för att samma fråga redan finns med andra ord, för att svaret var fel eller för att den var för lätt.</p>` : ''}
     <p class="note">Barnfrågor: <b>${barnOspelade()}</b> av ${barnPool().length} ospelade (${ALDRAR.map((t, i) => `${t}: ${barnPool().filter(f => barnPassar(f, i + 1) && !arSpelad(f.id)).length}`).join(', ')}). Ett barn får en fråga för sin ålder, helst i rutans kategori.${(() => { const utan = kats.filter(k => !barnIKat(k).length); return utan.length ? ` <b>Utan barnfrågor:</b> ${esc(utan.map(k => k.t).join(', '))}. Välj kategorin och Bara barn för att skapa.` : ''; })()}</p>
     <div class="split">
       <div class="panel" style="padding:16px;gap:12px">
@@ -2808,7 +2818,7 @@ function installningarHTML(){
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
         ['klipp','Ljudfrågor',`Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`],
-        ['bild','Bildfrågor','Bara i Snabbast på knappen. En ruta i varje kategori visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
+        ['bild','Bildfrågor','Bara i Snabbast på knappen. Tre rutor i varje omgång visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
         ['narmast','Närmast vinner','Bara i Snabbast på knappen. Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.'],
         ['vilketar','Vilket år','Bara i Snabbast på knappen. Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.'],
         ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
