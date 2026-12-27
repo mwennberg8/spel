@@ -30,8 +30,8 @@ kor(async () => {
   await tf.selectOption('#minval', '0');
   await tf.fill('#p0', 'Markus'); await tf.fill('#p1', 'Anna'); await tf.fill('#p2', 'Lisa');
   kolla(await tf.evaluate(() => minSpelare() === 0 && document.querySelector('#minval').selectedOptions[0].textContent === 'Markus'), 'valet följer med när namnet skrivs');
-  await h.tryck('[data-act=pned][data-p="0"]'); kolla(await tf.evaluate(() => minSpelare() === 1 && S.names[1] === 'Markus'), 'och när ordningen ändras');
-  await h.tryck('[data-act=pupp][data-p="1"]');
+  await h.tryck('[data-act=ordna]'); await h.tryck('[data-act=pned][data-p="0"]'); kolla(await tf.evaluate(() => minSpelare() === 1 && S.names[1] === 'Markus'), 'och när ordningen ändras');
+  await h.tryck('[data-act=pupp][data-p="1"]'); await h.tryck('[data-act=ordna]');
   await tills(() => tv.evaluate(() => document.querySelectorAll('.namn .med').length === 1), 'bocken'); kolla(true, 'tv:n bockar av den som styr');
   await tf.locator('#minval').scrollIntoViewIfNeeded(); await h.bild(tf, 'min-1-valj');
   const G = [];
