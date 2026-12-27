@@ -17,7 +17,7 @@ kor(async () => {
   await tf.evaluate(() => { VISAREGLER = false; render(); window.sel = document.getElementById('alder2'); }); await tf.tap('#alder2'); await tf.evaluate(() => render(true)); kolla(!await bytt(), 'andra gången också');
   await tf.evaluate(() => document.querySelector('h2').dispatchEvent(new MouseEvent('mousedown', { bubbles:true }))); await tills(bytt, 'omritning när väljaren stängs utan val');
   kolla(await tf.evaluate(() => !VALJARE && S.barn[2] === 9), 'stängs den utan val ritas sidan ändå om'); await tf.selectOption('#alder2', '8');
-  await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => S.barn), [0, 8, 3]); kolla(true, 'åldern följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]');
+  await tryck('[data-act=ordna]'); await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => S.barn), [0, 8, 3]); kolla(true, 'åldern följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]'); await tryck('[data-act=ordna]'); 
   assert.deepEqual(await tf.evaluate(() => fresh(['Olle', 'Markus', 'Ella', 'Ny']).barn), [8, 0, 3, 0]); kolla(true, 'åldern är kopplad till namnet till nästa spel');
   kolla(!await tf.locator('.rules').count(), 'reglerna är dolda från början'); await tf.fill('#p0', 'Marja'); await tryck('[data-act=visaregler]'); await bild(tf, 'regler-2');
   kolla(/Dubbel/.test(await tf.innerText('.rules')) && await tf.innerText('[data-act=visaregler]') === 'Dölj regler' && await tf.inputValue('#p0') === 'Marja', 'Visa regler visar dem, och namnen ligger kvar'); await tryck('[data-act=visaregler]'); kolla(!await tf.locator('.rules').count(), 'och går att dölja igen');

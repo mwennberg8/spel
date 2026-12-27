@@ -11,7 +11,7 @@ kor(async () => {
   for (const [i, n] of ['Markus', 'Anna', 'Lisa', 'Olle'].entries()) await tf.fill('#p' + i, n);
   await tryck('[data-act=figur][data-p="1"]'); await tryck('[data-act=figtyp][data-f="7"]'); await tryck('[data-act=figfarg][data-c="5"]');
   assert.deepEqual(await tf.evaluate(() => S.fig[1]), { f:7, c:5 }); await bild(tf, 'rolig-1-figur'); await bild(tv, 'rolig-1-start'); await ryms('start');
-  await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => [S.names[2], S.fig[2]]), ['Anna', { f:7, c:5 }]); kolla(true, 'figuren följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]');
+  await tryck('[data-act=ordna]'); await tryck('[data-act=pned][data-p="1"]'); assert.deepEqual(await tf.evaluate(() => [S.names[2], S.fig[2]]), ['Anna', { f:7, c:5 }]); kolla(true, 'figuren följer med när ordningen ändras'); await tryck('[data-act=pupp][data-p="2"]'); await tryck('[data-act=ordna]'); 
   await tryck('[data-act=start]'); await vy('plan'); kolla(h.lage.spelare[1].fig.f === 7, 'tv:n får figuren');
   await tf.evaluate(() => { S.fig = undefined; }); kolla(await tf.evaluate(() => figurFor(1).f) === 7, 'telefonen minns figuren till nästa spel');
 

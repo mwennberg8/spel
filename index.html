@@ -119,17 +119,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .seg button{background:var(--felt);color:var(--ink);border-radius:0;padding:8px 16px;font-family:var(--f-display);font-size:18px;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--brass);color:var(--card-ink)}
-.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:560px}
-.orow{display:grid;grid-template-columns:2em minmax(0,1fr) 62px repeat(3,40px);gap:6px;align-items:center}
-@media (max-width:420px){.orow{grid-template-columns:1.4em minmax(0,1fr) 54px repeat(3,34px);gap:4px}.onr{font-size:17px}}
+.setup{display:grid;gap:14px;align-items:start} .setup .panel{gap:14px;padding:clamp(14px,3vw,24px)} .setup .note{font-size:15px;line-height:1.4} .setup .note.liten{font-size:13px}
+@media (max-width:400px){.setup .panel h2{font-size:18px;letter-spacing:-.01em}} @media (max-width:345px){.setup .panel h2{font-size:16px}}
+@media (min-width:860px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .setup>.fyllpa,.setup>.startrad{grid-column:1/-1}}
+.order{list-style:none;margin:0;padding:0;background:var(--felt);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.orow{display:grid;grid-template-columns:42px minmax(0,1fr) 84px 44px;align-items:center;padding:4px 4px 4px 0} .orow+.orow{border-top:1px solid var(--line)}
+.ordna .orow{grid-template-columns:42px minmax(0,1fr) 48px 48px;column-gap:6px}
+.parknappar{display:grid;grid-template-columns:1fr 1fr;gap:10px} .parknappar .ghost{min-height:46px;font-size:15px;color:var(--ink);padding:6px 8px;white-space:nowrap} .parknappar .pa{border-color:var(--brass);color:var(--brass)}
+.rubrad{display:flex;align-items:center;justify-content:space-between;gap:10px} .rubrad .ghost{flex:none}
+.varval{display:grid;grid-template-columns:1fr 1fr;gap:10px} .varval button{display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;background:var(--felt);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:72px;line-height:1.2} .varval b{font-size:15px} .varval small{font-size:13px;color:var(--muted)}
+.varval .on{background:var(--brass);border-color:var(--brass);color:var(--card-ink)} .varval .on small{color:inherit;opacity:.8}
+.omgval{display:flex;align-items:center;justify-content:space-between;gap:12px} .omgval .seg{flex:none} .omgval b{display:block} .omgval span{font-size:13px;color:var(--muted)} .omgval .seg button{padding:9px 14px} @media (max-width:345px){.omgval .seg button{padding:9px 10px}}
+.sattet .rval select{flex:1 1 180px;min-width:0}
+.startrad{position:sticky;bottom:0;z-index:3;padding:10px 0 12px;background:linear-gradient(transparent,var(--felt) 34%)} .startrad .cta{width:100%;min-height:56px;font-size:19px;border-radius:14px} @media (min-width:860px){.startrad .cta{max-width:420px;display:block;margin:0 auto}}
 .obtn.barnbtn{font-family:inherit;font-size:13px;letter-spacing:0;color:var(--muted);border-radius:10px;width:100%;min-width:0;padding:0 2px;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .obtn.barnbtn option{background:var(--felt);color:var(--ink)}
-.obtn.barnbtn.on{background:var(--good);border-color:var(--good);color:var(--card-ink)}
+.obtn.barnbtn.on{background-color:var(--good);border-color:var(--good);color:var(--card-ink)}
 .btag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--good);color:var(--card-ink);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
 .btag.stor{margin-left:0;font-size:12px;padding:2px 8px}
 .onr{font-family:var(--f-display);color:var(--brass);font-size:20px;text-align:center}
-.orow input{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);width:100%;min-width:0}
+.orow input{font:inherit;font-size:18px;font-weight:600;padding:9px 8px;border-radius:10px;border:0;background:transparent;color:var(--ink);width:100%;min-width:0}
 .obtn{height:44px;background:var(--felt);color:var(--ink);border:1px solid var(--line);font-size:18px;font-weight:800;padding:0}
+.obtn.bort{border:0;background:transparent;color:var(--muted);font-size:16px} .orow .barnbtn{height:38px;font-size:14px;padding:0 18px 0 6px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:right 11px center,right 6px center;background-repeat:no-repeat}
 .obtn:hover:not(:disabled){border-color:var(--muted)}
 .names label,.field{display:flex;flex-direction:column;gap:4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;min-width:0}
 .names input,.field input,.field select{font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-transform:none;letter-spacing:0;width:100%}
@@ -273,8 +284,7 @@ td.lag{color:var(--coral);font-weight:800}
 .seat .nm .figur,.place .pn .figur{display:inline-block;width:30px;vertical-align:-9px;margin-right:6px}
 .figbtn{background:var(--felt);border:1px solid var(--line);padding:2px;width:40px;height:44px;display:flex;align-items:center}
 .figbtn.on{border-color:var(--brass)}
-.orow:has(.figbtn){grid-template-columns:40px minmax(0,1fr) 62px repeat(3,40px)}
-@media (max-width:420px){.orow:has(.figbtn){grid-template-columns:38px minmax(0,1fr) 54px repeat(3,32px)}.figbtn{width:38px}}
+.orow .figbtn{border:0;background:transparent;margin-left:4px} .orow .figval{margin:6px 0 4px 4px}
 .figval{grid-column:1/-1;background:var(--felt);border:1px solid var(--brass);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .figrad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:340px}
 .figrad button{background:transparent;border:2px solid transparent;padding:3px}
@@ -836,7 +846,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.29.0';
+const APP_VERSION = '2.30.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2355,33 +2365,35 @@ function figvalHTML(i){
     <button class="ghost liten" data-act="figur" data-p="${i}">Klar</button></div>`;
 }
 const felText = () => regler().minus ? 'Fel svar kostar halva frågans poäng' : 'Fel svar ger noll poäng';
+let ORDNA = false;           /* pilarna för spelarnas ordning visas i stället för ålder och ta bort */
 let VISAREGLER = false;      /* reglerna på startsidan är dolda tills man vill se dem */
 function setupHTML(){
-  const egna = pool().filter(f => f.id.startsWith('e-')).length;
-  return `<section class="panel">
+  const barnMed = S.names.some((n, i) => arBarn(i)), sista = S.names.length - 1;
+  const intro = snabbt() ? (barnMed ? 'Barnfrågor kommer bara när ni turas om.' : '')
+    : (tvLage() ? 'Skriv in er i den ordning ni ska svara.' : 'Skriv in er i den ordning ni sitter. Den som står efter dig svarar på dina frågor.') + ' Välj ålder för barn, så får de frågor som passar.';
+  return `<div class="setup"><section class="panel spelarna">
     <h2>Vilka är med och spelar?</h2>
-    <p class="note">${snabbt() ? 'Skriv in alla som är med.' : tvLage() ? 'Skriv in spelarna i den ordning ni ska svara.' : 'Skriv in spelarna i den ordning ni sitter. Den som står efter dig svarar på dina frågor.'}${snabbt() ? ' Barnfrågor kommer bara när ni turas om.' : ' Är ett barn med? Byt <b>Vuxen</b> till barnets ålder, så får barnet frågor som passar.'}</p>
-    <ol class="order">${S.names.map((n,i)=>`<li class="orow">
+    ${intro ? `<p class="note">${intro}</p>` : ''}
+    <ol class="order${ORDNA ? ' ordna' : ''}">${S.names.map((n,i)=>`<li class="orow">
       ${visaFigurer() ? `<button class="figbtn${FIGVAL === i ? ' on' : ''}" data-act="figur" data-p="${i}" aria-expanded="${FIGVAL === i}" aria-label="Välj figur för spelare ${i+1}">${figHTML(i)}</button>` : `<label class="onr" for="p${i}">${i+1}</label>`}
       <input id="p${i}" value="${ararNamn(n) ? '' : esc(n)}" placeholder="Spelare ${i+1}" maxlength="18" autocomplete="off" list="kanda" aria-label="Spelare ${i+1}">
-      <select class="obtn barnbtn${arBarn(i) ? ' on' : ''}" id="alder${i}" aria-label="Ålder på ${esc(namnPa(i))}">${[0].concat(BARNALDER).map(a => `<option value="${a}"${a === alder(i) ? ' selected' : ''}>${a ? a + ' år' : 'Vuxen'}</option>`).join('')}</select>
-      <button class="obtn" data-act="pupp" data-p="${i}" ${i===0?'disabled':''} aria-label="Flytta upp ${esc(n)}">↑</button>
-      <button class="obtn" data-act="pned" data-p="${i}" ${i===S.names.length-1?'disabled':''} aria-label="Flytta ned ${esc(n)}">↓</button>
-      <button class="obtn" data-act="pbort" data-p="${i}" ${S.names.length<=MIN_SPELARE?'disabled':''} aria-label="Ta bort ${esc(n)}">✕</button>
+      ${ORDNA ? `<button class="obtn" data-act="pupp" data-p="${i}" ${i===0?'disabled':''} aria-label="Flytta upp ${esc(namnPa(i))}">↑</button>
+      <button class="obtn" data-act="pned" data-p="${i}" ${i===sista?'disabled':''} aria-label="Flytta ned ${esc(namnPa(i))}">↓</button>`
+      : `<select class="obtn barnbtn${arBarn(i) ? ' on' : ''}" id="alder${i}" aria-label="Ålder på ${esc(namnPa(i))}">${[0].concat(BARNALDER).map(a => `<option value="${a}"${a === alder(i) ? ' selected' : ''}>${a ? a + ' år' : 'Vuxen'}</option>`).join('')}</select>
+      <button class="obtn bort" data-act="pbort" data-p="${i}" ${S.names.length<=MIN_SPELARE?'disabled':''} aria-label="Ta bort ${esc(namnPa(i))}">✕</button>`}
       ${visaFigurer() && FIGVAL === i ? figvalHTML(i) : ''}
     </li>`).join('')}</ol>
-    <div class="row">
-      <button class="ghost" data-act="pny" ${S.names.length>=MAX_SPELARE?'disabled':''}>+ Lägg till spelare</button>
-      <button class="ghost" data-act="pblanda">Blanda ordningen</button>
-      <span class="note">${S.names.length} spelare${30 % S.names.length && !snabbt() ? ' · frågorna går inte jämnt ut, så några svarar på en fråga mer per omgång' : ''}</span>
-    </div>
-    <div class="rval"><span class="rlbl">Antal omgångar</span><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div>
-      <span class="note">${antalRundor() * 30} frågor · högsta ruta ${antalRundor() * 500} poäng</span></div>
-    <div class="rval"><span class="rlbl">Spelvariant</span><div class="seg text" role="group" aria-label="Spelvariant">${[['tur', 'Turas om'], ['snabb', 'Snabbast på knappen']].map(([v, t]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}">${t}</button>`).join('')}</div>
-      ${snabbt() && !tvPa() ? '' : snabbt() ? `<span class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Tv:n svarar inte än. Ska ni spela utan tv, tryck på tv-knappen högst upp och koppla från den.'
-        : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</span>` : ''}</div>
+    <div class="parknappar">${ORDNA ? '<button class="ghost" data-act="pblanda">Blanda</button><button class="ghost pa" data-act="ordna">Klar</button>'
+      : `<button class="ghost" data-act="pny" ${S.names.length>=MAX_SPELARE?'disabled':''}>+ Lägg till</button><button class="ghost" data-act="ordna">↑↓ Ändra ordning</button>`}</div>
+    ${30 % S.names.length && !snabbt() ? '<p class="note liten">Frågorna går inte jämnt ut, så några svarar på en fråga mer per omgång.</p>' : ''}
+  </section>
+  <section class="panel sattet">
+    <div class="rubrad"><h2>Så spelar vi</h2><button class="ghost" data-act="visaregler" aria-expanded="${VISAREGLER}">${VISAREGLER ? 'Dölj regler' : 'Visa regler'}</button></div>
+    <div class="varval" role="group" aria-label="Spelvariant">${[['tur', 'Turas om', 'En i taget svarar'], ['snabb', 'Snabbast på knappen', 'Först får svara']].map(([v, t, om]) => `<button class="${snabbt() === (v === 'snabb') ? 'on' : ''}" data-act="variant" data-v="${v}" aria-pressed="${snabbt() === (v === 'snabb')}"><b>${t}</b><small>${om}</small></button>`).join('')}</div>
+    ${snabbt() && tvPa() ? `<p class="note${tvLage() && tvKnapp !== false ? '' : ' warn'}">${!tvLage() ? 'Tv:n svarar inte än. Ska ni spela utan tv, tryck på tv-ikonen högst upp och koppla från den.'
+        : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</p>` : ''}
     ${minvalHTML()}${natHTML()}
-    <div class="row"><button class="ghost" data-act="visaregler" aria-expanded="${VISAREGLER}">${VISAREGLER ? 'Dölj regler' : 'Visa regler'}</button></div>
+    <div class="omgval"><div><b>Omgångar</b><span>${antalRundor() * 30} frågor</span></div><div class="seg" role="group" aria-label="Antal omgångar">${[1,2,3,4].map(n => `<button class="${antalRundor()===n?'on':''}" data-act="rundor" data-n="${n}" ${n > maxRundor() ? 'disabled title="För få kategorier i frågebanken"' : ''} aria-pressed="${antalRundor()===n}">${n}</button>`).join('')}</div></div>
     ${VISAREGLER ? `<ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
       ${tvLage() || natVill() ? `<li>Säg svaret högt och tryck sedan <b>Visa svaret</b> på din telefon. Det syns bara där. Tryck Rätt eller Fel.</li>
@@ -2406,12 +2418,11 @@ function setupHTML(){
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
     </ul>` : ''}
-    ${mediaHTML()}
-    <p class="note">Frågebanken: <b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade${egna ? `, varav ${egna} egna` : ''}. Varje spel drar ${antalRundor() * 30} nya.${S.game.recycled ? ' Alla frågor hade använts, så banken har börjat om.' : ''}</p>
+    ${S.game.recycled || ospeladeTotalt() < antalRundor() * 30 ? `<p class="note warn">${S.game.recycled ? 'Alla frågor har använts, så gamla frågor kommer igen.' : `Bara ${ospeladeTotalt()} frågor är ospelade, så några gamla kommer igen.`} Skapa fler i Frågebanken under Inställningar.</p>` : ''}
     ${STORAGE_OK ? '' : '<p class="note warn">Den här webbläsaren låter inte spelet spara något. Öppna spelet i Chrome eller Safari i stället för i en förhandsvisning.</p>'}
-    ${ORIGINAL.some(id => !D.spelade.has(id)) && !D.resultat.length ? '<div class="row"><button class="ghost" data-act="markold">Vi har redan spelat de första frågorna (version 1.0–1.1)</button></div>' : ''}
-    <div class="row"><button class="cta" data-act="start">Starta spelet</button></div>
-  </section>`;
+  </section>
+  ${mediaHTML()}
+  <div class="startrad"><button class="cta" data-act="start">Starta spelet</button></div></div>`;
 }
 
 function boardHTML(){
@@ -2637,6 +2648,7 @@ function bankHTML(){
   const lika = allaVuxna().concat(allaBarn()).filter(f => !D.slangda.has(f.id)).length - pool().length - barnPool().length;
   const harEgenNyckel = !!lsGet('fk-gemini', '');
   return `<section class="panel"><h2>Frågebanken</h2>
+    ${S.screen === 'setup' && ORIGINAL.some(id => !D.spelade.has(id)) && !D.resultat.length ? '<div class="row"><button class="ghost" data-act="markold">Vi har redan spelat de första frågorna (version 1.0–1.1)</button></div>' : ''}
     <p class="note"><b>${ospeladeTotalt()}</b> av ${pool().length} frågor är ospelade · ${pool().length - egna} inbyggda, ${egna} egna · ${D.slangda.size} slängda · ${kats.length} kategorier</p>
     ${lika ? `<p class="note">${lika === 1 ? 'En fråga är dold' : lika + ' frågor är dolda'}, för att samma fråga redan finns med andra ord eller för att svaret var fel.</p>` : ''}
     <p class="note">Barnfrågor: <b>${barnOspelade()}</b> av ${barnPool().length} ospelade (${ALDRAR.map((t, i) => `${t}: ${barnPool().filter(f => barnPassar(f, i + 1) && !arSpelad(f.id)).length}`).join(', ')}). Ett barn får en fråga för sin ålder, helst i rutans kategori.${(() => { const utan = kats.filter(k => !barnIKat(k).length); return utan.length ? ` <b>Utan barnfrågor:</b> ${esc(utan.map(k => k.t).join(', '))}. Välj kategorin och Bara barn för att skapa.` : ''; })()}</p>
@@ -3011,6 +3023,7 @@ function tryck(el){
       lasNamn(); lsSet('fk-rundor', n);
       S.game = buildGame(n); S.round = 0; S.used = nollor(n, () => []); S.dbl = nollor(n, pickDoubles);
       saveS(); render(); return; }
+    case 'ordna': if (S.screen !== 'setup') return; lasNamn(); ORDNA = !ORDNA; FIGVAL = null; saveS(); render(); return;
     case 'figur': lasNamn(); FIGVAL = FIGVAL === p ? null : p; saveS(); render(); return;
     case 'figtyp': case 'figfarg': {
       if (S.screen !== 'setup') return;
@@ -3030,16 +3043,17 @@ function tryck(el){
       if (act === 'pblanda') shuffle(nm);
       S.names = nm.map(x => x.n); S.barn = nm.map(x => x.b); S.fig = nm.map(x => x.g);
       if (jag >= 0) { const i = nm.findIndex(x => x.jag); sattMig(i < 0 ? null : i); }
-      const fokus = act === 'pny' ? 'p' + (nm.length-1) : (act === 'pupp' || act === 'pned') ? 'p' + (act === 'pupp' ? p-1 : p+1) : null;
       saveS(); render();
-      if (fokus) { const f = document.getElementById(fokus); if (f) f.focus(); }
+      /* Pilarna behåller fokus, så att tangentbordet inte kommer upp när man flyttar någon. */
+      const mal = act === 'pny' ? [`#p${nm.length-1}`] : act === 'pupp' || act === 'pned' ? [act, act === 'pupp' ? 'pned' : 'pupp'].map(a => `[data-act=${a}][data-p="${act === 'pupp' ? p-1 : p+1}"]:not(:disabled)`) : [];
+      const f = mal.map(q => document.querySelector(q)).find(Boolean); if (f) f.focus();
       return; }
   }
 
   /* Allt nedan ändrar spelet och går att ångra. */
   switch (act) {
     case 'start': {
-      snap('Starta spelet');
+      snap('Starta spelet'); ORDNA = false;
       lasNamn();
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
