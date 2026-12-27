@@ -231,8 +231,6 @@ const NYA = {
     [5, 'Vad kallas mark som är frusen året runt, år efter år?', 'Permafrost', 'Den finns i stora delar av Sibirien, Alaska och Kanada.'],
     [1, 'Vem blev berömd för sin bok om arternas uppkomst 1859?', 'Charles Darwin', 'Han reste jorden runt med fartyget Beagle i nästan fem år.'],
     [1, 'Vad kallas det när havet stiger och sjunker på grund av månen?', 'Tidvatten (ebb och flod)', 'I Fundybukten i Kanada kan skillnaden bli över 15 meter.'],
-    [1, 'Vilken ädelsten består av rent kol?', 'Diamant', 'Blyertsen i en penna innehåller grafit, som också är kol.'],
-    [2, 'Vilken metall är flytande i rumstemperatur?', 'Kvicksilver', 'Det fryser vid ungefär minus 39 grader.'],
     [2, 'Vilket ämne gör bladen gröna?', 'Klorofyll', 'På hösten bryts det gröna ner, och då syns de gula färgerna.'],
   ],
   'Världen': [
@@ -699,7 +697,6 @@ const NYA = {
     [5, 'Vad visar siffrorna i märkningen IP67 på en mobil?', 'Hur bra den tål damm och vatten', 'Sexan gäller damm och sjuan vatten.'],
     [5, 'Vilken gas i kylskåp skadade ozonlagret och förbjöds?', 'Freon', 'Ozonlagret är nu på väg att läka.'],
     [5, 'Vad mäter man i lumen?', 'Hur mycket ljus en lampa ger', 'En gammal 60-wattslampa gav ungefär 800.'],
-    [1, 'Vilken kontakt har EU gjort till standard för att ladda mobiler?', 'USB-C', 'Kravet började gälla för nya mobiler i slutet av 2024.'],
     [1, 'Vad kallas den fyrkantiga koden som man skannar med mobilen?', 'QR-kod', 'Den togs fram i Japan 1994 för att hålla reda på bildelar.'],
     [2, 'Vad kallas värmesystemet som hämtar energi ur berget under huset?', 'Bergvärme', 'Borrhålet är ofta mellan 100 och 200 meter djupt.'],
   ],
@@ -732,7 +729,6 @@ const NYA = {
     [5, 'Vad heter hudlagret under överhuden, där hårsäckar och svettkörtlar finns?', 'Läderhuden (dermis)', 'Det är den delen av djurhud som blir läder.'],
     [5, 'Vad heter hudsjukdomen där huden tappar sin färg i fläckar?', 'Vitiligo', 'Modellen Winnie Harlow har gjort den känd.'],
     [5, 'Vad heter cellerna i huden som bildar pigment?', 'Melanocyter', 'Alla människor har ungefär lika många, men de är olika aktiva.'],
-    [2, 'Vilken syra binder fukt i hudkrämer och används också i läppfillers?', 'Hyaluronsyra', 'Ämnet finns naturligt i kroppen, bland annat i huden och lederna.'],
   ],
   'Melodifestivalen': [
     [1, 'Vilket tv-bolag arrangerar Melodifestivalen?', 'SVT', 'Den första svenska tävlingen hölls 1958.'],
@@ -799,7 +795,6 @@ const NYA = {
     [5, 'Vilken kanal på vhf-radion är för nöd och anrop?', 'Kanal 16', 'Kustbevakning och fartyg lyssnar alltid på den.'],
     [5, 'Vad heter tävlingen där man seglar ensam jorden runt utan stopp, med start i Frankrike?', 'Vendée Globe', 'Den seglas vart fjärde år.'],
     [1, 'Vad kallas hamnen där tillfälliga besökare får ligga över natten mot en avgift?', 'Gästhamn', 'I många gästhamnar bokar man numera plats i förväg i en app.'],
-    [2, 'Vad kallas en båt med två skrov?', 'Katamaran', 'En båt med tre skrov heter trimaran.'],
     [2, 'Vad heter radioprogrammet i P1 som läser upp vädret till havs?', 'Sjörapporten (Land- och sjöväderrapporten)', 'Rapporten räknar upp havsområden som Skagerrak, Kattegatt och Bottenviken.'],
     [2, 'Vad kallas det när en båt välter så att masten hamnar i vattnet?', 'Kapsejsa (kantra)', 'Rådet är att stanna vid båten så länge den flyter, för den syns bättre än en simmare.'],
   ],
@@ -1155,7 +1150,6 @@ const NYA = {
     [5, 'Vilken kinesisk författare skrev Trekropparsproblemet?', 'Liu Cixin', 'Han jobbade på ett kraftverk när han skrev den.'],
     [5, 'Vilken svensk advokat och författare skrev Störst av allt?', 'Malin Persson Giolito', 'Boken blev Netflix första svenska originalserie.'],
     [1, 'I vilken månad brukar den svenska bokrean starta?', 'Februari', 'Rean är en tradition från 1900-talet och brukar starta i slutet av månaden.'],
-    [2, 'Vad heter den svenska tjänsten för ljudböcker som grundades 2005?', 'Storytel', 'Bolaget grundades av Jonas Tellander och Jon Hauksson.'],
   ],
 };
 
