@@ -89,7 +89,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   kolla(await bred() <= 0, 'ingen vågrät scroll på 360 px');
 
   console.log('Fråga, dubbel, fel, stöld');
-  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; S.barn = [false, false, false, false]; });      /* stöld finns bara utan barn */
+  await tf.evaluate(() => { S.spec = [{}, {}]; S.klipprutor = [[], []]; S.dbl = [['0-3','1-2'],['0-3','1-2']]; S.used[0] = ['2-0','2-1','4-0']; S.barn = [false, false, false, false]; });      /* stöld finns bara utan barn */
   await tryck('#cell-0-3'); await tills_vy('dubbel');
   await hort(tv, 'dubbel');
   kolla(!senast().fraga.q, 'frågan syns inte på tv:n under Dubbel'); await bild(tv, 'tv-4-dubbel');
@@ -162,7 +162,7 @@ let ok = 0; const kolla = (v, t) => { assert.ok(v, t); ok++; console.log('  ok',
   const knapp = async (...n) => { for (const x of n) { await tv.evaluate(y => window.knapp(y), x); await vanta(60); } };
   const mal = () => tv.evaluate(() => { const c = [...document.querySelectorAll('.cell')].findIndex(x => x.classList.contains('mal')); return c < 0 ? null : [c % 6, Math.floor(c / 6)]; });
   await tills(() => tf.evaluate(() => tvFjarr === true && tvLyssnar), 'att telefonen lyssnar');
-  await tf.evaluate(() => { S.spec = [{}, {}]; S.dbl = [['5-4','4-4'],['5-4','4-4']]; S.barn = [false, false, false, false]; S.used[0] = ['1-0', '0-1']; render(); }); await tills(() => senast().plan.tagna.length === 2, 'rutorna');
+  await tf.evaluate(() => { S.spec = [{}, {}]; S.klipprutor = [[], []]; S.dbl = [['5-4','4-4'],['5-4','4-4']]; S.barn = [false, false, false, false]; S.used[0] = ['1-0', '0-1']; render(); }); await tills(() => senast().plan.tagna.length === 2, 'rutorna');
   kolla(!(await mal()), 'ingen markering förrän någon rör fjärrkontrollen');
   await knapp('hoger'); assert.deepEqual(await mal(), [0, 0]); await knapp('hoger'); assert.deepEqual(await mal(), [2, 0]); await knapp('vanster', 'ned'); assert.deepEqual(await mal(), [0, 2]); kolla(true, 'pilarna hoppar över tagna rutor');
   await bild(tv, 'fjarr-1-plan');

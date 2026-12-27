@@ -38,6 +38,12 @@ kor(async () => {
   const adr = await tf.evaluate(() => { let x = ''; const q = qrcode; window.qrcode = (...a) => { const o = q(...a), d = o.addData; o.addData = t => { x = t; return d.call(o, t); }; return o; }; natHTML(); window.qrcode = q; return x; });
   kolla(new RegExp(`^${h.bas}knapp\\.html#127\\.0\\.0\\.1:${PORT}/[a-z0-9]{10}$`).test(adr) && !adr.includes(await tf.evaluate(() => NATK.vard)), 'QR-koden leder till knappsidan, utan paddans hemliga kod');
 
+  for (const w of [320, 360, 412, 700, 1000]) { await tf.setViewportSize({ width:w, height:800 }); await vanta(80);
+    const m = await tf.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('.natruta'), q = r('.natqr'), t = r('.nattext'); return { under:t.top >= q.bottom, mitt:Math.abs((q.left + q.right) - (a.left + a.right)) < 3, kvadrat:Math.abs(q.width - q.height) < 1.5, bred:q.width, inne:q.left >= a.left && t.right <= a.right }; });
+    kolla((m.under ? m.mitt : w > 600) && m.kvadrat && m.inne && m.bred >= 200, `QR-koden ligger ${m.under ? 'i mitten' : 'bredvid texten'} på ${w} px`);
+    if (w === 412) { await tf.evaluate(() => document.querySelector('.natruta').scrollIntoView({ block:'center' })); await bild(tf, 'padda-qr-telefon'); } }
+  await tf.setViewportSize({ width:1000, height:700 });
+
   console.log('Telefonerna');
   const G = [], text = s => s.innerText('main'), kn = s => s.innerText('#knapp');
   for (const i of [0, 1, 2]) {
