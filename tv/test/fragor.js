@@ -21,7 +21,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 1284 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 1421 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   const l = await e(() => { const p = pool(), id = new Set(INBYGGDA.map(f => f.id)), niva = {}; p.forEach(f => { (niva[f.kat] = niva[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
     D.egna.push({ id:'e-prov', kat:'Djur', niva:5, q:'Provfråga?', a:'Ja' }); NIVAFOR.set('e-prov', 1); const egen = pool().find(f => f.id === 'e-prov').niva; D.egna.pop(); NIVAFOR.delete('e-prov');
