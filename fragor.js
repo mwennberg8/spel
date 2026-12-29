@@ -229,7 +229,6 @@ const NYA = {
     [4, 'Vad heter det ödsliga hotellet i "The Shining"?', 'Overlook Hotel', 'Berättelsen bygger på en natt som Stephen King själv bodde på ett nästan tomt hotell.'],
     [5, 'Vem är ensam om att ha vunnit tre Oscar för bästa manliga huvudroll?', 'Daniel Day-Lewis', 'Han har fått dem för "Min vänstra fot", "There Will Be Blood" och "Lincoln".'],
     [1, 'Vem spelar boxaren Rocky?', 'Sylvester Stallone', 'Han skrev manuset själv på några dagar och vägrade sälja det om han inte fick huvudrollen.'],
-    [3, 'Vem regisserade "Psycho" och "Fåglarna"?', 'Alfred Hitchcock', 'Han brukade själv skymta förbi i sina filmer.'],
     [5, 'Vad heter Bo Widerbergs film från 1967 om en lindanserska och en löjtnant på flykt?', 'Elvira Madigan', 'Musiken av Mozart i filmen har till och med fått filmens namn som smeknamn.'],
   ],
   'Natur & vetenskap': [
@@ -407,7 +406,6 @@ const NYA = {
     [4, 'Vad kallas Ericssons telefon från 1950-talet, där lur och nummerskiva satt ihop i ett stycke?', 'Kobran (Ericofon)', 'Nummerskivan satt på undersidan, så man fick lyfta hela telefonen för att ringa.'],
     [4, 'Vad uppfann Sven Wingquist 1907, som gör att maskiner snurrar lättare?', 'Det självreglerande kullagret (kullagret)', 'Samma år var han med och grundade SKF i Göteborg.'],
     [5, 'Vad uppfann studenterna Baltzar von Platen och Carl Munters i Stockholm på 1920-talet?', 'Kylskåpet utan rörliga delar (absorptionskylskåpet)', 'Det är helt tyst och används fortfarande i många husvagnar.'],
-    [1, 'Vad heter den fyrkantiga svenska ryggsäcken från Fjällräven, som blev en skolväska 1978?', 'Kånken', 'Den gjordes för att svenska skolbarn inte skulle få ont i ryggen.'],
   ],
   'Blandat': [
     [1, 'Vilka två färger blandar man för att få orange?', 'Rött och gult', 'Färgen fick sitt namn efter apelsinen, inte tvärtom.'],
@@ -661,9 +659,7 @@ const NYA = {
     [1, 'I vilket tv-program letar lantbrukare efter kärleken?', 'Bonde söker fru', 'Programmet bygger på en brittisk förlaga och finns i en lång rad länder.'],
     [2, 'I vilket SVT-program får folk sina gamla ärvda prylar värderade?', 'Antikrundan', 'Det har sänts sedan 1989 och bygger på ett brittiskt program.'],
     [2, 'Vilken serie börjar med en flygkrasch på en mystisk ö?', 'Lost', 'Det första avsnittet var ett av de dyraste som hade gjorts för tv.'],
-    [3, 'I vilken serie bär kvinnor röda klänningar och vita hättor i landet Gilead?', 'The Handmaid\'s Tale', 'Den bygger på en roman av Margaret Atwood från 1985.'],
     [4, 'I vilken serie ljuger och mutar sig politikern Frank Underwood fram till makten?', 'House of Cards', 'Den var en av de första stora serierna som Netflix lät göra själva.'],
-    [5, 'Vilken tysk Netflix-serie handlar om tidsresor i småstaden Winden?', 'Dark', 'Det var den första tyska serien som Netflix beställde.'],
   ],
   'Spel & gaming': [
     [2, 'Vad heter det gröna monstret som smyger fram och exploderar i Minecraft?', 'Creeper', 'Figuren kom till av misstag, när en gris fick fel mått och blev hög i stället för lång.'],

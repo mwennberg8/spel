@@ -3,7 +3,7 @@
      node tv/test/narmast.js [mapp för skärmbilder] */
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
 const { NARMAST:N } = require('../../narmast.js');
-const PORT = 8794, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
+const PORT = +process.env.PORT || 8794, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {
   let slut = false;
@@ -81,6 +81,15 @@ kor(async () => {
   await hamta(`/knapp?k=KN4P&s=2&nyckel=${JSON.parse(sistaLage).nyckel}`, { method:'POST' }); await tills(() => tf.evaluate(() => NARMLAS && NARMLAS.i === 2), 'ordet'); await tills(() => tf.evaluate(() => !NARMLAS), 'släppt', 7000); kolla(true, 'en telefon som tystnar släpper ordet');
   await tf.locator('[data-act=nyfraga]').click(); await tills(() => tf.evaluate(() => !S.open.narm), 'vanlig'); kolla(true, 'Redan fått ger en vanlig fråga när kategorin är slut');
   await tills(async () => (await G[0].innerText('#knapp')).toLowerCase() === 'tryck!', 'knappen'); kolla(await G[0].locator('#knapp').isVisible() && !await G[0].locator('#narm').isVisible(), 'och knappen är tillbaka på telefonerna');
+
+  console.log('De längsta frågorna ryms');
+  const ord = t => Math.max(...t.split(' ').map(x => x.length)), langst = f => [...N].sort((a, b) => f(b) - f(a))[0][2];
+  for (const [namn, q] of Object.entries({ frågan:langst(x => x[2].length), fakta:langst(x => x[5].length), ordet:langst(x => ord(x[5])), talet:langst(x => x[3]) })) {
+    await tf.evaluate(() => { S.open = null; S.scores = [0, 0, 0]; render(); }); await oppna(q); await h.ryms('längsta ' + namn);
+    for (const s of G) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('narmskicka').getBoundingClientRect().bottom <= innerHeight), 'och på telefonen');
+    for (const s of G) await svara(s, 9999999); await h.vy('plan'); await tills(async () => /Lika nära|Närmast/i.test(await h.tvText()), 'resultatet'); await vanta(1300);
+    await h.ryms('längsta ' + namn + ' med svaret'); await h.bild(tv, 'narm-8-' + namn, 1300); await h.bild(tf, 'narm-8-tf-' + namn, 0);
+  }
 
   console.log('Utan tv och utan telefoner');
   await tf.evaluate(() => { TVK.pa = false; TVS = 'av'; S.open = null; S.scores = [0, 0, 0]; S.used = S.used.map(() => []); S.spec = S.dbl.map(() => ({ '0-0':'narm' })); lsSet('fk-media', []); curRound().cats[0].t = 'Djur'; render(); });
