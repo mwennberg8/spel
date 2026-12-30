@@ -90,7 +90,7 @@ Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet
 **Poäng per spelare (2.35.0, Markus 2026-12-30):** i resultatet för Närmast vinner och Vilket år står `+300` vid var och en som fick poäng (`p` i `n.lista`), och rubriken säger "var" när flera delar.
 
 **Kartnålen (2.36.0, Markus 2026-12-30):** `narm.typ === 'karta'`, samma maskineri som Närmast vinner. Alla sätter en nål på en världskarta de kan zooma i, och närmast får poängen. Tv:n visar allas nålar, rätt plats och avstånden. Två rutor per omgång, 60 sekunder, egen inställning (`karta`), bara i Snabbast på knappen.
-- Frågorna ligger i `kartnal.js`: `KARTNAL` (171 med text) och `KARTBILD` (63 som visar ett foto ur `platser.js`). Koordinaterna är kontrollerade mot Wikipedia. Fotots vanliga fråga (`par`) och kartfrågan kommer aldrig i samma spel.
+- Frågorna ligger i `kartnal.js`: `KARTNAL` (171 med text) och `KARTBILD` (60 som visar ett foto ur `platser.js`). Koordinaterna är kontrollerade mot Wikipedia. Fotots vanliga fråga (`par`) och kartfrågan kommer aldrig i samma spel.
 - `tv/karta.js` ritar kartan och sköter fingrarna. `tv/karta-data.js` (Natural Earth, byggs av `verktyg/karta.js`) hämtas först när den behövs. Telefonerna vid tv:n hämtar båda från webbplatsen via adressen i `narm.karta`, så de behöver internet.
 - Nålen skickas som ett tal, `Karta.kod()` (1/16 grad, högst åtta siffror i åttabas), samma väg som de andra gissningarna. Felet är som mest några kilometer, därför avrundas till hela mil och "under 10 km" är prick rätt.
 - När tiden är ute (`narmTidSlut()`) skickar telefonerna en satt nål själva, och resultatet visas av sig självt. De andra Närmast vinner väntar som förut.
