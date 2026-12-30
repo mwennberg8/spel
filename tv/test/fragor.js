@@ -9,10 +9,10 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     /* spelarfotona har samma id hos vuxna och barn */
     const ids = INBYGGDA.concat(BARNINB.filter(f => !FRAGEFOTO.has(f.id))).map(f => f.id), per = {}, samma = [];
     INBYGGDA.forEach(f => { (per[f.kat] = per[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
-    for (let i = 0; i < INBYGGDA.length; i++) for (let j = i + 1; j < INBYGGDA.length; j++) if (sammaSak(INBYGGDA[i], INBYGGDA[j])) samma.push(INBYGGDA[i].q + ' / ' + INBYGGDA[j].q);
+    for (let i = 0; i < INBYGGDA.length; i++) for (let j = i + 1; j < INBYGGDA.length; j++) if (!BORTTAGNA.has(INBYGGDA[i].id) && !BORTTAGNA.has(INBYGGDA[j].id) && sammaSak(INBYGGDA[i], INBYGGDA[j])) samma.push(INBYGGDA[i].q + ' / ' + INBYGGDA[j].q);
     const kanda = new Set(ids), sedda = new Set(), dubbla = [];
     LIKA.forEach(g => g.split(' ').forEach(id => { if (sedda.has(id)) dubbla.push(id); sedda.add(id); }));
-    return { foton:[SPELARE.length + PLATSER.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
+    return { foton:[SPELARE.length + PLATSER.length + LOGGOR.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length + LOGGOR.filter(l => l[5]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
       avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
@@ -21,7 +21,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 1421 + 36 + r.foton[0] && r.barn === 469 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 1488 + 36 + r.foton[0] && r.barn === 503 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   const l = await e(() => { const p = pool(), id = new Set(INBYGGDA.map(f => f.id)), niva = {}; p.forEach(f => { (niva[f.kat] = niva[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
     D.egna.push({ id:'e-prov', kat:'Djur', niva:5, q:'Provfråga?', a:'Ja' }); NIVAFOR.set('e-prov', 1); const egen = pool().find(f => f.id === 'e-prov').niva; D.egna.pop(); NIVAFOR.delete('e-prov');
