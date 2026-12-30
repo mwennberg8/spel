@@ -67,6 +67,8 @@ p{color:var(--muted)}
 .narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
 .narm p{text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere} .narm .mitt{font-family:var(--f-display);font-size:30px;font-weight:400}
 #arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1.1;text-align:center;min-height:52px} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:52px;color:var(--muted)}
+#kartval{position:relative;height:min(50vh,104vw);height:min(50dvh,104vw);min-height:200px} .medkarta .narm form{gap:8px} .medkarta .narm button#narmskicka{min-height:62px} .medkarta.medfoto #kartval{height:min(34vh,90vw);height:min(34dvh,90vw)} .medkarta #foto{max-height:15vh}
+@media (max-height:620px){ #kartval{height:37vh;height:37dvh} .medkarta.medfoto #kartval{height:30vh;height:30dvh;min-height:150px} .medkarta #foto{max-height:12vh} .medkarta .narm button#narmskicka{min-height:54px;font-size:22px} }
 .arrad{display:flex;align-items:center;gap:10px} .narm .arrad button{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;background:var(--felt-3);color:var(--ink);font-size:30px;line-height:1;touch-action:manipulation}
 .narm .arrad input{flex:1;min-width:0;max-width:none;min-height:52px;padding:0;border:0;background:none;accent-color:var(--brass);-webkit-appearance:none;appearance:none}
 #arlinje::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,var(--line) 2px 10%)} #arlinje::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
@@ -84,7 +86,7 @@ p{color:var(--muted)}
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
   <button id="vakna" hidden>Tryck här så hålls skärmen tänd</button>
-  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -128,15 +130,15 @@ const spara = () => { try { jag ? localStorage.setItem('fk-knapp', JSON.stringif
 let gissning = null;      /* { fran, v } */
 let narmNyckel = '', narmNar = 0;
 const narmNu = () => jag && lage && !lage.res && lage.fraga && lage.fraga.narm || null;
-const narmTal = v => (n => n.enhet ? v.toLocaleString('sv-SE') + ' ' + n.enhet : String(v))(narmNu());
+const narmTal = v => (n => n.typ === 'karta' ? 'Nålen är på väg' : n.enhet ? v.toLocaleString('sv-SE') + ' ' + n.enhet : String(v))(narmNu());
 function ritaNarm(){
   const n = kontakt === 'ok' ? narmNu() : null; $('narm').hidden = !n; $('knapp').style.display = $('under').style.display = n ? 'none' : ''; if (!n) return;
   if (gissning && gissning.fran !== lage.fran) gissning = null;
   const framme = n.svarat.includes(jag.i), kvar = lage.spelare.map((s, i) => n.svarat.includes(i) ? '' : s.n).filter(Boolean);
   $('narmform').hidden = framme || !!gissning; $('narmenhet').textContent = n.enhet || ''; $('narmtal').placeholder = n.enhet ? '' : 'årtal';
-  ritaAr(n);
-  $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning ? narmTal(gissning.v) : 'Svaret är inne';
-  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : 'Närmast får poängen. Ingen annan ser ditt svar.';
+  ritaAr(n); ritaKarta(n, framme);
+  $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning && !(framme && n.typ === 'karta') ? narmTal(gissning.v) : n.typ === 'karta' ? 'Nålen är satt' : 'Svaret är inne';
+  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : n.slut ? 'Tiden är ute.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
   narmSkicka();
 }
 async function narmSkicka(){
@@ -150,10 +152,26 @@ async function narmSkicka(){
 let ar = null;      /* { fran, v } */
 const arNu = n => ar && ar.fran === lage.fran ? ar.v : null;
 function ritaAr(n){
-  const linje = n.typ === 'ar', v = linje ? arNu(n) : null, e = $('arlinje'); $('arval').hidden = !linje; $('narmtal').parentNode.hidden = linje;
-  $('narmskicka').disabled = linje && v == null; if (!linje) return;
+  const linje = n.typ === 'ar', v = linje ? arNu(n) : null, e = $('arlinje'); $('arval').hidden = !linje; $('narmtal').parentNode.hidden = linje || n.typ === 'karta';
+  $('narmskicka').disabled = linje && v == null; $('narmskicka').textContent = n.typ === 'karta' ? 'Skicka nålen' : 'Skicka svaret'; if (!linje) return;
   e.min = n.fran; e.max = n.till; const mitt = Math.round((n.fran + n.till) / 2); if (+e.value !== (v == null ? mitt : v)) e.value = v == null ? mitt : v;
   $('arstort').textContent = v == null ? 'Dra till rätt år' : v; $('arstort').className = v == null ? 'tom' : ''; $('arfran').textContent = n.fran; $('armitt').textContent = mitt; $('artill').textContent = n.till;
+}
+/* Kartnålen: världskartan (tv/karta.js). Den som har satt nålen men inte skickat den när tiden är ute får med den ändå. */
+let karta = null;      /* { fran, w } */
+function ritaKarta(n, framme){
+  const p = $('kartval'), pa = n.typ === 'karta'; p.hidden = !pa; document.body.classList.toggle('medkarta', pa); document.body.classList.toggle('medfoto', pa && !!lage.fraga.bild);
+  if (karta && (!pa || karta.fran !== lage.fran)) { karta.w.stang(); karta.w.el.remove(); karta = null; }
+  if (!pa) return;
+  if (typeof Karta === 'undefined') { hamtaKarta(n.karta); $('narmskicka').disabled = true; return; }
+  if (!karta) { karta = { fran:lage.fran, w:Karta.valj({ start:n.start, farg:Karta.FARG[jag.i % 8], klar:() => { $('narmskicka').disabled = false; } }) }; p.append(karta.w.el); }
+  $('narmskicka').disabled = karta.w.v == null; karta.w.rita();
+  if (n.slut && !framme && !gissning && karta.w.v != null) { gissning = { fran:lage.fran, v:karta.w.v }; setTimeout(ritaNarm, 0); }
+}
+let kartNar = 0;
+function hamtaKarta(url){
+  if (!url || Date.now() - kartNar < 3000) return; kartNar = Date.now();
+  const s = document.createElement('script'); s.src = url; s.onload = ritaNarm; s.onerror = () => { s.remove(); setTimeout(ritaNarm, 3000); }; document.head.append(s);
 }
 function sattAr(v){ const n = narmNu(); if (!n || n.typ !== 'ar') return; ar = { fran:lage.fran, v:Math.min(n.till, Math.max(n.fran, v)) }; ritaAr(n); }
 $('arlinje').oninput = () => sattAr(+$('arlinje').value);
@@ -166,7 +184,8 @@ for (const [id, d] of [['arminus', -1], ['arplus', 1]]) {
 setInterval(narmSkicka, 400);
 $('narmtal').oninput = () => { const e = $('narmtal'), r = e.value.replace(/\D/g, '').slice(0, 7); if (r !== e.value) e.value = r; };
 $('narmform').onsubmit = e => {
-  e.preventDefault(); const n = narmNu(), r = n && n.typ === 'ar' ? String(arNu(n) || '') : $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
+  e.preventDefault(); const n = narmNu(); if (n && n.typ === 'karta') { if (!karta || karta.w.v == null) return; hallVaken(); gissning = { fran:lage.fran, v:karta.w.v }; ritaNarm(); return; }
+  const r = n && n.typ === 'ar' ? String(arNu(n) || '') : $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
   hallVaken(); gissning = { fran:lage.fran, v:+r }; $('narmtal').value = ''; $('narmtal').blur(); ritaNarm();
 };
 

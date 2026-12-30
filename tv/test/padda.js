@@ -110,6 +110,12 @@ kor(async () => {
   await Promise.all(G.map(async (s, i) => { await s.locator('#arlinje').fill(['1900', '1850', '1888'][i]); await s.click('#narmskicka'); }));
   await tills(() => tf.evaluate(() => S.open && S.open.ingen), 'resultatet', 30000); await Promise.all(G.map(s => tills(async () => /Närmast: Lisa/.test(await text(s)) && /1889/.test(await text(s)), 'året på telefonen')));
   kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(1)), 'och närmast får poängen'); await tryck('[data-act=stang]');
+  await tf.evaluate(() => { S.scores = [0, 0, 0]; S.used[S.round] = S.used[S.round].filter(x => x !== '5-1'); S.spec[S.round] = { '5-1':'karta' }; const f = KARTFRAGOR.find(x => x.a.startsWith('Timbuktu')); curRound().cats[5].t = f.kat; lsSet('fk-media', KARTFRAGOR.filter(x => x !== f && x.kat === f.kat).map(x => x.id)); commit(); });
+  await tryck('#cell-5-1'); await Promise.all(G.map(s => s.locator('#kartval canvas').waitFor())); kolla(!/16\.77|Mali/.test(await natlage()) && !await tf.locator('#modal [data-kartval]').count(), 'Kartnålen: kartan kommer på telefonerna, utan svaret, och inte på paddan');
+  for (const s of G) { const b = await s.locator('#kartval canvas').boundingBox(); await s.touchscreen.tap(b.x + b.width * .5, b.y + b.height * .5); await tills(() => s.locator('#narmskicka').isEnabled(), 'nålen'); }
+  await Promise.all(G.map(async (s, i) => { await s.evaluate(([a, b]) => { karta.w.v = Karta.kod(a, b); ritaNarm(); }, [[59, 18], [-34, 18], [14.7, -17.4]][i]); await s.click('#narmskicka'); }));
+  await tills(() => tf.evaluate(() => S.open && S.open.ingen), 'resultatet', 30000); await Promise.all(G.map(s => tills(async () => /Närmast: Lisa/.test(await text(s)) && /Timbuktu/.test(await text(s)) && await s.locator('.kartres canvas').count() === 1, 'kartan på telefonen')));
+  kolla(await tf.evaluate(() => S.scores.join() === '0,0,' + val(1)) && await tf.locator('#modal .kartres canvas').count() === 1 && /1.570 km|1.580 km|1.560 km/.test(await tf.innerText('#modal')), 'paddan och telefonerna visar kartan med allas nålar'); await bild(tf, 'padda-14-karta', 900); await bild(G[2], 'padda-14-telefon', 900); await tryck('[data-act=stang]');
   await tf.evaluate(() => { S.open = null; S.scores = [0, 0, 0]; S.spec[S.round] = {}; commit(); }); await tryck('#cell-4-1'); await tills(async () => await kn(G[0]) === 'Tryck!', 'knappen igen');
 
   console.log('Någon saknar telefon, och ingen vet');
