@@ -1,6 +1,6 @@
 /* Frågorna till Närmast vinner (2.24.0): svaret är ett tal, alla skriver sin gissning på sin
    telefon och den som är närmast får poängen. Årtal ligger i VILKETAR längre ner.
-     [kategori, nivå 1–5, fråga, svar, enhet, fakta]
+     [kategori, nivå 1–5, fråga, svar, enhet, fakta, det som räknas (visas ihop med svaret, till exempel ett långt namn)]
    Svaret är alltid ett heltal upp till 9 999 999.
    Ändra aldrig texten på en fråga som är ute, id:t räknas på den. */
 const NARMAST = [
@@ -128,7 +128,7 @@ const NARMAST = [
   ['Kändisar & kungligt', 4, 'Ungefär hur många hundar av rasen corgi hade drottning Elizabeth II under sin tid som drottning?', 30, 'hundar', 'De flesta var släkt med Susan, som hon fick när hon fyllde 18.'],
   ['Blandat', 3, 'Hur många centimeter hög är tavlan Mona Lisa?', 77, 'cm', 'Många blir förvånade över hur liten den är när de har trängts sig fram i Louvren.'],
   ['Blandat', 2, 'Hur många centimeter lång är en vanlig Barbiedocka?', 29, 'cm', 'Vore hon en riktig människa skulle hon vara runt 175 centimeter.'],
-  ['Världen', 4, 'Hur många tecken har det längsta namnet på en by i Wales?', 58, 'tecken', 'Till vardags säger alla Llanfairpwll. På tågstationen står hela namnet på en mycket lång skylt.'],
+  ['Världen', 4, 'Hur många tecken har det längsta namnet på en by i Wales?', 58, 'tecken', 'Till vardags säger alla Llanfairpwll. På tågstationen står hela namnet på en mycket lång skylt.', 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch'],
   ['Världen', 3, 'Hur många centimeter kan toppen av Eiffeltornet flytta sig en varm dag?', 18, 'cm', 'Solen värmer järnet på ena sidan, så tornet böjer sig bort från solen.'],
   ['Världen', 3, 'Ungefär hur många grader lutar tornet i Pisa?', 4, 'grader', 'Det lutade över fem grader innan det rätades upp lite på 1990-talet.'],
   ['Historia', 3, 'Hur många minuter varade världens kortaste krig, mellan Storbritannien och Zanzibar 1896?', 38, 'minuter', 'Kriget började strax efter klockan nio på morgonen och var slut före tio.'],
