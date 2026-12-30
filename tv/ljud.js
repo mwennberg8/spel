@@ -37,6 +37,7 @@ const Ljud = (() => {
     stold(c, m, t){ [220, 261.63, 311.13, 369.99].forEach((f, i) => ton(c, m, f, t + i * .13, .2, .26, 'square')); ton(c, m, [370, 740], t + .54, .4, .2, 'triangle'); },
     over(c, m, t){ [C5, 622.25, 739.99, 880].forEach((f, i) => { klang(c, m, f, t + i * .11, .3, .2); klang(c, m, f * 2, t + i * .11 + .05, .2, .08); }); klang(c, m, 1244.5, t + .5, .9, .22); brus(c, m, t + .3, .7, .14, 3000, 9000); },
     ledning(c, m, t){ [[G5, 0, .13], [G5, .14, .13], [C6, .28, .3], [G5, .5, .16], [C6, .66, .9]].forEach(([f, d, l]) => { klang(c, m, f, t + d, l, .26); klang(c, m, f / 2, t + d, l, .14); }); brus(c, m, t + .6, .7, .12, 2500, 8000); },
+    omgang(c, m, t){ brus(c, m, t, .5, .16, 400, 5000); [[392, .1, .2], [C5, .28, .2], [G5, .46, .9]].forEach(([f, d, l]) => { klang(c, m, f, t + d, l, .28); klang(c, m, f / 2, t + d, l, .14); }); klang(c, m, E6, t + .46, .8, .1); },
     knapp(c, m, t){ ton(c, m, 659.25, t, .12, .3, 'square'); ton(c, m, 987.77, t + .1, .35, .3, 'square'); klang(c, m, 1975.5, t + .1, .5, .16); },
     tick(c, m, t){ ton(c, m, 1150, t, .09, .5, 'triangle', .002); },
     tidslut(c, m, t){ surr(c, m, 233, t, .8, .3); ton(c, m, 116.5, t, .8, .2, 'triangle'); },

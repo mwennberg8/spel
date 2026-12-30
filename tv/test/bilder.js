@@ -9,7 +9,7 @@ kor(async () => {
   const L = await tf.evaluate(() => ({ B:BILDER, K:BILDKAT, P:PLATSER, S:SPELARE.map(s => s[0]), kat:[...new Set(INBYGGDA.map(f => f.kat))] }));
   const filer = new Set(L.B.map(b => b[0]));
   assert.deepEqual(L.B.concat(L.P.map(p => ['pl-' + p[0] + '.webp'])).filter(b => !fs.existsSync(path.join(mapp, b[0]))), []); kolla(true, `${L.B.length} suddiga bilder och ${L.P.length} platser har en fil`);
-  assert.deepEqual(fs.readdirSync(mapp).filter(f => f.endsWith('.webp') && !filer.has(f) && !L.P.some(p => 'pl-' + p[0] + '.webp' === f) && !L.S.some(s => 'sp-' + s + '.webp' === f)), []); kolla(true, 'ingen bildfil är över');
+  assert.deepEqual(fs.readdirSync(mapp).filter(f => f.endsWith('.webp') && !f.startsWith('lo-') && !filer.has(f) && !L.P.some(p => 'pl-' + p[0] + '.webp' === f) && !L.S.some(s => 'sp-' + s + '.webp' === f)), []); kolla(true, 'ingen bildfil är över');
   assert.deepEqual(Object.keys(L.K).filter(k => !L.kat.includes(k)), []); assert.deepEqual(Object.values(L.K).join(' ').split(' ').filter(f => !filer.has(f + '.webp')), []); kolla(true, 'kategorierna och bilderna i BILDKAT finns');
   kolla(filer.size === L.B.length && new Set(L.P.map(p => p[0])).size === L.P.length && L.B.every(b => b[1] && b[2] >= 0 && b[2] <= 4 && b[4] && /^https:/.test(b[5])), 'inga dubbletter, och alla har fotograf');
   kolla(L.P.every(p => L.kat.includes(p[1]) && p[2].endsWith('?') && p[3] && p[4] >= 1 && p[4] <= 5 && p[5] >= 0 && p[5] <= 5 && p[6] && p[7] && p[8] && /^https:/.test(p[9])), 'platserna är kompletta');
@@ -22,7 +22,7 @@ kor(async () => {
     if (tagBild(false, 'Min egen kategori')) ut.push('okänd kategori'); if (!tagBild(false, 'Blandat')) ut.push('Blandat'); return ut; });
   assert.deepEqual(fel, []); kolla(true, 'varje kategori får bara sina egna bilder, och en okänd får ingen');
   await tf.evaluate(() => { lsSet('fk-bilder', []); NASTA = {}; }); const antal = await tf.evaluate(() => { S.spec = undefined; S.dbl = S.dbl.map(() => pickDoubles()); const c = curRound().cats; return c.map((k, i) => [k.t, [0,1,2,3,4].filter(r => specI(i, r) === 'bild').length, katBilder(k.t).length > 0]); });
-  kolla(antal.every(([, n, har]) => n <= (har ? 1 : 0)) && antal.reduce((s, x) => s + x[1], 0) === Math.min(4, antal.filter(x => x[2]).length), 'fyra bildfrågor per omgång, i olika kategorier där det finns bilder');
+  kolla(antal.every(([, n, har]) => n <= (har ? 1 : 0)) && antal.reduce((s, x) => s + x[1], 0) === Math.min(3, antal.filter(x => x[2]).length), 'tre bildfrågor per omgång, i olika kategorier där det finns bilder');
   kolla(await tf.evaluate(() => { const k = curRound().cats, v = forladda(); return k.every((x, i) => ![0,1,2,3,4].some(r => specI(i, r) === 'bild') || v.includes(nastaBild(false, x.t)[0])); }), 'bilderna laddas i förväg');
   const bara = await tf.evaluate(() => { const l = BILDKAT['Ord & språk'].split(' ').map(x => x + '.webp'); lsSet('fk-bilder', l); NASTA = {}; return nastaBild(false, 'Ord & språk'); }); kolla(bara === null, 'har alla i kategorin nyss visats blir rutan en vanlig fråga');
 

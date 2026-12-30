@@ -91,6 +91,7 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .svar{background:var(--felt);color:var(--ink);border-radius:1.2rem;padding:1.4rem 2rem;font-size:3.6rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .svar.l{font-size:2.5rem}
 .svar span{display:block;font-size:1.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:.3rem}
+.svar.facit{padding:1.2rem 2rem 1.4rem;color:#fff} .svar.facit span{font-size:1.9rem} .svar.facit b{font-size:8rem;line-height:.95;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums} .svar.facit small{font-size:3rem;font-weight:700} .svarrad .svar.facit b{font-size:6.4rem}
 .fakta{font-size:2rem;line-height:1.35;border-left:.5rem solid var(--brass);padding-left:1.4rem}
 .fakta.l{font-size:1.65rem}
 .dom{font-family:var(--f-display);font-size:3.4rem;line-height:1.05}
@@ -175,6 +176,18 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .stallning{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.8rem}
 .stallning h1{font-family:var(--f-display);font-weight:400;font-size:3.8rem;line-height:1.05;color:var(--brass)}
 .stallning .lista{max-width:66rem}
+/* Ny omgång */
+.nyomg{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;text-align:center}
+.nyomg .rad1{font-size:2.8rem;font-weight:800}
+.nyomg h1{font-family:var(--f-display);font-weight:400;font-size:11rem;line-height:.95;color:var(--brass);white-space:nowrap}
+.nyomg h1 small{font-size:4.4rem;margin-left:1.6rem;color:var(--muted)}
+.nyomg .varde{font-size:2.6rem}.nyomg .varde b{color:var(--brass)}
+.okat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;width:100%;max-width:78rem}
+.okat span{display:flex;align-items:center;justify-content:center;min-height:6rem;padding:.6rem 1.4rem;background:var(--felt-2);border:.15rem solid var(--line);border-bottom:.4rem solid var(--brass);border-radius:1rem;font-size:2.3rem;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.okat .lang{font-size:1.9rem}
+.nyomg .borjar{display:flex;align-items:center;gap:1.2rem;font-size:3rem;max-width:100%}.nyomg .borjar svg{width:5rem;height:5rem;flex:0 0 auto}.nyomg .borjar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ruta.byte .nyomg h1{animation:vax .7s cubic-bezier(.2,1.6,.4,1) both}
+#ruta.byte .okat span{animation:in .45s ease-out both;animation-delay:calc(.5s + var(--n) * .12s)}
 #ruta.byte .stallning .plats{animation:in .45s ease-out both;animation-delay:calc(var(--n) * .16s)}
 
 /* Snabbast på knappen */
@@ -198,7 +211,7 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .linje svg{position:absolute;left:0;width:100%;bottom:3.6rem;overflow:visible} .linje path{fill:none;stroke:#8a7a56;stroke-width:.25rem;vector-effect:non-scaling-stroke} .linje path.vann{stroke:#2f6b46} .svarrad{display:grid;grid-template-columns:auto 1fr;gap:2.4rem;align-items:center}
 .linje .giss{position:absolute;bottom:calc(var(--r) * 3.5rem + 4.7rem);height:3rem;line-height:3rem;border-radius:.8rem;background:#e0d1a8;text-align:center;font-size:1.8rem;font-weight:600;white-space:nowrap;overflow:hidden} .linje .giss.vann{background:#2f6b46;color:#fff}
 .linje em{position:absolute;bottom:0;transform:translateX(-50%);background:var(--coral);color:#2b2014;font-style:normal;font-weight:800;font-size:2rem;line-height:2.6rem;padding:0 1rem;border-radius:.7rem} .linje em::before{content:'';position:absolute;left:50%;bottom:100%;width:.6rem;height:1.6rem;margin-left:-.3rem;background:var(--coral);border-radius:.3rem .3rem 0 0}
-.narml{display:grid;gap:.6rem;width:100%} .narml.manga{gap:.4rem} .narml.manga div{padding:.35rem 1.6rem;font-size:1.9rem} .tva{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center} .tva>div:first-child{display:grid;gap:1.4rem;min-width:0} .narml div{display:flex;justify-content:space-between;gap:2rem;padding:.6rem 1.6rem;border-radius:1rem;background:rgba(0,0,0,.06);font-size:2.1rem;font-weight:700} .narml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} .narml b{white-space:nowrap} .narml .vann{background:#bfe6c3}
+.narml{display:grid;gap:.6rem;width:100%} .narml.manga{gap:.4rem} .narml.manga div{padding:.35rem 1.6rem;font-size:1.9rem} .tva{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center} .tva>div:first-child{display:grid;gap:1.4rem;min-width:0} .narml div{display:flex;justify-content:space-between;gap:2rem;padding:.6rem 1.6rem;border-radius:1rem;background:rgba(0,0,0,.06);font-size:2.1rem;font-weight:700} .narml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} .narml b{white-space:nowrap;margin-left:auto} .narml em,.linje .giss small{font-style:normal;font-weight:800;white-space:nowrap;border-radius:.6rem;background:#256b36;color:#fff;padding:0 .8rem;margin-left:-1rem} .linje .giss small{font-size:inherit;background:var(--brass);color:#2b2014;padding:0 .5rem;margin-left:.3rem} .narml .vann{background:#bfe6c3}
 .lugn .i-kon{background:#2f6b46;padding-left:1.8rem;animation:none} .lugn .konlbl{color:inherit}
 .stol.inne .lbl{color:#7fd18e}
 .konlbl{font-size:1.9rem;font-weight:800;color:#c23f22}
@@ -268,7 +281,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.34.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.35.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -292,7 +305,7 @@ function foljKlipp(){
   const e = ruta.querySelector('.klipp'); if (!e) return;
   e.classList.toggle('gar', gar); e.querySelector('.klipptext').textContent = gar ? 'Lyssna!' : '';
 }
-const fotoHTML = (foto, lic) => foto ? `<p class="foto">${/^(C|$)/.test(lic || '') ? 'Foto' : 'Bild'}: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
+const fotoHTML = (foto, lic) => foto ? `<p class="foto">${/^(C|$)/.test(lic || '') && foto !== 'Simple Icons' ? 'Foto' : 'Bild'}: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
 /* Listan med placeringar, på ställningen och på grattisskärmen. */
 function listaHTML(o){
   let pos = 0;
@@ -317,13 +330,13 @@ function podieHTML(o){
   return `<div class="podie">${[m[1], m[0], m[2]].filter(Boolean).map(x => `<div class="${x.pos === 1 ? 'etta' : ''}">${figHTML(x.s, x.pos === 1 ? 'glad' : '')}<div class="steg s${x.pos}">${x.pos}</div></div>`).join('')}</div>`;
 }
 /* Närmast vinner: alla gissningar, den bästa först. */
-const narmLista = l => l && l.length ? `<div class="narml${l.length > 4 ? ' manga' : ''}">${l.map(x => `<div class="${x.vann ? 'vann' : ''}"><span>${esc(x.n)}</span><b>${esc(x.v)}</b></div>`).join('')}</div>` : '';
+const narmLista = l => l && l.length ? `<div class="narml${l.length > 4 ? ' manga' : ''}">${l.map(x => `<div class="${x.vann ? 'vann' : ''}"><span>${esc(x.n)}</span>${x.p ? `<em>+${x.p}</em>` : ''}<b>${esc(x.v)}</b></div>`).join('')}</div>` : '';
 /* Vilket år: tidslinjen. Under frågan är den tom, i resultatet står allas gissningar ovanför och det
    rätta året under. Namnen ligger i högst tre rader. Trängs de flyttas de isär och ett streck visar året. */
 function linjeHTML(l, gissat){
   const x = ar => (Math.min(l.till, Math.max(l.fran, ar)) - l.fran) / (l.till - l.fran) * 100, steg = [10, 20, 25, 50, 100, 200].find(s => (l.till - l.fran) / s <= 13) || 500;
   let streck = ''; for (let a = Math.ceil(l.fran / steg) * steg; a <= l.till; a += steg) streck += `<i style="left:${x(a)}%"></i>${gissat && Math.abs(x(a) - x(l.a)) < 5 ? '' : `<u style="left:${x(a)}%">${a}</u>`}`;
-  const g = (gissat || []).slice().sort((a, b) => a.t - b.t).map(p => { const namn = p.n.length > 12 ? p.n.slice(0, 11) + '…' : p.n, b = 7 + namn.length * 1.15; return { p, namn, b, v:Math.max(0, Math.min(100 - b, x(p.t) - b / 2)) }; });
+  const g = (gissat || []).slice().sort((a, b) => a.t - b.t).map(p => { const namn = p.n.length > 12 ? p.n.slice(0, 11) + '…' : p.n, b = 7 + namn.length * 1.15 + (p.p ? 5 : 0); return { p, namn, b, v:Math.max(0, Math.min(100 - b, x(p.t) - b / 2)) }; });
   let slut = []; g.forEach(o => { const r = slut.findIndex(s => s <= o.v); o.r = r < 0 ? slut.length : r; slut[o.r] = o.v + o.b + .6; });
   if (slut.length > 3) {
     slut = [0, 0, 0]; g.forEach((o, i) => { o.r = i % 3; });
@@ -334,7 +347,7 @@ function linjeHTML(l, gissat){
     }
   }
   const h = slut.length * 3.5 + 1.6;
-  return `<div class="linje"><div class="bana" style="--rader:${slut.length}">${g.length ? `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h}rem">${g.map(o => `<path class="${o.p.vann ? 'vann' : ''}" d="M${x(o.p.t)} ${h}V${h - .5}L${Math.max(o.v + 1, Math.min(o.v + o.b - 1, x(o.p.t)))} ${h - 1.4 - o.r * 3.5}"/>`).join('')}</svg>` : ''}<div class="spar"></div>${streck}${g.map(o => `<span class="giss${o.p.vann ? ' vann' : ''}" style="left:${o.v}%;width:${o.b}%;--r:${o.r}">${esc(o.namn)} <b>${o.p.t}</b></span>`).join('')}${gissat ? `<em style="left:${x(l.a)}%">${l.a}</em>` : ''}</div></div>`;
+  return `<div class="linje"><div class="bana" style="--rader:${slut.length}">${g.length ? `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" style="height:${h}rem">${g.map(o => `<path class="${o.p.vann ? 'vann' : ''}" d="M${x(o.p.t)} ${h}V${h - .5}L${Math.max(o.v + 1, Math.min(o.v + o.b - 1, x(o.p.t)))} ${h - 1.4 - o.r * 3.5}"/>`).join('')}</svg>` : ''}<div class="spar"></div>${streck}${g.map(o => `<span class="giss${o.p.vann ? ' vann' : ''}" style="left:${o.v}%;width:${o.b}%;--r:${o.r}">${esc(o.namn)} <b>${o.p.t}</b>${o.p.p ? ` <small>+${o.p.p}</small>` : ''}</span>`).join('')}${gissat ? `<em style="left:${x(l.a)}%">${l.a}</em>` : ''}</div></div>`;
 }
 function stolar(){
   const m = L.spelare.length > 5 ? ' manga' : '';
@@ -348,13 +361,18 @@ function tidHTML(){
 }
 const svarHTML = (a, fakta) => `<div class="svar${String(a).length > 45 ? ' l' : ''}"><span>Svar</span>${esc(a)}</div>${fakta ? `<p class="fakta${fakta.length > 170 ? ' l' : ''}">${esc(fakta)}</p>` : ''}`;
 
+/* Närmast vinner och Vilket år: det rätta talet är det första alla letar efter, så siffrorna är mycket
+   större än i ett vanligt svar. Enheten står mindre bredvid (2.35.0, Markus 2026-12-30). */
+const talSvarHTML = a => { const m = String(a).match(/^([\d\s]*\d)\s*(.*)$/); return m ? `<div class="svar facit"><span>Rätt svar</span><b>${esc(m[1])}</b>${m[2] ? ` <small>${esc(m[2])}</small>` : ''}</div>` : svarHTML(a); };
+const faktaHTML = f => f ? `<p class="fakta${f.length > 170 ? ' l' : ''}">${esc(f)}</p>` : '';
+
 /* ===== Fjärrkontrollen =====
    Appen anropar knapp('upp' | 'ned' | 'vanster' | 'hoger' | 'ok' | 'paus'). Valet skickas till
    telefonen, som ändrar spelet och skickar tillbaka det nya läget. Markeringen syns först när
    någon har tryckt på fjärrkontrollen, så den stör inte den som bara använder telefonen. */
 let fjarrPa = false, valNr = 0, valNyckel = '', saker = 0, sakerTimer = 0, mal = { c:0, r:0 }, sistLage = 0, tipsTimer = 0;
 const kanFjarr = () => !!(app && app.skicka);
-const visadVy = () => !L ? 'vanta' : L.knappQr ? 'knappar' : L.vy !== 'plan' ? L.vy : L.res && Date.now() < resSlut ? 'resultat' : L.plan.klar && !L.plan.sista && L.drama ? 'stallning' : 'plan';
+const visadVy = () => !L ? 'vanta' : L.knappQr ? 'knappar' : L.vy !== 'plan' ? L.vy : L.res && Date.now() < resSlut ? (L.res.omgang ? 'omgang' : 'resultat') : L.plan.klar && !L.plan.sista && L.drama ? 'stallning' : 'plan';
 function valen(){
   if (!L) return [];
   const q = L.fraga, ratt = (act, namn) => [{ t:'Rätt', k:{ act, v:'1' } }, { t:'Fel', k:{ act, v:'0' } }];
@@ -397,7 +415,7 @@ window.knapp = function(namn){
   if (Date.now() - sistLage > 13000) { tips('Telefonen svarar inte. Tänd den och öppna spelet.'); return; }
   const forsta = !fjarrPa; fjarrPa = true;
   const vy = visadVy();
-  if (vy === 'resultat') { resSlut = 0; skickaVal({ act:'tvplan' }); rita(); return; }
+  if (vy === 'resultat' || vy === 'omgang') { resSlut = 0; skickaVal({ act:'tvplan' }); rita(); return; }
   if (namn === 'paus') { if (L.timer) skickaVal({ act:'timer' }); return; }
   if (forsta) { rita(); return; }      /* första trycket visar bara markeringen */
   const v = valen(), pil = { upp:[0, -1], ned:[0, 1], vanster:[-1, 0], hoger:[1, 0] }[namn];
@@ -436,6 +454,15 @@ const VYER = {
     L.plan.kat.forEach(k => { h += `<div class="kat${k.length > 16 ? ' lang' : ''}">${esc(k)}</div>`; });
     L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}${m && m.c === c && m.r === r ? ' mal' : ''}">${t ? '' : p}</div>`; }));
     return h + '</div>' + stolar();
+  },
+  /* En ny omgång börjar. Ligger kvar en kort stund innan spelplanen kommer fram. */
+  omgang(){
+    const o = L.res.omgang, sista = o.nr === o.av, v = L.spelare.find(s => s.roll === 'svarar'), p = L.plan.varden;
+    return `${topp('')}<div class="nyomg in"><p class="rad1">${sista ? 'Nu kör vi sista omgången!' : 'Nu börjar en ny omgång!'}</p>
+      <h1>Omgång ${o.nr}<small>av ${o.av}</small></h1>
+      <p class="varde">Rutorna är värda <b>${p[0]}–${p[4]}</b> poäng</p>
+      <div class="okat">${L.plan.kat.map((k, i) => `<span class="${k.length > 20 ? 'lang' : ''}" style="--n:${i}">${esc(k)}</span>`).join('')}</div>
+      ${v ? `<p class="borjar">${v.fig ? figurSvg(v.fig, 'glad') : ''}<span><b>${esc(v.n)}</b> börjar</span></p>` : ''}</div>`;
   },
   /* Alla väljer kategorier tillsammans, och den som styr bockar för dem på telefonen. */
   katval(){
@@ -485,7 +512,7 @@ const VYER = {
   resultat(){
     const r = L.res;
     return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(r.kat)}</span><span></span></div>
-      ${r.narm ? `<div class="mitt narmres"><div class="dom ratt">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}${r.linje ? `<div class="q xl">${esc(r.q)}</div><div class="svarrad">${svarHTML(r.a, r.fakta)}</div>${linjeHTML(r.linje, r.narm)}` : `<div class="tva"><div><div class="q xl">${esc(r.q)}</div>${svarHTML(r.a, r.fakta)}</div>${narmLista(r.narm)}</div>`}</div></div>${stolar()}` : `${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
+      ${r.narm ? `<div class="mitt narmres"><div class="dom ratt">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}${r.linje ? `<div class="q xl">${esc(r.q)}</div><div class="svarrad">${talSvarHTML(r.a)}${faktaHTML(r.fakta)}</div>${linjeHTML(r.linje, r.narm)}` : `<div class="tva"><div><div class="q xl">${esc(r.q)}</div>${talSvarHTML(r.a)}${faktaHTML(r.fakta)}</div>${narmLista(r.narm)}</div>`}</div></div>${stolar()}` : `${r.bild ? `<div class="bildrad">${bildHTML()}` : ''}<div class="mitt"><div class="resrad">${figHTML(L.spelare[r.vem], r.ratt ? 'glad' : 'ledsen')}<div class="reskol"><div class="dom ${r.ratt ? 'ratt' : 'fel'}">${esc(r.rubrik)}</div>${(r.rop || []).length ? `<div class="roprad">${ropHTML(r.rop)}</div>` : ''}</div></div>
       ${r.bild ? '' : `<div class="q${r.q.length > 110 ? ' xl' : ' l'}">${esc(r.q)}</div>`}${svarHTML(r.a, r.fakta)}${r.bild ? fotoHTML(r.bild.foto, r.bild.lic) : ''}</div>${r.bild ? '</div>' : ''}</div>${stolar()}`}`;
   },
   slut(){

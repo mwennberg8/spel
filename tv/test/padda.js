@@ -117,6 +117,14 @@ kor(async () => {
   await tryck('.knapprad [data-act=knapp]'); await tills(() => tf.evaluate(() => S.open.snabb === 1), 'tryck åt Anna'); await h.visaSvar(); await tryck('[data-act=dres][data-v="0"]');
   await tryck('[data-act=ingen]'); await vanta(450); await tryck('[data-act=ingen]'); await tills(async () => /Ingen fick poängen/.test(await text(G[0])), 'svaret när ingen vet'); kolla(true, 'svaret visas när ingen vet'); await tryck('[data-act=stang]');
 
+  console.log('Ny omgång');
+  await tf.evaluate(() => { window.fore = [S.round, S.used[S.round].slice()]; S.used[S.round] = Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)); render(); });
+  if (!await tf.evaluate(() => sistaRundan())) {
+    await tryck('main [data-act=next]'); await Promise.all([G[0], G[2]].map(s => tills(async () => /ny omgång|sista omgången/.test(await text(s)) && /Omgång 2 av/.test(await text(s)), 'omgången på telefonen')));
+    kolla(true, 'telefonerna säger vilken omgång som börjar'); await bild(G[0], 'padda-13-omgang');
+  } else throw new Error('testet behöver minst två omgångar');
+  await tf.evaluate(() => { S.round = window.fore[0]; S.used[S.round] = window.fore[1]; NATRES = null; commit(); });
+
   console.log('Avbrott');
   srv.kill(); await vanta(300); await startaServer(); await tryck('#cell-3-0');
   await tills(async () => await kn(G[0]) === 'Tryck!' && await kn(G[2]) === 'Tryck!', 'återanslutning', 15000); kolla(true, 'servern kan startas om mitt i spelet');

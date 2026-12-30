@@ -1288,6 +1288,75 @@ const NYA = {
     [5, 'Vilken svensk advokat och författare skrev Störst av allt?', 'Malin Persson Giolito', 'Boken blev Netflix första svenska originalserie.'],
     [1, 'I vilken månad brukar den svenska bokrean starta?', 'Februari', 'Rean är en tradition från 1900-talet och brukar starta i slutet av månaden.'],
   ],
+  'Engelska': [
+    [1, 'Vad heter "paraply" på engelska?', 'Umbrella', 'Ordet kommer från latinets umbra, skugga. Från början skyddade det mot solen.'],
+    [1, 'Vad heter "jordgubbe" på engelska?', 'Strawberry', 'Straw betyder halm, men ingen vet säkert hur halmen hamnade i namnet.'],
+    [1, 'Vad betyder det engelska verbet "borrow"?', 'Låna (av någon)', 'Att låna ut något till någon annan heter lend.'],
+    [1, 'Vad heter "hiss" på amerikansk engelska?', 'Elevator', 'Britterna säger lift.'],
+    [1, 'Vad heter "sjukhus" på engelska?', 'Hospital', 'Ordet är släkt med både hotel och hostel.'],
+    [1, 'Vad betyder "exit" på en skylt?', 'Utgång', 'Ordet är latin och betyder ungefär "hen går ut".'],
+    [1, 'Vad betyder det engelska ordet "neighbour"?', 'Granne', 'Amerikanerna stavar det utan u: neighbor.'],
+    [1, 'Du är förkyld och ska säga det på engelska. Fyll i: "I have a …"', 'cold', 'Har man influensa säger man "I have the flu".'],
+    [1, 'Vad svarar man artigt på engelska när någon säger "thank you"?', 'You\'re welcome', 'Britterna säger också gärna "not at all" eller "no worries".'],
+    [1, 'Hur säger man "grattis på födelsedagen" på engelska?', 'Happy birthday', 'Sången med samma namn blev fri att använda i USA först 2016, efter en rättstvist.'],
+    [1, 'Vad heter "tandläkare" på engelska?', 'Dentist', 'Ordet kommer från franskans dent, tand.'],
+    [1, 'Vad betyder "for sale" på en skylt utanför ett hus?', 'Till salu', 'Är något på rea säger man on sale, särskilt i USA.'],
+    [2, 'Vad betyder det engelska ordet "receipt"?', 'Kvitto', 'P:et hörs inte. Ett matrecept heter recipe.'],
+    [2, 'Vad heter "gurka" på engelska?', 'Cucumber', 'Den som är "cool as a cucumber" är helt lugn.'],
+    [2, 'Vad menar en engelsman med "it\'s raining cats and dogs"?', 'Att det ösregnar', 'Uttrycket är från 1600-talet, och ingen vet säkert varför det blev just katter och hundar.'],
+    [2, 'Vad betyder det engelska uttrycket "a piece of cake"?', 'Att något är väldigt lätt (en barnlek)', 'Britterna säger också "easy peasy, lemon squeezy".'],
+    [2, 'Vad heter "vitlök" på engelska?', 'Garlic', 'På fornengelska betydde det ungefär spjutlök, efter klyftornas form.'],
+    [2, 'Vilket havsdjur är en "jellyfish"?', 'Manet', 'Ordagrant blir det geléfisk, men maneten är ingen fisk.'],
+    [2, 'Vad heter "dammsugare" på engelska?', 'Vacuum cleaner', 'Britterna säger ofta hoover, efter ett känt märke.'],
+    [2, 'Vilket engelskt ord betyder både fladdermus och slagträ?', 'Bat', 'Slagträt finns i både baseboll och cricket.'],
+    [2, 'Vilket ord använder amerikaner oftast för höst?', 'Fall', 'Det syftar på löven som faller. Britterna säger autumn.'],
+    [2, 'Vad betyder det engelska ordet "gift"?', 'Gåva (present)', 'På tyska betyder samma ord gift, sådant man blir förgiftad av.'],
+    [2, 'Vilket yrke har en "chef" i ett engelskt kök?', 'Kock', 'Chefen på jobbet heter boss eller manager.'],
+    [2, 'Vad står förkortningen ASAP för på engelska?', 'As soon as possible', 'Den användes i amerikanska armén på 1950-talet.'],
+    [3, 'Vad betyder det engelska ordet "eventually"?', 'Till slut (så småningom)', 'En klassisk fälla. Svenskans eventuellt heter possibly eller maybe.'],
+    [3, 'Vad har hänt den som "kicked the bucket" på engelska?', 'Personen har dött', 'På svenska kan man säga att någon har trillat av pinnen.'],
+    [3, 'Vad heter verktyget kofot på engelska?', 'Crowbar', 'Svenskan såg en ko, engelskan en kråka.'],
+    [3, 'Vad heter "igelkott" på engelska?', 'Hedgehog', 'Ordagrant betyder det häckgris.'],
+    [3, 'Vad heter "ränta" på engelska?', 'Interest', 'Ordet betyder också intresse.'],
+    [3, 'Vad har man om man har en "hangover"?', 'Baksmälla (är bakis)', 'Från början betydde ordet något som blivit kvar från förr.'],
+    [3, 'Vad önskar man någon med de engelska orden "break a leg"?', 'Lycka till', 'I teatervärlden anses det ge otur att säga "good luck" rakt ut.'],
+    [3, 'Vad kallar britterna en sköldpadda som lever på land?', 'Tortoise', 'De som simmar i havet heter turtle.'],
+    [3, 'Vad heter "skottkärra" på engelska?', 'Wheelbarrow', 'Barrow var från början en bår som man bar mellan sig.'],
+    [3, 'Vad betyder det engelska ordet "fabric"?', 'Tyg', 'En fabrik heter factory.'],
+    [3, 'Vad heter det på engelska när man har flera får?', 'Sheep', 'Ordet är likadant vare sig man har ett får eller hundra. Samma sak gäller deer.'],
+    [3, 'Vad betyder det engelska ordet brat?', 'Snorunge', 'Ordboken Collins utsåg brat till årets ord 2024.'],
+    [3, 'Vad kallar britterna en nyckelpiga?', 'Ladybird', 'Amerikanerna säger ladybug.'],
+    [3, 'Hur ofta händer något som händer "once in a blue moon"?', 'Mycket sällan', 'Den andra fullmånen under samma månad brukar kallas en blå måne.'],
+    [3, 'Vilken dramatiker brukar sägas ha gett engelskan ord som "lonely" och "eyeball"?', 'William Shakespeare', 'Många av orden fanns nog redan i talspråket, men han var först med att skriva ner dem.'],
+    [3, 'Vilket vanligt svenskt ord för 24 timmar har ingen riktig motsvarighet i engelskan?', 'Dygn', 'Engelskan får klara sig med day eller "24 hours".'],
+    [3, 'Vad heter "fallskärm" på engelska?', 'Parachute', 'Ordet är franskt och betyder ungefär skydd mot fall.'],
+    [4, 'Vad betyder det engelska ordet "mortgage"?', 'Bolån', 'Det är gammal franska och betyder ordagrant död pant.'],
+    [4, 'Vad heter "näsduk" i tyg på engelska?', 'Handkerchief', 'En näsduk av papper heter tissue.'],
+    [4, 'Vad gör man om man "procrastinates"?', 'Skjuter upp saker (prokrastinerar)', 'I ordet gömmer sig latinets cras, i morgon.'],
+    [4, 'Vad heter trädet lönn på engelska?', 'Maple', 'Ett rött lönnlöv sitter mitt i Kanadas flagga.'],
+    [4, 'Vad heter "maskros" på engelska?', 'Dandelion', 'Det kommer från franskans dent de lion, lejontand, efter de taggiga bladen.'],
+    [4, 'Vad menar man på engelska med att någon är "barking up the wrong tree"?', 'Att personen är helt fel ute', 'Bilden är en jakthund som skäller vid ett träd där bytet inte sitter.'],
+    [4, 'Vad heter "tumvante" på engelska?', 'Mitten', 'Vantar med fingrar heter gloves.'],
+    [4, 'Vad gör man enligt det engelska uttrycket "bite the bullet"?', 'Biter ihop (biter i det sura äpplet)', 'Det sägs komma från soldater som fick bita på en kula när de opererades utan bedövning.'],
+    [4, 'Vad kallar amerikaner grönsaken som britter kallar aubergine?', 'Eggplant', 'De sorter som först fick namnet var vita och såg ut som ägg.'],
+    [4, 'Vilket är det vanligaste ordet i skriven engelska?', 'The', 'Ungefär vart tjugonde ord i en engelsk text är just det.'],
+    [4, 'Vad heter "tvättbjörn" på engelska?', 'Raccoon', 'Ordet kommer från ett av ursprungsbefolkningens språk i Virginia.'],
+    [4, 'Vad heter "rödbeta" på brittisk engelska?', 'Beetroot', 'Amerikanerna nöjer sig med beet.'],
+    [4, 'Vad heter rovdjuret järv på engelska?', 'Wolverine', 'Så heter också hjälten med klorna i X-Men.'],
+    [4, 'Vad heter "vallmo" på engelska?', 'Poppy', 'Britterna bär en röd vallmo av papper i november för att minnas stupade soldater.'],
+    [5, 'Vad betyder det engelska ordet "serendipity"?', 'En lycklig slump (att hitta något bra av misstag)', 'Horace Walpole hittade på ordet 1754, efter en saga om tre prinsar från Serendip, dagens Sri Lanka.'],
+    [5, 'Vad heter domkraft på engelska?', 'Jack', 'Samma ord används för knekten i en kortlek.'],
+    [5, 'Vad kallas en mening med alla alfabetets bokstäver, som "The quick brown fox jumps over the lazy dog"?', 'Pangram', 'Meningen har länge använts för att prova skrivmaskiner och typsnitt.'],
+    [5, 'Vad är man om man är "flabbergasted"?', 'Häpen (mållös av förvåning)', 'Ordet nämndes som en ny modefluga redan 1772.'],
+    [5, 'Vad heter "krusbär" på engelska?', 'Gooseberry', 'Den som "plays gooseberry" är femte hjulet på någon annans dejt.'],
+    [5, 'Vad gör den som "skedaddles"?', 'Sticker därifrån (smiter)', 'Ordet blev populärt under amerikanska inbördeskriget.'],
+    [5, 'Vad har hänt den som har blivit "defenestrated"?', 'Personen har kastats ut genom ett fönster', 'I Prag 1618 blev en sådan händelse starten på trettioåriga kriget.'],
+    [5, 'Vad menar man på engelska om man kallar något "the bee\'s knees"?', 'Att det är toppen (det allra bästa)', 'Det är amerikansk slang från 1920-talet.'],
+    [5, 'Från vilket språk fick engelskan matorden "beef", "pork" och "mutton"?', 'Franska', 'Efter 1066 talade överklassen franska vid middagsbordet, medan bönderna höll fast vid cow, pig och sheep.'],
+    [5, 'Från vilket språk har engelskan fått orden "window", "knife" och "egg"?', 'Fornnordiska (vikingarnas språk)', 'Window kommer av vindauga, vindöga.'],
+    [5, 'Vad heter fågeln skata på engelska?', 'Magpie', 'Newcastle United kallas The Magpies för sina svartvita tröjor.'],
+    [5, 'Vad betyder det engelska ordet "obnoxious"?', 'Odräglig (vidrig)', 'På 1500-talet betydde ordet att man var utsatt för skada.'],
+  ],
 };
 
 const NYA_BARN = [
@@ -1648,6 +1717,41 @@ const NYA_BARN = [
   ['Vad gör man när man kommer till slutet av en sida?', 'Vänder blad', 'Böcker', 2],
   ['Var kan man låna böcker gratis?', 'På biblioteket', 'Böcker', 3],
   ['Vad kallas baksidans korta text som berättar vad boken handlar om?', 'Baksidestext', 'Böcker', 4],
+  /* Engelska (2.35.0) */
+  ['Vad betyder "hello"?', 'Hej', 'Engelska', 1],
+  ['Vilket djur är en "cat" på engelska?', 'Katt', 'Engelska', 1],
+  ['Vilket djur är en "dog" på engelska?', 'Hund', 'Engelska', 1],
+  ['Vad betyder "bye bye"?', 'Hej då', 'Engelska', 1],
+  ['Vad betyder "yes" på engelska?', 'Ja', 'Engelska', 1],
+  ['Vilken färg är "blue" på engelska?', 'Blå', 'Engelska', 1],
+  ['Vilken färg är "red" på engelska?', 'Röd', 'Engelska', 2],
+  ['Vad kommer sedan när man räknar på engelska: one, two …?', 'Three', 'Engelska', 2],
+  ['Vad heter "sol" på engelska?', 'Sun', 'Engelska', 2],
+  ['Vilken frukt är en "apple" på engelska?', 'Äpple', 'Engelska', 2],
+  ['Vad heter "fisk" på engelska?', 'Fish', 'Engelska', 2],
+  ['Vilken dryck är "milk" på engelska?', 'Mjölk', 'Engelska', 2],
+  ['Vilket djur är en "horse" på engelska?', 'Häst', 'Engelska', 2],
+  ['Vilken färg är "yellow" på engelska?', 'Gul', 'Engelska', 3],
+  ['Vad heter "skola" på engelska?', 'School', 'Engelska', 3],
+  ['Vilken veckodag är "Monday"?', 'Måndag', 'Engelska', 3],
+  ['Vilket litet djur är en "butterfly" på engelska?', 'Fjäril', 'Engelska', 3],
+  ['Vad är "ice cream" på svenska?', 'Glass', 'Engelska', 3],
+  ['Vad heter siffran åtta på engelska?', 'Eight', 'Engelska', 3],
+  ['Vad heter "hus" på engelska?', 'House', 'Engelska', 3],
+  ['Vad heter "torsdag" på engelska?', 'Thursday', 'Engelska', 4],
+  ['Vilket rum är "kitchen" på engelska?', 'Köket', 'Engelska', 4],
+  ['Vad heter en drake som sprutar eld på engelska?', 'Dragon', 'Engelska', 4],
+  ['Vilket djur är en "spider" på engelska?', 'Spindel', 'Engelska', 4],
+  ['Vad heter flera möss på engelska: one mouse, two …?', 'Mice', 'Engelska', 4],
+  ['Vilket tal är "twelve" på engelska?', 'Tolv', 'Engelska', 4],
+  ['Vad betyder "homework" på engelska?', 'Läxa', 'Engelska', 4],
+  ['Vad betyder "knight" på engelska?', 'Riddare', 'Engelska', 5],
+  ['Vad är en "library" på engelska?', 'Ett bibliotek', 'Engelska', 5],
+  ['Vad heter det engelska ordet "go" i dåtid?', 'Went', 'Engelska', 5],
+  ['Vad betyder "yesterday" på engelska?', 'I går', 'Engelska', 5],
+  ['Vad heter "åska" på engelska?', 'Thunder', 'Engelska', 5],
+  ['Vad heter "grönsaker" på engelska?', 'Vegetables', 'Engelska', 5],
+  ['Vad betyder "to win" på engelska?', 'Att vinna', 'Engelska', 5],
 ];
 
 const LIKA = [
@@ -1822,6 +1926,30 @@ const BORT = [
   'e-hfg1vt',  // Sarah Sjöström tog silver i Tokyo, inte guld
   'e-c9ylb',  // barnfråga som inte går att förstå
   'e-r9345b',  // barnfråga där svaret inte passar frågan
+  /* Beskriver en logga i ord. Ersatta 2.35.0 av frågor där loggan syns (tv/bild/loggor.js). */
+  'b-1ajhfc5',  // Vilket sportmärke har en "swoosh" som logga?
+  'b-k52jb6',  // Vilken hamburgerkedja har gyllene bågar?
+  'b-brupta',  // Vilket sportmärke är känt för tre ränder?
+  'b-hstwg5',  // Vilken kaffekedja har en sjöjungfru som logga?
+  'b-358l8n',  // Vilket bensinmärke har en gul snäcka som logga?
+  'b-13k78hi',  // Vilket bilmärke har en järnsymbol, en ring med en pil, i loggan?
+  'b-14stv6s',  // Vilket bilmärke har en blixt i loggan?
+  'b-i0wzvl',  // Vilket bilmärke har sitt namn i vit skrivstil på en blå oval?
+  'b-1ciuc0q',  // Vilket sportmärke har ett hoppande kattdjur i loggan?
+  'b-cqit27',  // Vilket bilmärke har en pil med vingar i loggan?
+  'b-1pm7hgw',  // Vilket flygbolag har en flygande trana i loggan?
+  'b-1lrpg1k',  // Vilket bilmärke har en tjur i loggan?
+  'b-q82pr4',  // Vilken bil har fått ett märke med sex stjärnor efter stjärnhopen Plejaderna?
+  'b-y2u90i',  // Vilket företag har ett äpple med ett bett i som logga?
+  'b-uiqi91',  // Vilket italienskt bilmärke har en treudd i loggan?
+  'b-e0kwyg',  // Vilket italienskt bilmärke har en svart stegrande häst som märke?
+  'b-1dts9nq',  // Vilket bilmärke från München har en rund logga i blått och vitt?
+  'b-h8hmfs',  // Vilket franskt bilmärke har ett lejon som logga?
+  'e-1ucwkyb',  // Audi, Markus egen
+  'e-f0rjno',  // Audi, Markus egen
+  'e-aki5d0',  // Audi, Markus egen
+  'e-1crqj3s',  // Telegram, Markus egen
+  'e-1g7sd1o',  // Polestar, Markus egen
 ];
 /* Markus egna barnfrågor från före 2.19.0 har alla niva 1. De här passar bättre för 5–6 år
    än för 3–4 år. Inget ändras i Homey. */

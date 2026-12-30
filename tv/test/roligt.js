@@ -17,7 +17,7 @@ kor(async () => {
 
   console.log('Lottningen');
   const sp = await tf.evaluate(() => { const ut = []; for (let i = 0; i < 300; i++) { const d = pickDoubles(), s = lottaSpec(d); ut.push([Object.keys(s).length, d.some(k => k in s), Object.values(s).filter(x => x === 'bild').length]); } return ut; });
-  kolla(sp.every(([n, krock, b]) => n === 7 && !krock && b === 4), 'tre överraskningar och fyra bilder, aldrig i en dubbelruta');
+  kolla(sp.every(([n, krock, b]) => n === 6 && !krock && b === 3), 'tre överraskningar och tre bilder, aldrig i en dubbelruta');
   const nollstall = async (spec, scores, turn = 3) => { const n = await tf.evaluate(([spec, scores, turn]) => { S.open = null; TVRES = null; S.used = [[], []]; S.dbl = [['5-4'], ['5-4']]; S.spec = [spec, {}]; S.scores = scores; S.rad = [0, 0, 0, 0]; S.turn = turn; S.jokerAnv = [false, false, false, false]; S.t++; render(); return tvNyckel(); }, [spec, scores, turn]); await tills(() => h.lage.nyckel === n && h.lage.vy === 'plan', 'spelplanen'); };
 
   console.log('Överraskningar');
