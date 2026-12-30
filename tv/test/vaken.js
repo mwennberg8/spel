@@ -19,7 +19,7 @@ kor(async () => {
   const s = await sida(true); await s.locator('.namn button').first().tap();
   await tills(() => spelar(s), 'filmen'); kolla(true, 'filmen startar när man väljer sitt namn');
   const v = await s.evaluate(() => { const e = document.querySelector('.vakenfilm'), r = e.getBoundingClientRect(); return { yta:r.width * r.height / innerWidth / innerHeight, tyst:e.muted || !e.volume, under:document.elementFromPoint(180, 300) !== e }; });
-  kolla(v.yta > .95 && !v.tyst && v.under, 'den ligger i sidan, är stor nog, har ljudspår och är inte i vägen'); kolla(!await s.locator('#vakna').isVisible(), 'ingen uppmaning när skärmen hålls tänd');
+  kolla(v.yta > .95 && !v.tyst && v.under, 'den ligger i sidan, är stor nog, har ljudspår och är inte i vägen');
   const t = () => s.evaluate(() => document.querySelector('.vakenfilm').currentTime); let ror = 0, f = await t(); for (let i = 0; i < 12; i++) { await vanta(250); const n = await t(); if (n !== f) ror++; f = n; } kolla(ror >= 9 && await spelar(s), 'den fortsätter spela runt');
   await s.evaluate(() => document.querySelector('.vakenfilm').pause()); await tills(() => spelar(s), 'igen', 6000); kolla(true, 'stannar den startar den igen av sig själv');
 
@@ -27,13 +27,13 @@ kor(async () => {
   /* Som på Iphone: play() nekas tills man har tryckt på sidan. */
   await s.addInitScript(() => { const p = HTMLMediaElement.prototype.play; let ok = false; addEventListener('pointerup', () => { ok = true; }, true); HTMLMediaElement.prototype.play = function(){ return ok ? p.call(this) : Promise.reject(new DOMException('', 'NotAllowedError')); }; });
   await s.setViewportSize({ width:360, height:560 }); lage({ oppen:true, fran:5, valjer:-1, fraga:{ kat:'Engelska', poang:300, dubbel:false, q:'Vad heter "skottkärra" på engelska?', narm:null, se:'', bild:'' } });
-  await s.reload(); await s.locator('#vakna').waitFor(); kolla(!await spelar(s), 'kräver webbläsaren ett tryck syns en rad om det'); await h.bild(s, 'vaken-1');
+  await s.reload(); await tills(async () => /tryck/i.test(await s.innerText('#knapp')), 'knappen'); await vanta(400); kolla(!await spelar(s) && !/skärmen/i.test(await s.innerText('body')), 'kräver webbläsaren ett tryck väntar filmen, utan någon rad om det'); await h.bild(s, 'vaken-1');
   kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('knapp').getBoundingClientRect().bottom <= innerHeight), 'knappen ryms ändå på en liten telefon');
-  await s.locator('#under').tap(); await tills(() => spelar(s), 'filmen efter ett tryck'); await tills(async () => !await s.locator('#vakna').isVisible(), 'raden borta'); kolla(true, 'ett tryck var som helst räcker');
+  await s.locator('#under').tap(); await tills(() => spelar(s), 'filmen efter ett tryck'); kolla(true, 'ett tryck var som helst räcker');
 
   console.log('När spelet är slut');
   await s.evaluate(() => { const n = Date.now; window.hopp = 0; Date.now = () => n() + window.hopp; });
-  lage({ slut:true }); await tills(async () => /slut/i.test(await s.innerText('#knapp')), 'slut'); kolla(await spelar(s), 'skärmen är tänd en stund till'); await s.evaluate(() => { window.hopp = 660000; }); await tills(async () => !await spelar(s), 'filmen stannar', 6000); kolla(!await s.locator('#vakna').isVisible(), 'efter tio minuter får telefonen somna');
+  lage({ slut:true }); await tills(async () => /slut/i.test(await s.innerText('#knapp')), 'slut'); kolla(await spelar(s), 'skärmen är tänd en stund till'); await s.evaluate(() => { window.hopp = 660000; }); await tills(async () => !await spelar(s), 'filmen stannar', 6000); kolla(true, 'efter tio minuter får telefonen somna');
   await s.evaluate(() => { window.hopp = 0; }); lage(); await tills(() => spelar(s), 'ny omgång', 7000); kolla(true, 'nytt spel tänder den igen');
 
   console.log('Med wakeLock');
