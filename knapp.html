@@ -80,7 +80,6 @@ p{color:var(--muted)}
 #arlinje::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,var(--line) 2px 10%)} #arlinje::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
 #arlinje::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6} #arlinje::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6}
 .arskala{display:flex;justify-content:space-between;padding:0 62px;font-weight:800;font-size:16px;color:var(--muted)} .arskala i{font-style:normal}
-#vakna{width:100%;min-height:44px;border-radius:12px;background:var(--felt-3);color:var(--ink);font-weight:600;font-size:16px;padding:8px 12px}
 [hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none} #spel:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr auto} #kort{grid-row:1/3} #knapp{min-height:0} #kort{grid-row:1/4}
@@ -93,7 +92,6 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <button id="vakna" hidden>Tryck här så hålls skärmen tänd</button>
   <section id="spel" hidden><div id="kort" aria-live="polite"></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <script src="nat.js"></script>
@@ -179,17 +177,15 @@ $('narmform').onsubmit = e => {
 let las = null, vantar = false;
 const kanVaken = () => 'wakeLock' in navigator, arVaken = () => !!(las && !las.released);
 async function hallVaken(){
-  if (!skaVaken()) { if (arVaken()) las.release().catch(() => {}); visaVaken(); return; }
+  if (!skaVaken()) { if (arVaken()) las.release().catch(() => {}); return; }
   if (!arVaken() && !vantar && kanVaken()) { vantar = true; try { las = await navigator.wakeLock.request('screen'); } catch(e) {} vantar = false; }
-  visaVaken();
 }
 /* Skärmen ska vara tänd så länge knappen är framme, men inte hela natten: utan kontakt eller efter
    slutet får telefonen somna efter tio minuter. Telefonen kan släppa låset när som helst (den låses, ett
-   samtal kommer), så det kollas hela tiden. Efter en omladdning kräver webbläsaren ett tryck, och då
-   visas raden #vakna. */
+   samtal kommer), så det kollas hela tiden. Efter en omladdning kräver webbläsaren att man
+   rör skärmen, var som helst. Ingen rad om det (Markus 2026-12-30). */
 let vakenTill = 0;
 const skaVaken = () => { if (jag && lage && kontakt === 'ok' && !lage.slut) vakenTill = Date.now() + 600000; return !!(jag && lage) && Date.now() < vakenTill && !document.hidden; };
-const visaVaken = () => { $('vakna').hidden = !skaVaken() || arVaken() || !kanVaken(); };
 for (const h of ['pointerup', 'touchend', 'click']) document.addEventListener(h, () => hallVaken(), true);
 document.addEventListener('visibilitychange', () => hallVaken());
 setInterval(() => hallVaken(), 3000);

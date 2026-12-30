@@ -322,6 +322,7 @@ td.lag{color:var(--coral);font-weight:800}
 .staplar i:nth-child(2n){animation-delay:-.35s!important}.staplar i:nth-child(3n){animation-delay:-.62s!important}.staplar i:nth-child(5n){animation-delay:-.8s!important}
 @keyframes stapel{to{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.klipp.gar .staplar i{animation:none;transform:scaleY(.6)}}
+.overlay.kartkort{padding:8px} .kartkort .qcard{padding:14px 16px;gap:9px;min-height:min(720px,calc(100vh - 16px));min-height:min(720px,calc(100dvh - 16px))} .kartkort .qtext{font-size:clamp(19px,3vw,30px)} .kartkort .kartval{height:auto;flex:1 0 200px;min-height:200px} .kartkort .kartfoto{max-height:15vh} .kartkort .row{flex-wrap:nowrap;gap:8px} .kartkort .row .pbtn{flex:1;font-size:13px;padding:6px 8px;min-height:42px} .kartkort .timer .pbtn{padding:4px 12px;min-height:36px} .kartkort .cta{padding-top:12px;padding-bottom:12px} .kartkort .plain{padding-top:4px;padding-bottom:4px}
 .kartfoto{display:block;max-width:100%;max-height:26vh;margin:0 auto;border-radius:12px}
 .foto{margin:0;font-size:13px;color:var(--card-label)}
 .foto a{color:inherit}
@@ -862,7 +863,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.36.0';
+const APP_VERSION = '2.36.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1377,8 +1378,8 @@ function narmSkriver(){
 }
 const narmStatus = o => { const n = o.narm.ord.map(i => namnPa(i)); return n.length ? `<b>${esc(radaUpp(n))}</b> har svarat.` : 'Ingen har svarat än.'; };
 function narmHTML(o){
-  const n = o.narm, meta = `<div class="qmeta"><span>${esc(curRound().cats[o.c].t)}</span><span>${poangI(o)} poäng</span></div><p class="who">${n.typ === 'karta' ? 'Sätt ut nålen. Närmast vinner' : n.typ === 'ar' ? 'Vilket år? Närmast vinner' : 'Närmast vinner'}</p><p class="qtext">${esc(n.q)}</p>${n.bild ? `<img class="kartfoto" src="${bildUrl(n.bild.fil)}" alt="Bilden till frågan">` : ''}`;
-  const lada = (h, id) => `<div class="overlay" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard" id="narmkort" data-id="${id}">${meta}${h}${angraHTML()}</div></div>`;
+  const n = o.narm, meta = `<div class="qmeta"><span>${esc(curRound().cats[o.c].t)}</span><span>${poangI(o)} poäng</span></div><p class="who">${n.typ === 'karta' ? 'Kartnålen. Närmast vinner' : n.typ === 'ar' ? 'Vilket år? Närmast vinner' : 'Närmast vinner'}</p><p class="qtext">${esc(n.q)}</p>${n.bild ? `<img class="kartfoto" src="${bildUrl(n.bild.fil)}" alt="Bilden till frågan">` : ''}`;
+  const lada = (h, id, klass = '') => `<div class="overlay${klass}" role="dialog" aria-modal="true" aria-label="Fråga"><div class="qcard" id="narmkort" data-id="${id}">${meta}${h}${angraHTML()}</div></div>`;
   if (o.ingen) return lada(`${n.rubrik ? `<p class="narmvann">${esc(n.rubrik)}</p>` : '<p class="who">Ingen svarade</p>'}${svarHTML(n.q, narmTal(n.a, n.enhet), n.id)}${n.typ === 'karta' ? `<div class="kartres"><canvas role="img" aria-label="Karta med allas nålar"></canvas></div>${n.bild ? `<p class="foto">Foto: ${esc(n.bild.foto)}, ${esc(n.bild.lic || 'CC BY 2.0')}</p>` : ''}` : ''}
     <ol class="narmlista">${n.lista.map(x => `<li class="${x.vann ? 'vann' : ''}"><span>${esc(x.n)}${x.p ? ` <em>+${x.p}</em>` : ''}</span><b>${esc(x.v)}</b></li>`).join('')}</ol><div class="row"><button class="cta" data-act="stang">Till spelplanen</button></div>`, n.id);
   const nat = natLage(), via = knappViaTv(), jag = via ? minSpelare() : null, kvar = S.names.map((x, i) => i).filter(i => !(i in n.svar));
@@ -1389,7 +1390,7 @@ function narmHTML(o){
       ${alla.length > 1 ? `<div class="kartvem" role="group" aria-label="Vem sätter nålen?">${alla.map(x => `<button class="pbtn${x === i ? '' : ' alt'}" data-act="kartvem" data-s="${x}" aria-pressed="${x === i}">${esc(namnPa(x))}</button>`).join('')}</div>` : ''}
       ${i == null ? '' : `<div class="kartval" data-kartval="${i}"></div><button class="cta" data-act="kartsvar" data-s="${i}" disabled>Skicka ${via && i === jag ? 'min nål' : 'nålen för ' + esc(namnPa(i))}</button>`}
       ${andra.length ? `<div><button class="plain" data-act="narmandra" aria-expanded="${NARMANDRA}">${NARMANDRA ? 'Dölj de andra' : 'Någon saknar telefon'}</button></div>` : ''}
-      <div class="row"><button class="pbtn alt${confirmArm === 'narmklar' ? ' saker' : ''}" data-act="narmklar">${armBtn('narmklar', 'Visa resultatet', 'Säker? Tryck igen')}</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`, n.id);
+      <div class="row"><button class="pbtn alt${confirmArm === 'narmklar' ? ' saker' : ''}" data-act="narmklar">${armBtn('narmklar', 'Visa resultatet', 'Säker? Tryck igen')}</button><button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button></div>`, n.id, i == null ? '' : ' kartkort');
   }
   const varde = i => NARMUTKAST[i] == null ? '' : esc(NARMUTKAST[i]);
   const falt = i => n.typ === 'ar' ? `<div class="narmrad"><label for="narm-${i}">${via && i === jag ? 'Ditt svar' : esc(namnPa(i))}: <output id="narmar-${i}">${varde(i) || 'dra på tidslinjen'}</output></label><input type="range" id="narm-${i}" min="${n.fran}" max="${n.till}" value="${varde(i) || Math.round((n.fran + n.till) / 2)}"><button class="pbtn" data-act="narmsvar" data-s="${i}">Skicka</button><span class="arskala"><i>${n.fran}</i><i>${n.till}</i></span></div>`

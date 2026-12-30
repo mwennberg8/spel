@@ -98,7 +98,26 @@ kor(async () => {
 
   kolla(await tf.locator('.figur').count() === 0 && await tv.locator('.figur').count() === 0, 'inga djur vid namnen');
 
+  console.log('Kartnålen på telefonen som styr');
+  await tf.setViewportSize({ width:360, height:720 });
+  const karta = async rad => {
+    await tf.evaluate(rad => { TVRES = null; S.open = null; S.scores = [0, 0, 0]; S.used = S.used.map(() => []); S.spec = S.dbl.map(() => ({ ['5-' + rad]:'karta' })); curRound().cats[5].t = 'Världen'; render(); }, rad);
+    await h.tryck('#cell-5-' + rad); await tf.locator('[data-kartval="0"] canvas').waitFor(); for (const i of [1, 2]) await G[i].locator('#kartval canvas').waitFor(); await vanta(400);
+  };
+  const minNal = () => tf.evaluate(() => KARTVAL.w.v), nalar = async () => { await h.vy('plan'); return tf.evaluate(() => TVRES.narm.map(x => [x.i, x.t]).sort().join(' ')); }, skicka = async i => { await G[i].locator('#kartval button').first().tap(); await G[i].locator('#narmskicka').tap(); };
+  await tf.evaluate(() => { KARTFRAGOR.forEach(f => { if (f.par && f.a !== 'Eiffeltornet, Paris') f.kat = '-'; }); lsSet('fk-media', KARTFRAGOR.filter(f => f.kat === 'Världen' && !f.par).map(f => f.id).slice(1)); });
+  await karta(1); const knapp = tf.locator('[data-act=kartsvar]'); kolla(/min nål/i.test(await knapp.innerText()) && await knapp.isDisabled() && !await tf.locator('.kartvem').count(), 'min egen karta kommer fram direkt');
+  await h.bild(tf, 'min-8-karta'); kolla(await tf.evaluate(() => { const r = document.querySelector('[data-act=kartsvar]').getBoundingClientRect(); return r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; }), 'kartan och Skicka ryms på skärmen');
+  const start = await minNal(), cdp = await tf.context().newCDPSession(tf), b = await tf.locator('[data-kartval] canvas').boundingBox(), ut = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints:x == null ? [] : [{ x, y:b.y + b.height / 2, id:1 }] }), x0 = b.x + b.width / 2;
+  await ut('touchStart', x0); for (let x = 0; x <= 60; x += 6) { await ut('touchMove', x0 - x); await vanta(16); }
+  await skicka(1); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 1), 'Annas nål'); await ut('touchMove', x0 - 80); await ut('touchEnd'); await vanta(300);
+  const dragen = await minNal(); kolla(dragen !== start && await knapp.isEnabled(), 'kartan går att dra, även när någon annan svarar under tiden');
+  await knapp.tap(); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 2), 'min nål'); kolla(!await tf.locator('[data-kartval]').count(), 'kartan försvinner när min nål är skickad'); await h.bild(tf, 'min-8-skickad');
+  await skicka(2); kolla((await nalar()).includes('0,' + dragen), 'och nålen räknas där jag satte den');
+  await karta(2); const orord = await minNal(); await tf.evaluate(() => { T.left = .2; }); const alla = await nalar(); kolla(alla.includes('0,' + orord) && alla.split(' ').length === 3, 'när tiden är ute skickas min nål där den står, som de andras');
+
   console.log('Utan tv');
+  await h.tryck('#cell-4-0'); await minVisar('Tryck!');
   kolla(await tf.evaluate(() => { TVS = 'fel'; render(); return !document.getElementById('minknapp') && document.querySelectorAll('#modal [data-act=knapp]').length === 3; }), 'försvinner tv:n kommer alla namnen fram');
   kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ryms på 360 px');
   await h.klar();
