@@ -22,7 +22,7 @@ kor(async () => {
     if (tagBild(false, 'Min egen kategori')) ut.push('okänd kategori'); if (!tagBild(false, 'Blandat')) ut.push('Blandat'); return ut; });
   assert.deepEqual(fel, []); kolla(true, 'varje kategori får bara sina egna bilder, och en okänd får ingen');
   await tf.evaluate(() => { lsSet('fk-bilder', []); NASTA = {}; }); const antal = await tf.evaluate(() => { S.spec = undefined; S.dbl = S.dbl.map(() => pickDoubles()); const c = curRound().cats; return c.map((k, i) => [k.t, [0,1,2,3,4].filter(r => specI(i, r) === 'bild').length, katBilder(k.t).length > 0]); });
-  kolla(antal.every(([, n, har]) => n <= (har ? 1 : 0)) && antal.reduce((s, x) => s + x[1], 0) === Math.min(4, antal.filter(x => x[2]).length), 'fyra bildfrågor per omgång, i olika kategorier där det finns bilder');
+  kolla(antal.every(([, n, har]) => n <= (har ? 1 : 0)) && antal.reduce((s, x) => s + x[1], 0) === Math.min(3, antal.filter(x => x[2]).length), 'tre bildfrågor per omgång, i olika kategorier där det finns bilder');
   kolla(await tf.evaluate(() => { const k = curRound().cats, v = forladda(); return k.every((x, i) => ![0,1,2,3,4].some(r => specI(i, r) === 'bild') || v.includes(nastaBild(false, x.t)[0])); }), 'bilderna laddas i förväg');
   const bara = await tf.evaluate(() => { const l = BILDKAT['Ord & språk'].split(' ').map(x => x + '.webp'); lsSet('fk-bilder', l); NASTA = {}; return nastaBild(false, 'Ord & språk'); }); kolla(bara === null, 'har alla i kategorin nyss visats blir rutan en vanlig fråga');
 

@@ -1324,7 +1324,7 @@ const NYA = {
     [3, 'Vad heter "skottkärra" på engelska?', 'Wheelbarrow', 'Barrow var från början en bår som man bar mellan sig.'],
     [3, 'Vad betyder det engelska ordet "fabric"?', 'Tyg', 'En fabrik heter factory.'],
     [3, 'Vad heter det på engelska när man har flera får?', 'Sheep', 'Ordet är likadant vare sig man har ett får eller hundra. Samma sak gäller deer.'],
-    [3, 'Vilket engelskt ord för snorunge blev titeln på ett album av Charli XCX 2024?', 'Brat', 'Ordboken Collins utsåg det till årets ord 2024.'],
+    [3, 'Vad betyder det engelska ordet brat?', 'Snorunge', 'Ordboken Collins utsåg brat till årets ord 2024.'],
     [3, 'Vad kallar britterna en nyckelpiga?', 'Ladybird', 'Amerikanerna säger ladybug.'],
     [3, 'Hur ofta händer något som händer "once in a blue moon"?', 'Mycket sällan', 'Den andra fullmånen under samma månad brukar kallas en blå måne.'],
     [3, 'Vilken dramatiker brukar sägas ha gett engelskan ord som "lonely" och "eyeball"?', 'William Shakespeare', 'Många av orden fanns nog redan i talspråket, men han var först med att skriva ner dem.'],
@@ -1945,6 +1945,11 @@ const BORT = [
   'b-e0kwyg',  // Vilket italienskt bilmärke har en svart stegrande häst som märke?
   'b-1dts9nq',  // Vilket bilmärke från München har en rund logga i blått och vitt?
   'b-h8hmfs',  // Vilket franskt bilmärke har ett lejon som logga?
+  'e-1ucwkyb',  // Audi, Markus egen
+  'e-f0rjno',  // Audi, Markus egen
+  'e-aki5d0',  // Audi, Markus egen
+  'e-1crqj3s',  // Telegram, Markus egen
+  'e-1g7sd1o',  // Polestar, Markus egen
 ];
 /* Markus egna barnfrågor från före 2.19.0 har alla niva 1. De här passar bättre för 5–6 år
    än för 3–4 år. Inget ändras i Homey. */

@@ -1193,11 +1193,11 @@ const fragaI = o => o.narm ? [o.narm.q, narmTal(o.narm.a, o.narm.enhet), o.narm.
 const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1);
 
 /* ===================== Överraskningar och bildfrågor ===================== */
-/* Varje omgång gömmer tre överraskningar och fyra bildfrågor i olika kategorier (Markus 2026-12-27),
+/* Varje omgång gömmer tre överraskningar och tre bildfrågor i olika kategorier (Markus 2026-12-30),
    aldrig i en dubbelruta. Bildfrågorna kommer bara i Snabbast på knappen, och bilden hör till
    rutans kategori (Markus 2026-12-25). Finns ingen osedd bild i kategorin är rutan vanlig.
    S.spec lottas när första rutan öppnas. Är delen avstängd i inställningarna är rutan vanlig. */
-const BILDRUTOR = 4;      /* så många suddiga bilder per omgång, i olika kategorier (Markus 2026-12-27) */
+const BILDRUTOR = 3;      /* så många suddiga bilder per omgång, i olika kategorier (Markus 2026-12-30) */
 function lottaSpec(dbl, omg){
   const fria = shuffle(Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)).filter(k => !dbl.includes(k)));
   const ut = {}, forsta = [0,1,2,3,4,5].map(c => fria.filter(k => k[0] === String(c)));
@@ -1929,6 +1929,7 @@ function timerHTML(){
    spelet får ansluta till enheter på det lokala nätverket.
    Svaret skickas aldrig förrän det får synas på tv:n. */
 const TV_PORT = 8765, TV_APK = 'mwennberg8.github.io/spel/tv.apk';
+const TV_OMGSEK = 9;           /* så länge visar tv:n att en ny omgång börjar */
 const TV_RESSEK = 15;          /* så länge ligger svaret kvar på tv:n innan spelplanen kommer fram */
 let TVK = lsGet('fk-tv', null);        /* { ip, port, kod, pa, sist } */
 let TVS = 'av', TVFEL = '';            /* av | ansl | ok | fel */
@@ -2248,8 +2249,18 @@ function tvResultat(rubrik, ratt, vem, rop){
   const res = { id:uid(), sek:TV_RESSEK, kat:katText(o), q, a, fakta:faktaFor(id), rubrik, ratt, vem, rop, bild:o.bild || fotoI(o, true) ? (b => ({ fil:b.fil, foto:b.foto, lic:b.lic || '' }))(o.bild || fotoI(o, true)) : null };
   if (o.narm) Object.assign(res, { narm:o.narm.lista, linje:o.narm.typ === 'ar' ? { fran:o.narm.fran, till:o.narm.till, a:o.narm.a } : null });
   if (!tvLage()) { NATRES = res; return; }
-  TVRES = res;
-  clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, TV_RESSEK * 1000);
+  visaPaTv(res);
+}
+function visaPaTv(res){ TVRES = res; clearTimeout(tvResTimer); tvResTimer = setTimeout(tvPlan, res.sek * 1000); }
+/* Till nästa omgång. Tv:n visar en stund vilken omgång som börjar, och telefonerna utan tv säger samma sak. */
+function nastaOmgang(){
+  if (sistaRundan()) { avsluta(); return; }
+  S.round++; TVRES = NATRES = null; ljud('omgang');
+  const rubrik = sistaRundan() ? 'Nu kör vi sista omgången!' : 'Nu börjar en ny omgång!', varde = `Rutorna är värda ${val(0)}–${val(4)} poäng.`;
+  const res = { id:uid(), sek:TV_OMGSEK, omgang:{ nr:S.round + 1, av:antalRundor() }, rubrik, q:'', a:`Omgång ${S.round + 1} av ${antalRundor()}`, fakta:`${S.names[ans()]} börjar. ${varde}` };
+  if (tvLage()) { visaPaTv(res); return; }
+  if (natPa()) NATRES = res;
+  toast(`${res.a}. ${varde}`);
 }
 function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; render(true); }
 /* Tv:ns fjärrkontroll. Telefonen håller en fråga öppen mot tv:n, som svarar när någon
@@ -2476,7 +2487,7 @@ function setupHTML(){
       ${stoldGar() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen.</li>' : ''}
       ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
-      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> fyra rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
+      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> tre rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
@@ -2506,7 +2517,7 @@ function boardHTML(){
     h += `<button class="cell${u?' used':''}" id="cell-${c}-${r}" ${u?'disabled aria-label="Använd"':`data-act="cell" data-c="${c}" data-r="${r}" aria-label="${esc(R.cats[c].t)} för ${val(r)}"`}>${u?'':val(r)}</button>`;
   }
   h += `</section>`;
-  if (TVRES && tvLage()) h += `<div class="banner"><p>Tv:n visar svaret en stund.</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
+  if (TVRES && tvLage()) h += `<div class="banner"><p>${TVRES.omgang ? 'Tv:n visar att en ny omgång börjar.' : 'Tv:n visar svaret en stund.'}</p><button class="cta" data-act="tvplan">Visa spelplanen</button></div>`;
   if (roundDone()) h += `<div class="banner"><p>${sistaRundan() ? 'Sista omgången är klar!' : R.name + ' är klar!'}</p><button class="cta" data-act="next">${nastaText(false)}</button></div>`;
   /* Kategorierna och QR-koden ligger bredvid varandra (2.28.1, Markus). Ensam tar knappen hela bredden. */
   const qrTv = snabbt() && tvLage() && tvKnapp !== false, qrHar = natVill(), kn = [];
@@ -2860,7 +2871,7 @@ function installningarHTML(){
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
         ['klipp','Ljudfrågor',`Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`],
-        ['bild','Bildfrågor','Bara i Snabbast på knappen. Fyra rutor i varje omgång visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
+        ['bild','Bildfrågor','Bara i Snabbast på knappen. Tre rutor i varje omgång visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
         ['narmast','Närmast vinner','Bara i Snabbast på knappen. Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.'],
         ['vilketar','Vilket år','Bara i Snabbast på knappen. Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.'],
         ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
@@ -3388,13 +3399,13 @@ function tryck(el){
     case 'adj': snap(`${+el.dataset.d > 0 ? '+' : '−'}100 för ${S.names[p]}`); S.scores[p] += +el.dataset.d; break;
     case 'next':
       snap(nastaText(false));
-      if (!sistaRundan()) S.round++; else avsluta();
+      nastaOmgang();
       break;
     case 'skip':
       if (confirmArm !== 'skip') { arm('skip'); render(); return; }
       confirmArm = null;
       snap(nastaText(true));
-      if (!sistaRundan()) S.round++; else avsluta();
+      nastaOmgang();
       break;
     case 'again': snap('Nytt spel'); { const v = S.variant; S = fresh(S.names, antalRundor(), S.barn); S.variant = v; } S.screen = 'board'; forstaTur(); break;
     case 'nyaspelare': snap('Ändra spelare'); S = fresh(S.names, antalRundor(), S.barn); break;

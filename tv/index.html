@@ -176,6 +176,18 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .stallning{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.8rem}
 .stallning h1{font-family:var(--f-display);font-weight:400;font-size:3.8rem;line-height:1.05;color:var(--brass)}
 .stallning .lista{max-width:66rem}
+/* Ny omgång */
+.nyomg{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;text-align:center}
+.nyomg .rad1{font-size:2.8rem;font-weight:800}
+.nyomg h1{font-family:var(--f-display);font-weight:400;font-size:11rem;line-height:.95;color:var(--brass);white-space:nowrap}
+.nyomg h1 small{font-size:4.4rem;margin-left:1.6rem;color:var(--muted)}
+.nyomg .varde{font-size:2.6rem}.nyomg .varde b{color:var(--brass)}
+.okat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;width:100%;max-width:78rem}
+.okat span{display:flex;align-items:center;justify-content:center;min-height:6rem;padding:.6rem 1.4rem;background:var(--felt-2);border:.15rem solid var(--line);border-bottom:.4rem solid var(--brass);border-radius:1rem;font-size:2.3rem;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.okat .lang{font-size:1.9rem}
+.nyomg .borjar{display:flex;align-items:center;gap:1.2rem;font-size:3rem;max-width:100%}.nyomg .borjar svg{width:5rem;height:5rem;flex:0 0 auto}.nyomg .borjar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ruta.byte .nyomg h1{animation:vax .7s cubic-bezier(.2,1.6,.4,1) both}
+#ruta.byte .okat span{animation:in .45s ease-out both;animation-delay:calc(.5s + var(--n) * .12s)}
 #ruta.byte .stallning .plats{animation:in .45s ease-out both;animation-delay:calc(var(--n) * .16s)}
 
 /* Snabbast på knappen */
@@ -360,7 +372,7 @@ const faktaHTML = f => f ? `<p class="fakta${f.length > 170 ? ' l' : ''}">${esc(
    någon har tryckt på fjärrkontrollen, så den stör inte den som bara använder telefonen. */
 let fjarrPa = false, valNr = 0, valNyckel = '', saker = 0, sakerTimer = 0, mal = { c:0, r:0 }, sistLage = 0, tipsTimer = 0;
 const kanFjarr = () => !!(app && app.skicka);
-const visadVy = () => !L ? 'vanta' : L.knappQr ? 'knappar' : L.vy !== 'plan' ? L.vy : L.res && Date.now() < resSlut ? 'resultat' : L.plan.klar && !L.plan.sista && L.drama ? 'stallning' : 'plan';
+const visadVy = () => !L ? 'vanta' : L.knappQr ? 'knappar' : L.vy !== 'plan' ? L.vy : L.res && Date.now() < resSlut ? (L.res.omgang ? 'omgang' : 'resultat') : L.plan.klar && !L.plan.sista && L.drama ? 'stallning' : 'plan';
 function valen(){
   if (!L) return [];
   const q = L.fraga, ratt = (act, namn) => [{ t:'Rätt', k:{ act, v:'1' } }, { t:'Fel', k:{ act, v:'0' } }];
@@ -403,7 +415,7 @@ window.knapp = function(namn){
   if (Date.now() - sistLage > 13000) { tips('Telefonen svarar inte. Tänd den och öppna spelet.'); return; }
   const forsta = !fjarrPa; fjarrPa = true;
   const vy = visadVy();
-  if (vy === 'resultat') { resSlut = 0; skickaVal({ act:'tvplan' }); rita(); return; }
+  if (vy === 'resultat' || vy === 'omgang') { resSlut = 0; skickaVal({ act:'tvplan' }); rita(); return; }
   if (namn === 'paus') { if (L.timer) skickaVal({ act:'timer' }); return; }
   if (forsta) { rita(); return; }      /* första trycket visar bara markeringen */
   const v = valen(), pil = { upp:[0, -1], ned:[0, 1], vanster:[-1, 0], hoger:[1, 0] }[namn];
@@ -442,6 +454,15 @@ const VYER = {
     L.plan.kat.forEach(k => { h += `<div class="kat${k.length > 16 ? ' lang' : ''}">${esc(k)}</div>`; });
     L.plan.varden.forEach((p, r) => L.plan.kat.forEach((k, c) => { const t = tagna.has(c + '-' + r); h += `<div class="cell${t ? ' tagen' : ''}${m && m.c === c && m.r === r ? ' mal' : ''}">${t ? '' : p}</div>`; }));
     return h + '</div>' + stolar();
+  },
+  /* En ny omgång börjar. Ligger kvar en kort stund innan spelplanen kommer fram. */
+  omgang(){
+    const o = L.res.omgang, sista = o.nr === o.av, v = L.spelare.find(s => s.roll === 'svarar'), p = L.plan.varden;
+    return `${topp('')}<div class="nyomg in"><p class="rad1">${sista ? 'Nu kör vi sista omgången!' : 'Nu börjar en ny omgång!'}</p>
+      <h1>Omgång ${o.nr}<small>av ${o.av}</small></h1>
+      <p class="varde">Rutorna är värda <b>${p[0]}–${p[4]}</b> poäng</p>
+      <div class="okat">${L.plan.kat.map((k, i) => `<span class="${k.length > 20 ? 'lang' : ''}" style="--n:${i}">${esc(k)}</span>`).join('')}</div>
+      ${v ? `<p class="borjar">${v.fig ? figurSvg(v.fig, 'glad') : ''}<span><b>${esc(v.n)}</b> börjar</span></p>` : ''}</div>`;
   },
   /* Alla väljer kategorier tillsammans, och den som styr bockar för dem på telefonen. */
   katval(){

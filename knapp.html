@@ -193,7 +193,7 @@ function ritaKort(){
     ut.push(el('p', '', 'Svaret syns bara på din telefon'), el('p', 'fraga lang', f ? f.q : ''), el('p', 'stor', lage.svar.a)); ut[2].style.color = 'var(--mork)';
     if (lage.svar.fakta) ut.push(el('p', '', lage.svar.fakta));
   } else if (r) {
-    ut.push(el('p', '', r.rubrik), el('p', 'fraga lang', r.q));
+    ut.push(el('p', '', r.rubrik)); if (r.q) ut.push(el('p', 'fraga lang', r.q));
     if (bildUrl(r.bild)) ut.push(bildEl());
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
     if (lage.narmlista) { const l = el('ol', 'narmlista'); lage.narmlista.forEach(x => { const li = el('li', x.vann ? 'vann' : ''); const s = el('span', '', x.n); if (x.p) s.append(' ', el('em', '', '+' + x.p)); li.append(s, el('b', '', x.v)); l.append(li); }); ut.push(l); }
