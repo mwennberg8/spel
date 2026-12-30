@@ -1344,13 +1344,15 @@ function narmKlar(){
   else { o.phase = 'a'; o.ingen = true; }
   commit();
 }
-/* Tiden är ute i en kartfråga: de som har satt sin nål men inte skickat den hinner få med den. Telefonerna skickar
-   själva när de ser slut, och när inget mer kommer visas resultatet. */
+/* Tiden är ute i en kartfråga: den som inte har skickat får med platsen under nålen ändå (Markus 2026-12-30).
+   Telefonerna skickar själva när de ser slut, och när inget mer kommer visas resultatet. Kartan här i spelet räknas
+   om någon har rört den, eller om den hör till den som håller i telefonen. */
 function narmTidSlut(){
   const o = S.open; if (!o || !o.narm || o.narm.typ !== 'karta' || o.ingen || o.phase !== 'q' || o.narm.slut) return;
-  o.narm.slut = true; narmSist = Date.now(); const start = narmSist, k = KARTVAL;
-  if (k && k.id === o.narm.id && k.w.v != null && !(k.i in o.narm.svar)) narmSvar(k.i, k.w.v); else commit();
-  const koll = () => { if (S.open !== o || o.ingen || o.phase !== 'q') return; const nu = Date.now(); if (nu - start < 25000 && (NARMLAS || nu - narmSist < (natLage() ? 4000 : 2500))) { setTimeout(koll, 300); return; } narmKlar(); };
+  const k = KARTVAL, min = k && (k.w.rord || knappViaTv() && k.i === minSpelare() || !NARMANDRA && !document.querySelector('#modal .kartvem'));
+  o.narm.slut = true; narmSist = Date.now(); const start = narmSist;
+  if (min && k.id === o.narm.id && k.w.v != null && !(k.i in o.narm.svar)) narmSvar(k.i, k.w.v); else commit();
+  const koll = () => { if (S.open !== o || o.ingen || o.phase !== 'q') return; const nu = Date.now(); if (nu - start < 40000 && (NARMLAS || nu - narmSist < (natLage() ? 4000 : 2500))) { setTimeout(koll, 300); return; } narmKlar(); };
   setTimeout(koll, 300);
 }
 /* Kartan där någon sätter sin nål här i spelet. Den flyttas med när rutan ritas om, så att zoomen och nålen är kvar. */
@@ -1361,7 +1363,7 @@ function fastKarta(){
   if (KARTVAL && (!n || n.id !== KARTVAL.id || p && +p.dataset.kartval !== KARTVAL.i)) { KARTVAL.w.stang(); KARTVAL = null; }
   if (r) Karta.resultat(r, kartRes(n));
   if (!p) return;
-  const i = +p.dataset.kartval, knapp = () => { const b = document.querySelector('#modal [data-act=kartsvar]'); if (b) b.disabled = !KARTVAL || KARTVAL.w.v == null; };
+  const i = +p.dataset.kartval, knapp = () => { const b = document.querySelector('#modal [data-act=kartsvar]'); if (b) b.disabled = !KARTVAL || !KARTVAL.w.rord; };
   if (!KARTVAL) { KARTVAL = { id:n.id, i, w:Karta.valj({ start:n.start, farg:Karta.FARG[i % 8], klar:knapp }) }; KARTVAL.w.slapp = () => setTimeout(() => render(true), 0); }
   p.append(KARTVAL.w.el); KARTVAL.w.rita(); knapp();
 }
@@ -2539,7 +2541,7 @@ function setupHTML(){
       ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> tre rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
-      ${narmPa('karta') ? '<li><b>Kartnålen:</b> två rutor per omgång frågar efter en plats. Alla sätter en nål på världskartan på sin telefon, och närmast får poängen. Tv:n visar allas nålar och hur långt ifrån de hamnade.</li>' : ''}
+      ${narmPa('karta') ? '<li><b>Kartnålen:</b> två rutor per omgång frågar efter en plats. Alla flyttar världskartan på sin telefon så att nålen i mitten hamnar rätt, och närmast får poängen. När tiden är ute skickas nålen där den står. Tv:n visar allas nålar och hur långt ifrån de hamnade.</li>' : ''}
       ${!snabbt() && S.names.some((n,i) => arBarn(i)) ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>

@@ -3,7 +3,8 @@
      Karta.kod(lat, lon)      platsen som ett heltal (1/16 grad), så att den går genom servrarna som ett tal
      Karta.pos(kod)           { lat, lon }
      Karta.km(a, b)           avståndet mellan två { lat, lon }
-     Karta.valj({ start, klar })   en karta att zooma i och sätta en nål på. Lägg .el på sidan.
+     Karta.valj({ start, klar })   en karta att flytta och zooma under en nål som sitter fast i mitten. Lägg .el på sidan.
+                              .v är platsen under nålen just nu, .rord om kartan har flyttats
      Karta.tom(canvas, start)      bara kartan
      Karta.resultat(canvas, { plats, namn, nalar }, efter)   allas nålar och rätt plats */
 const Karta = (() => {
@@ -61,10 +62,14 @@ const Karta = (() => {
     const { w, h, d } = yta(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = HAV; g.fillRect(0, 0, c.width, c.height);
     if (!KARTA || !w) return;
     const z = v.z * d, noga = v.z > 3, x0 = v.x - w / 2 / v.z, x1 = v.x + w / 2 / v.z, y0 = v.y - h / 2 / v.z, y1 = v.y + h / 2 / v.z;
-    const syns = l => l.filter(b => b.b[2] >= x0 && b.b[0] <= x1 && b.b[3] >= y0 && b.b[1] <= y1), delar = syns(noga ? fin() : KARTA.grov);
-    g.setTransform(z, 0, 0, z, c.width / 2 - v.x * z, c.height / 2 - v.y * z); g.lineJoin = 'round'; g.strokeStyle = GRANS; g.lineWidth = (noga ? 1 : .6) / v.z;
-    delar.forEach(b => { g.fillStyle = b.farg; g.fill(b.stig, 'evenodd'); g.stroke(b.stig); });
-    if (noga) { g.fillStyle = HAV; g.lineWidth = .6 / v.z; g.strokeStyle = '#6fa3b3'; syns(KARTA.sjo).filter(b => (b.b[2] - b.b[0]) * v.z > 3).forEach(b => { g.fill(b.stig); g.stroke(b.stig); }); }
+    /* Går kartan runt jorden (v.runt) ritas den en gång till på andra sidan datumgränsen. */
+    for (const k of v.runt ? [-360, 0, 360] : [0]) {
+      if (x1 < k - 190 || x0 > k + 190) continue;
+      const syns = l => l.filter(b => b.b[2] + k >= x0 && b.b[0] + k <= x1 && b.b[3] >= y0 && b.b[1] <= y1), delar = syns(noga ? fin() : KARTA.grov);
+      g.setTransform(z, 0, 0, z, c.width / 2 - (v.x - k) * z, c.height / 2 - v.y * z); g.lineJoin = 'round'; g.strokeStyle = GRANS; g.lineWidth = (noga ? 1 : .6) / v.z;
+      delar.forEach(b => { g.fillStyle = b.farg; g.fill(b.stig, 'evenodd'); g.stroke(b.stig); });
+      if (noga) { g.fillStyle = HAV; g.lineWidth = .6 / v.z; g.strokeStyle = '#6fa3b3'; syns(KARTA.sjo).filter(b => (b.b[2] - b.b[0]) * v.z > 3).forEach(b => { g.fill(b.stig); g.stroke(b.stig); }); }
+    }
     g.setTransform(d, 0, 0, d, 0, 0);
   }
   /* Kartan går inte att dra utanför världen. */
@@ -74,6 +79,8 @@ const Karta = (() => {
     v.x = hx >= 180 ? 0 : Math.max(-180 + hx, Math.min(180 - hx, v.x)); v.y = hy * 2 >= BOTTEN - TOPP ? (TOPP + BOTTEN) / 2 : Math.max(TOPP + hy, Math.min(BOTTEN - hy, v.y));
     return v;
   }
+  /* Under nålen i mitten ska varje plats kunna hamna, så där går kartan runt jorden åt sidorna. */
+  function hallMitt(v, w){ v.z = Math.max(w / 360, Math.min(MAXZ, v.z)); v.x = ((v.x + 180) % 360 + 360) % 360 - 180; v.y = Math.max(TOPP, Math.min(BOTTEN, v.y)); return v; }
   const startVy = (namn, w, h) => { const l = LAGE[namn] || LAGE.varlden; return hall({ x:l.x, y:l.y, z:l.h ? Math.min(w / l.w, h / l.h) : w / l.w }, w, h); };
   /* En nål med spetsen på platsen. */
   function nal(g, x, y, r, farg, bokstav){
@@ -83,41 +90,46 @@ const Karta = (() => {
     g.restore();
   }
 
-  /* ----- Att sätta ut sin nål ----- */
+  /* ----- Att sätta ut sin nål: den sitter fast i mitten, och kartan flyttas och zoomas under den (Markus 2026-12-30) ----- */
   function valj({ start, farg = FARG[0], klar = () => {} }){
     const el = document.createElement('div'), c = document.createElement('canvas'), knappar = document.createElement('div'), info = document.createElement('p');
-    el.className = 'kv'; el.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;border-radius:14px;background:' + HAV; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair';
-    c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Världskarta. Tryck där du vill sätta din nål.');
+    el.className = 'kv'; el.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;border-radius:14px;background:' + HAV; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab';
+    c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Världskarta. Dra kartan så att nålen i mitten hamnar rätt.');
     knappar.style.cssText = 'position:absolute;right:8px;bottom:8px;display:grid;gap:6px';
     info.style.cssText = 'position:absolute;left:8px;right:8px;top:8px;margin:0;pointer-events:none;text-align:center;font-weight:700;font-size:14px;color:#132e29;text-shadow:0 0 4px #fff,0 0 4px #fff';
-    for (const [t, namn, f] of [['+', 'Zooma in', 2], ['−', 'Zooma ut', .5]]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', namn); b.style.cssText = 'all:unset;box-sizing:border-box;width:46px;height:46px;border-radius:12px;background:#fffdf5;color:#132e29;font:800 26px/46px sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none'; b.onclick = () => zooma(f, bredd() / 2, hojd() / 2); knappar.append(b); }
+    for (const [t, namn, f] of [['+', 'Zooma in', 2], ['−', 'Zooma ut', .5]]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', namn); b.style.cssText = 'all:unset;box-sizing:border-box;width:46px;height:46px;border-radius:12px;background:#fffdf5;color:#132e29;font:800 26px/46px sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none'; b.onclick = () => zooma(f); knappar.append(b); }
     el.append(c, info, knappar);
     let v = null, bild = 0; const fingrar = new Map(); let ror = false, langt = 0, sist = null;
-    const ut = { el, v:null, get drar(){ return fingrar.size > 0; }, stang(){ kor.disconnect(); }, slapp:() => {} };
+    const ut = { el, rord:false,
+      get v(){ return v && KARTA ? kod(omerc(v.y), v.x) : null; },
+      set v(k){ const p = pos(k); v = v || Object.assign(startVy(start, bredd() || 300, hojd() || 300), { runt:true }); v.x = p.lon; v.y = merc(p.lat); rorde(); },
+      get drar(){ return fingrar.size > 0; }, stang(){ kor.disconnect(); }, slapp:() => {} };
     const bredd = () => c.clientWidth, hojd = () => c.clientHeight;
     const rita = ut.rita = () => { if (!bild) bild = requestAnimationFrame(() => { bild = 0; mala(); }); };
     function mala(){
       const w = bredd(), h = hojd(); if (!w || !h) return;
-      v = v ? hall(v, w, h) : startVy(start, w, h); ritaKarta(c, v);
-      if (ut.v != null) { const p = pos(ut.v), g = c.getContext('2d'); nal(g, w / 2 + (p.lon - v.x) * v.z, h / 2 + (merc(p.lat) - v.y) * v.z, 13, farg); }
-      info.textContent = !KARTA ? 'Hämtar kartan …' : ut.v == null ? 'Nyp för att zooma. Tryck för att sätta nålen.' : '';
+      v = hallMitt(v || Object.assign(startVy(start, w, h), { runt:true }), w); ritaKarta(c, v); if (!KARTA) { info.textContent = 'Hämtar kartan …'; return; }
+      /* Nålen lyfts lite medan kartan dras, så att man ser punkten den pekar på. */
+      const g = c.getContext('2d'); g.fillStyle = '#132e29'; g.beginPath(); g.arc(w / 2, h / 2, 3, 0, 7); g.fill(); nal(g, w / 2, h / 2 - (ror && fingrar.size ? 8 : 0), 14, farg);
+      info.textContent = ut.rord ? '' : 'Dra kartan under nålen. Nyp för att zooma.';
     }
-    function zooma(f, x, y){ if (!v) return; const w = bredd(), h = hojd(), gx = v.x + (x - w / 2) / v.z, gy = v.y + (y - h / 2) / v.z; v.z *= f; hall(v, w, h); v.x = gx - (x - w / 2) / v.z; v.y = gy - (y - h / 2) / v.z; hall(v, w, h); rita(); }
+    function rorde(){ const forst = !ut.rord; ut.rord = true; rita(); if (forst) klar(); }
+    /* Zoomen utgår alltid från nålen, även med två fingrar, så att den står kvar på sin plats. Ett finger flyttar kartan. */
+    function zooma(f){ if (!v || !KARTA) return; v.z *= f; hallMitt(v, bredd()); rorde(); }
     const punkt = e => { const r = c.getBoundingClientRect(); return { x:(e.clientX - r.left) * bredd() / r.width, y:(e.clientY - r.top) * hojd() / r.height }; };
     const mitt = () => { const p = [...fingrar.values()]; return p.length < 2 ? { x:p[0].x, y:p[0].y, d:0 } : { x:(p[0].x + p[1].x) / 2, y:(p[0].y + p[1].y) / 2, d:Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) }; };
     c.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch(x) {} if (!fingrar.size) { ror = false; langt = 0; } else ror = true; fingrar.set(e.pointerId, punkt(e)); sist = mitt(); });
     c.addEventListener('pointermove', e => {
-      if (!fingrar.has(e.pointerId) || !v) return; fingrar.set(e.pointerId, punkt(e)); const m = mitt(), dx = m.x - sist.x, dy = m.y - sist.y; langt += Math.hypot(dx, dy);
+      if (!fingrar.has(e.pointerId) || !v || !KARTA) return; fingrar.set(e.pointerId, punkt(e)); const m = mitt(), dx = m.x - sist.x, dy = m.y - sist.y; langt += Math.hypot(dx, dy);
       if (!ror && langt < 9) { sist = m; return; }      /* ett finger står aldrig helt still */
-      ror = true; v.x -= dx / v.z; v.y -= dy / v.z; hall(v, bredd(), hojd()); if (m.d && sist.d) zooma(m.d / sist.d, m.x, m.y); sist = m; rita();
+      ror = true; if (m.d && sist.d) v.z *= m.d / sist.d; else { v.x -= dx / v.z; v.y -= dy / v.z; } hallMitt(v, bredd()); sist = m; rorde();
     });
     const slut = e => {
-      if (!fingrar.has(e.pointerId)) return; const p = punkt(e), tryck = e.type === 'pointerup' && fingrar.size === 1 && !ror; fingrar.delete(e.pointerId); if (fingrar.size) { sist = mitt(); return; }
-      if (tryck && v && KARTA) { ut.v = kod(omerc(v.y + (p.y - hojd() / 2) / v.z), v.x + (p.x - bredd() / 2) / v.z); rita(); klar(ut.v); }
-      ut.slapp();
+      if (!fingrar.delete(e.pointerId)) return; ror = false; langt = 0; rita();      /* fingret som är kvar efter en zoom flyttar inte nålen förrän det dras */
+      if (fingrar.size) sist = mitt(); else ut.slapp();
     };
     c.addEventListener('pointerup', slut); c.addEventListener('pointercancel', slut);
-    c.addEventListener('wheel', e => { e.preventDefault(); const p = punkt(e); zooma(e.deltaY < 0 ? 1.3 : 1 / 1.3, p.x, p.y); }, { passive:false });
+    c.addEventListener('wheel', e => { e.preventDefault(); zooma(e.deltaY < 0 ? 1.3 : 1 / 1.3); }, { passive:false });
     const kor = new ResizeObserver(rita); kor.observe(el); narKlar(rita, () => { info.textContent = 'Kartan kunde inte hämtas. Försöker igen …'; });
     return ut;
   }

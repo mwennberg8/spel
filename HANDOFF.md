@@ -93,7 +93,8 @@ Frågare och svarare roterar. Ångra finns både i knappraden och i frågekortet
 - Frågorna ligger i `kartnal.js`: `KARTNAL` (171 med text) och `KARTBILD` (60 som visar ett foto ur `platser.js`). Koordinaterna är kontrollerade mot Wikipedia. Fotots vanliga fråga (`par`) och kartfrågan kommer aldrig i samma spel.
 - `tv/karta.js` ritar kartan och sköter fingrarna. `tv/karta-data.js` (Natural Earth, byggs av `verktyg/karta.js`) hämtas först när den behövs. Telefonerna vid tv:n hämtar båda från webbplatsen via adressen i `narm.karta`, så de behöver internet.
 - Nålen skickas som ett tal, `Karta.kod()` (1/16 grad, högst åtta siffror i åttabas), samma väg som de andra gissningarna. Felet är som mest några kilometer, därför avrundas till hela mil och "under 10 km" är prick rätt.
-- När tiden är ute (`narmTidSlut()`) skickar telefonerna en satt nål själva, och resultatet visas av sig självt. De andra Närmast vinner väntar som förut.
+- Nålen sitter fast i mitten av kartan på telefonen (Markus 2026-12-30): man flyttar och zoomar kartan under den, och kartan går runt jorden så att varje plats kan hamna i mitten. "Skicka nålen" går att trycka på när kartan har rörts, så att ett snabbt tryck av misstag inte räknas.
+- När tiden är ute (`narmTidSlut()`) skickar telefonerna platsen under nålen själva, även från den som inte har rört kartan, och resultatet visas av sig självt. De andra Närmast vinner väntar som förut.
 - Provas av `tv/test/karta.js` och en del av `tv/test/padda.js`.
 
 **Hela namnet i svaret (2.36.0, Markus 2026-12-30):** en fråga i `NARMAST` om antal tecken har ett sjunde fält med det som räknas, och tv:n och telefonerna visar det ihop med svaret.

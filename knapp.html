@@ -124,7 +124,7 @@ function ritaNarm(){
   $('narmform').hidden = framme || !!gissning; $('narmenhet').textContent = n.enhet || ''; $('narmtal').placeholder = n.enhet ? '' : 'årtal';
   ritaAr(n); ritaKarta(n, framme);
   $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning && !(framme && n.typ === 'karta') ? narmTal(gissning.v) : n.typ === 'karta' ? 'Nålen är satt' : 'Svaret är inne';
-  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : n.slut ? 'Tiden är ute.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
+  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : n.slut ? 'Tiden är ute.' : n.typ === 'karta' ? 'När tiden är ute skickas nålen där den står.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
   narmSkicka();
 }
 async function narmSkicka(){
@@ -143,7 +143,8 @@ function ritaAr(n){
   e.min = n.fran; e.max = n.till; const mitt = Math.round((n.fran + n.till) / 2); if (+e.value !== (v == null ? mitt : v)) e.value = v == null ? mitt : v;
   $('arstort').textContent = v == null ? 'Dra till rätt år' : v; $('arstort').className = v == null ? 'tom' : ''; $('arfran').textContent = n.fran; $('armitt').textContent = mitt; $('artill').textContent = n.till;
 }
-/* Kartnålen: världskartan (tv/karta.js). Den som har satt nålen men inte skickat den när tiden är ute får med den ändå. */
+/* Kartnålen: världskartan (tv/karta.js). Nålen sitter i mitten och kartan flyttas under den. När tiden är
+   ute skickas platsen under nålen, även om man inte har tryckt på skicka eller rört kartan. */
 let karta = null;      /* { fran, w } */
 function ritaKarta(n, framme){
   const p = $('kartval'), pa = n.typ === 'karta'; p.hidden = !pa; document.body.classList.toggle('medkarta', pa); document.body.classList.toggle('medfoto', pa && !!lage.fraga.bild);
@@ -151,7 +152,7 @@ function ritaKarta(n, framme){
   if (!pa) return;
   if (typeof Karta === 'undefined') { hamtaKarta(n.karta); $('narmskicka').disabled = true; return; }
   if (!karta) { karta = { fran:lage.fran, w:Karta.valj({ start:n.start, farg:Karta.FARG[jag.i % 8], klar:() => { $('narmskicka').disabled = false; } }) }; p.append(karta.w.el); }
-  $('narmskicka').disabled = karta.w.v == null; karta.w.rita();
+  $('narmskicka').disabled = !karta.w.rord; karta.w.rita();
   if (n.slut && !framme && !gissning && karta.w.v != null) { gissning = { fran:lage.fran, v:karta.w.v }; setTimeout(ritaNarm, 0); }
 }
 let kartNar = 0;
@@ -170,7 +171,7 @@ for (const [id, d] of [['arminus', -1], ['arplus', 1]]) {
 setInterval(narmSkicka, 400);
 $('narmtal').oninput = () => { const e = $('narmtal'), r = e.value.replace(/\D/g, '').slice(0, 7); if (r !== e.value) e.value = r; };
 $('narmform').onsubmit = e => {
-  e.preventDefault(); const n = narmNu(); if (n && n.typ === 'karta') { if (!karta || karta.w.v == null) return; hallVaken(); gissning = { fran:lage.fran, v:karta.w.v }; ritaNarm(); return; }
+  e.preventDefault(); const n = narmNu(); if (n && n.typ === 'karta') { if (!karta || !karta.w.rord || karta.w.v == null) return; hallVaken(); gissning = { fran:lage.fran, v:karta.w.v }; ritaNarm(); return; }
   const r = n && n.typ === 'ar' ? String(arNu(n) || '') : $('narmtal').value.replace(/\D/g, '').slice(0, 7); if (!r || !narmNu()) { $('narmtal').focus(); return; }
   hallVaken(); gissning = { fran:lage.fran, v:+r }; $('narmtal').value = ''; $('narmtal').blur(); ritaNarm();
 };

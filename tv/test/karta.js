@@ -1,7 +1,8 @@
-/* Kartnålen: alla sätter en nål på världskartan på sin telefon och närmast får poängen. Med tv-appens
+/* Kartnålen: alla flyttar världskartan under en nål på sin telefon och närmast får poängen. Med tv-appens
    riktiga server och tre telefoner.
      node tv/test/karta.js [mapp för skärmbilder] */
 const fs = require('fs'), path = require('path');
+const Karta = { km:(a, b) => { const r = Math.PI / 180; return 12742 * Math.asin(Math.sqrt(Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2)); }, kod:(a, b) => Math.floor((90 - a) * 16) * 5760 + Math.floor((b + 180) * 16) };
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
 const { KARTNAL, KARTBILD } = require('../../kartnal.js'), { NARMAST } = require('../../narmast.js');
 const PORT = 8797, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
@@ -45,8 +46,12 @@ kor(async () => {
     await h.tryck('#cell-' + cell); await h.vy('fraga'); for (const s of G) await s.locator('#kartval canvas').waitFor().catch(async e => { console.log(h.fel, sistaLage.slice(0, 900), await s.evaluate(() => [typeof Karta, document.body.innerText.slice(0, 300), document.getElementById('kartval').outerHTML.slice(0, 200)])); throw e; });
     for (const s of G) await tills(() => s.evaluate(() => !/Hämtar/.test(document.querySelector('#kartval p').textContent)), 'kartan');
   };
-  /* Trycker på kartan med ett finger. x och y är andelar av rutan. */
-  const satt = async (s, x, y) => { const b = await s.locator('#kartval canvas').boundingBox(); await s.touchscreen.tap(b.x + b.width * x, b.y + b.height * y); await tills(() => s.locator('#narmskicka').isEnabled(), 'nålen'); };
+  /* Drar kartan med ett eller två fingrar, med riktiga pekhändelser. isar = hur långt isär fingrarna är före och efter. */
+  const dra = async (s, sel, dx, dy, isar) => {
+    const cdp = await s.context().newCDPSession(s), b = await s.locator(sel).boundingBox(), mx = b.x + b.width / 2, my = b.y + b.height / 2, ut = (typ, t) => cdp.send('Input.dispatchTouchEvent', { type:typ, touchPoints:t == null ? [] : isar ? [-1, 1].map((f, id) => ({ x:mx + dx * t + f * (isar[0] + (isar[1] - isar[0]) * t), y:my + dy * t, id })) : [{ x:mx + dx * t, y:my + dy * t, id:1 }] });
+    await ut('touchStart', 0); for (let t = 1; t <= 10; t++) { await ut('touchMove', t / 10); await vanta(16); } await ut('touchEnd'); await vanta(120);
+  };
+  const KV = '#kartval canvas';
   const nal = s => s.evaluate(() => Karta.pos(karta.w.v)), skicka = s => s.locator('#narmskicka').tap(), poang = () => tf.evaluate(() => S.scores.join());
   const lagg = (s, lat, lon) => s.evaluate(([a, b]) => { karta.w.v = Karta.kod(a, b); ritaNarm(); }, [lat, lon]);
 
@@ -54,16 +59,20 @@ kor(async () => {
   await oppna('Kilimanjaro'); await vanta(300);
   kolla(/Sätt ut din nål på telefonen/i.test(await h.tvText()) && await tv.locator('#karta').count() === 1, 'tv:n visar frågan och kartan'); await h.bild(tv, 'karta-1-tv'); await h.ryms('frågan');
   kolla(!/-3\.07|37\.35|Tanzania/.test(sistaLage + await h.tvText()), 'svaret skickas inte till telefonerna');
-  kolla(await G[0].locator('#narmskicka').isDisabled() && !await G[0].locator('#narmtal').isVisible(), 'man måste sätta en nål innan man skickar'); await h.bild(G[0], 'karta-2-telefon'); await h.bild(G[2], 'karta-2-liten');
+  kolla(await G[0].locator('#narmskicka').isDisabled() && !await G[0].locator('#narmtal').isVisible(), 'man måste flytta kartan innan man kan skicka'); await h.bild(G[0], 'karta-2-telefon'); await h.bild(G[2], 'karta-2-liten');
   for (const s of G) kolla(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('narmskicka').getBoundingClientRect().bottom <= innerHeight), 'kartan och knappen ryms på telefonen');
-  await satt(G[0], .5, .5); const forst = await nal(G[0]); await G[0].locator('#kartval button').first().tap(); await G[0].locator('#kartval button').first().tap(); await vanta(150);
+  await G[0].locator(KV).tap(); await vanta(150); kolla(await G[0].evaluate(() => !karta.w.rord), 'ett tryck på kartan flyttar inte nålen');
+  const start = await nal(G[0]); await dra(G[0], KV, -80, 0); await tills(() => G[0].locator('#narmskicka').isEnabled(), 'knappen'); const forst = await nal(G[0]);
+  kolla(forst.lon - start.lon > 50 && forst.lon - start.lon < 90 && Math.abs(forst.lat - start.lat) < .1, 'nålen sitter i mitten och kartan flyttas under den'); await h.bild(G[0], 'karta-3-dragen');
+  await G[0].locator('#kartval button').first().tap(); await G[0].locator('#kartval button').first().tap(); await vanta(150);
   kolla(JSON.stringify(await nal(G[0])) === JSON.stringify(forst), 'zoomen flyttar inte nålen');
-  /* Två fingrar isär, med riktiga pekhändelser. */
-  const cdp = await G[1].context().newCDPSession(G[1]), b = await G[1].locator('#kartval canvas').boundingBox(), mx = b.x + b.width / 2, my = b.y + b.height / 2, rand = () => G[1].evaluate(() => { const c = document.querySelector('#kartval canvas'); return c.toDataURL().length + c.toDataURL().slice(-60); }), innan = await rand();
-  const ror = (typ, d) => cdp.send('Input.dispatchTouchEvent', { type:typ, touchPoints:d == null ? [] : [{ x:mx - d, y:my, id:1 }, { x:mx + d, y:my, id:2 }] });
-  await ror('touchStart', 20); for (let d = 30; d <= 120; d += 15) { await ror('touchMove', d); await vanta(20); } await ror('touchEnd'); await vanta(200);
-  kolla(await rand() !== innan && await G[1].evaluate(() => karta.w.v == null && visualViewport.scale === 1), 'två fingrar zoomar kartan, utan att sätta en nål eller zooma sidan'); await h.bild(G[1], 'karta-3-zoom');
-  await satt(G[1], .5, .5); const inz = await nal(G[1]); await satt(G[1], .6, .5); const inz2 = await nal(G[1]); kolla(inz2.lon > inz.lon && inz2.lon - inz.lon < 20 && inz2.lat === inz.lat, 'inzoomat blir nålen noggrannare, och den går att flytta');
+  const st1 = await nal(G[1]); await dra(G[1], KV, 0, 0, [20, 130]); const ef = await nal(G[1]);
+  kolla(JSON.stringify(st1) === JSON.stringify(ef) && await G[1].evaluate(() => visualViewport.scale === 1), 'två fingrar zoomar kring nålen, utan att zooma sidan');
+  await dra(G[1], KV, -80, 0); const inz = await nal(G[1]); kolla(inz.lon > ef.lon && inz.lon - ef.lon < 25, 'inzoomat flyttas nålen kortare'); await h.bild(G[1], 'karta-3-zoom');
+  /* Kartan går runt jorden, och de yttersta platserna går att nå. */
+  const runt = await G[2].evaluate(() => { const ut = []; for (const [a, b] of [[-41.3, 174.8], [64.5, -165.4], [-55.98, -67.3], [78.2, 15.6]]) { karta.w.v = Karta.kod(a, b); ut.push(karta.w.v === Karta.kod(a, b)); } karta.w.v = Karta.kod(-41.3, 174.8); return ut; });
+  await vanta(100); await h.bild(G[2], 'karta-3-nyazeeland'); await dra(G[2], KV, -60, 0); const over = await nal(G[2]);
+  kolla(runt.every(Boolean) && over.lon < -100, 'Nya Zeeland, Alaska, Kap Horn och Svalbard går att nå, och kartan fortsätter över datumgränsen'); await h.bild(G[2], 'karta-3-datumgrans');
   await lagg(G[1], -1.29, 36.82); await skicka(G[1]); await tills(async () => /Väntar på Markus och Lisa/.test(await G[1].innerText('#narmtext')), 'Saras nål'); await tills(async () => /Nålen är satt/i.test(await G[1].innerText('#narmmitt')), 'satt');
   kolla(await tf.evaluate(() => Karta.km(Karta.pos(S.open.narm.svar[1]), { lat:-1.29, lon:36.82 })) < 6 && JSON.stringify(await nal(G[0])) === JSON.stringify(forst), 'nålen kommer fram till spelet, och de andras ligger kvar'); await h.bild(G[1], 'karta-4-inne');
   kolla(!sistaLage.includes(String(await tf.evaluate(() => S.open.narm.svar[1]))), 'ingen annan ser den');
@@ -74,13 +83,13 @@ kor(async () => {
   console.log('Tiden tar slut');
   await oppna('Kalmar slott'); await vanta(300); kolla(await tv.locator('#bildc').count() === 1 && /Var i Sverige är bilden tagen/.test(await h.tvText()), 'bilden visas på tv:n'); await h.ryms('bildfrågan'); await h.bild(tv, 'karta-6-bild'); await h.bild(G[0], 'karta-6-telefon', 1200); await h.bild(G[2], 'karta-6-liten');
   for (const s of G) kolla(await s.evaluate(() => { const k = document.getElementById('narmskicka'); return document.documentElement.scrollWidth <= innerWidth && k.getBoundingClientRect().bottom <= innerHeight + 1; }), 'med bild ryms kartan och knappen utan att rulla');
-  await lagg(G[0], 57.7, 11.97); await lagg(G[1], 56.16, 15.59); await skicka(G[1]); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 1), 'Sara');
+  await lagg(G[0], 57.7, 11.97); const orord = await nal(G[2]); await lagg(G[1], 56.16, 15.59); await skicka(G[1]); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 1), 'Sara');
   await tf.evaluate(() => { T.left = .2; }); await tills(async () => /Tiden är ute/.test(await h.tvText()), 'tiden'); await h.vy('plan');
-  const l = await tf.evaluate(() => TVRES.narm.map(x => [x.n, x.km])); kolla(l.length === 2 && l[0][0] === 'Sara' && l[1][0] === 'Markus' && l[1][1] > 200, 'när tiden är ute följer den osända nålen med, och resultatet visas av sig själv'); await vanta(1300); await h.bild(tv, 'karta-7-sverige'); await h.ryms('Sverige');
+  const l = await tf.evaluate(() => TVRES.narm.map(x => [x.n, x.km, x.t])), av = n => l.find(x => x[0] === n) || []; kolla(l.length === 3 && l[0][0] === 'Sara' && av('Markus')[1] > 200 && av('Lisa')[2] === Karta.kod(orord.lat, orord.lon), 'när tiden är ute skickas nålen där den står, även från den som inte har rört kartan, och resultatet visas av sig själv'); await vanta(1300); await h.bild(tv, 'karta-7-sverige'); await h.ryms('Sverige');
 
   console.log('Den som saknar telefon');
   await oppna('Pompeji'); await tf.evaluate(() => { KNAPPKOD = 'KN4P'; tvKnapp = true; NARMANDRA = false; render(); }); await h.tryck('[data-act=narmandra]'); await tf.locator('.kartvem button', { hasText:'Lisa' }).click();
-  const tb = await tf.locator('[data-kartval="2"] canvas').boundingBox(); await tf.touchscreen.tap(tb.x + tb.width * .5, tb.y + tb.height * .4); await tills(() => tf.locator('[data-act=kartsvar]').isEnabled(), 'nålen i spelet'); const mitt = await tf.evaluate(() => KARTVAL.w.v);
+  await dra(tf, '[data-kartval="2"] canvas', -40, 20); await tills(() => tf.locator('[data-act=kartsvar]').isEnabled(), 'nålen i spelet'); const mitt = await tf.evaluate(() => KARTVAL.w.v);
   await lagg(G[0], 41.9, 12.5); await skicka(G[0]); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 1), 'Markus'); kolla(await tf.evaluate(v => KARTVAL.w.v === v && KARTVAL.w.el.isConnected, mitt), 'nålen i spelet ligger kvar när någon annan svarar'); await h.bild(tf, 'karta-8-spelet');
   await h.tryck('[data-act=kartsvar]'); await lagg(G[1], 40.75, 14.49); await skicka(G[1]); await h.vy('plan'); kolla(await poang() === '0,400,0' && await tf.evaluate(() => /Prick rätt: Sara/.test(TVRES.rubrik) && TVRES.narm.length === 3), 'och räknas med. Under en mil är prick rätt');
 
