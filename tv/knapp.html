@@ -13,7 +13,7 @@
    här finns ingen service worker och ingen wakeLock. Allt ligger i den här filen. */
 :root{
   --felt:#0f2a26; --felt-2:#16362f; --felt-3:#1f4a41; --line:#2c564c; --brass:#d9a845; --coral:#ec6a4c;
-  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --mork:#2b2014; --farg:#d9a845;
+  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --mork:#2b2014; --farg:#d9a845; --s:1;
   --f-display:'Bungee','Impact','Arial Black',system-ui,sans-serif; --f-body:'Figtree',system-ui,'Segoe UI',Roboto,sans-serif;
   color-scheme:dark;
 }
@@ -35,7 +35,7 @@ p{color:var(--muted)}
 #spel{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 /* Frågan och beskeden ligger överst och knappen längst ner, där tummen är (Markus 2026-12-26). */
 #knapp,.dom #dom,#narm{margin-top:auto} #under{margin:auto 0} .medfraga #under{margin:0} #spel:not(.medfraga) #under{font-size:26px}
-#knapp{width:min(78vw,56vh,400px);aspect-ratio:1;border-radius:50%;background:var(--felt-2);border:6px solid var(--line);color:var(--muted);font-family:var(--f-display);font-size:clamp(26px,10vw,48px);line-height:1.05;padding:8%;
+#knapp{width:calc(min(78vw,56vh,400px)*var(--s));aspect-ratio:1;border-radius:50%;background:var(--felt-2);border:6px solid var(--line);color:var(--muted);font-family:var(--f-display);font-size:calc(clamp(26px,10vw,48px)*var(--s));line-height:1.05;padding:8%;
   touch-action:none;overflow-wrap:anywhere}
 .oppen #knapp{background:var(--farg);border-color:#fff6e6;color:var(--mork);box-shadow:0 14px 0 rgba(0,0,0,.45)}
 .oppen #knapp:active,.tryckt #knapp{transform:translateY(10px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
@@ -43,32 +43,32 @@ p{color:var(--muted)}
 .forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
 .valjer #knapp{background:var(--felt-3);border-color:var(--farg);color:var(--ink)}
 .sparr #knapp{border-color:var(--coral);color:var(--coral)}
-#under{font-size:20px;min-height:54px;color:var(--ink);font-weight:600;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+#under{font-size:max(15px,20px*var(--s));min-height:calc(54px*var(--s));color:var(--ink);font-weight:600;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 #dom{width:100%;display:grid;gap:12px}
-#dom button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
-#dom #visa.saker{background:var(--coral);font-size:21px}
-#dom small{display:block;font-size:18px;margin-top:4px}
+#dom button{width:100%;min-height:calc(76px*var(--s));border-radius:20px;font-family:var(--f-display);font-size:calc(26px*var(--s));line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
+#dom #visa.saker{background:var(--coral);font-size:calc(21px*var(--s))}
+#dom small{display:block;font-size:calc(18px*var(--s));margin-top:2px}
 #dom button:disabled{opacity:.55}
 #dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
 #fraga{width:100%;background:#f6efdf;color:var(--mork);border-radius:18px;padding:14px 16px;display:grid;gap:8px;text-align:left;overflow-wrap:anywhere}
 #fraga .meta{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;color:#7a6440} #poang{white-space:nowrap}
-#fraga b{font-weight:800;font-size:23px;line-height:1.22;text-wrap:balance} #fraga b.lang{font-size:19px} #foto{display:block;max-width:100%;max-height:27vh;margin:0 auto;border-radius:10px} #fraga p{color:#7a6440;font-size:16px;font-weight:600}
-.medfraga #knapp{width:min(66vw,38vh,340px);font-size:clamp(24px,8vw,40px)}
+#fraga b{font-weight:800;font-size:calc(23px*var(--s));line-height:1.22;text-wrap:balance} #fraga b.lang{font-size:max(14px,19px*var(--s))} #foto{display:block;max-width:100%;max-height:calc(27vh*var(--s));margin:0 auto;border-radius:10px} #fraga p{color:#7a6440;font-size:16px;font-weight:600}
+.medfraga #knapp{width:calc(min(66vw,38vh,340px)*var(--s));font-size:calc(clamp(24px,8vw,40px)*var(--s))}
 #svar{width:100%;background:#f6efdf;color:var(--mork);border-radius:20px;padding:18px;display:grid;gap:8px;overflow-wrap:anywhere}
 #svar b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.12} #svar p,#svar small{color:#7a6440;font-size:16px;font-weight:600}
-.forst #knapp{width:min(56vw,26vh,260px);font-size:clamp(22px,7vw,34px)}
+#spel.forst #knapp{width:100%;aspect-ratio:auto;min-height:calc(110px*var(--s));border-radius:26px;padding:12px;font-size:calc(clamp(24px,8vw,36px)*var(--s))}
 /* Rätt/fel-vyn: knapparna ligger fast längst ner på skärmen och allt ovanför är tätare, så att man slipper rulla. */
 .dom #dom{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--felt)} #spel.dom{gap:10px} .dom #under{min-height:0;font-size:18px}
-.dom #foto{max-height:17vh} .dom #fraga b{font-size:19px} .dom #svar{padding:12px 14px;gap:4px} .dom #svar b{font-size:24px}
-@media (max-height:620px){ main{gap:8px;padding-top:10px;padding-bottom:10px} #spel{gap:10px} #fraga{padding:10px 14px;gap:5px} #foto{max-height:21vh} .medfraga #knapp{width:min(56vw,30vh);font-size:26px;padding:4%} .medfraga #under{font-size:17px;min-height:44px} #arstort{font-size:36px;min-height:42px} .narm button{min-height:62px} }
-.narm{width:100%;display:grid;gap:12px} .narm form{display:grid;gap:12px}
+.dom #foto{max-height:calc(17vh*var(--s))} .dom #fraga b{font-size:max(14px,19px*var(--s))} .dom #svar{padding:calc(12px*var(--s)) 14px;gap:4px} .dom #svar b{font-size:calc(24px*var(--s))} .dom #svar p{font-size:max(13px,16px*var(--s))}
+@media (max-height:620px){ main{gap:8px;padding-top:10px;padding-bottom:10px} #spel{gap:10px} #fraga{padding:10px 14px;gap:5px} #foto{max-height:calc(21vh*var(--s))} .medfraga #knapp{width:calc(min(56vw,30vh)*var(--s));font-size:calc(26px*var(--s));padding:4%} .medfraga #under{font-size:17px;min-height:44px} #arstort{font-size:36px;min-height:42px} .narm button{min-height:62px} }
+.narm{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px} .narm form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .narm .rad{display:flex;align-items:center;gap:10px;justify-content:center} .narm input{flex:1 1 120px;min-width:0;max-width:260px;min-height:68px;font:800 32px var(--f-body);text-align:center;border-radius:16px;border:3px solid var(--brass);background:#fff;color:var(--mork);padding:4px 10px}
-.narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
+.narm .rad span{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.15;font-weight:800;font-size:18px} .narm button{width:100%;min-height:calc(76px*var(--s));border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
 .narm p{text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere} .narm .mitt{font-family:var(--f-display);font-size:30px;font-weight:400}
-#arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1.1;text-align:center;min-height:52px} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:52px;color:var(--muted)}
-#kartval{position:relative;height:min(50vh,104vw);height:min(50dvh,104vw);min-height:200px} .medkarta .narm form{gap:8px} .medkarta .narm button#narmskicka{min-height:62px} .medkarta.medfoto #kartval{height:min(34vh,90vw);height:min(34dvh,90vw)} .medkarta #foto{max-height:15vh}
-@media (max-height:620px){ #kartval{height:37vh;height:37dvh} .medkarta.medfoto #kartval{height:30vh;height:30dvh;min-height:150px} .medkarta #foto{max-height:12vh} .medkarta .narm button#narmskicka{min-height:54px;font-size:22px} }
+#arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:calc(46px*var(--s));line-height:1.1;text-align:center;min-height:calc(52px*var(--s))} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:calc(52px*var(--s));color:var(--muted)}
+#kartval{position:relative;height:calc(min(50vh,104vw)*var(--s));height:calc(min(50dvh,104vw)*var(--s));min-height:130px} .medkarta .narm form{gap:8px} .medkarta .narm button#narmskicka{min-height:calc(62px*var(--s))} .medkarta.medfoto #kartval{height:calc(min(34vh,90vw)*var(--s));height:calc(min(34dvh,90vw)*var(--s))} .medkarta #foto{max-height:15vh}
+@media (max-height:620px){ #kartval{height:calc(37vh*var(--s));height:calc(37dvh*var(--s))} .medkarta.medfoto #kartval{height:calc(30vh*var(--s));height:calc(30dvh*var(--s))} .medkarta #foto{max-height:12vh} .medkarta .narm button#narmskicka{min-height:calc(54px*var(--s));font-size:22px} }
 .arrad{display:flex;align-items:center;gap:10px} .narm .arrad button{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;background:var(--felt-3);color:var(--ink);font-size:30px;line-height:1;touch-action:manipulation}
 .narm .arrad input{flex:1;min-width:0;max-width:none;min-height:52px;padding:0;border:0;background:none;accent-color:var(--brass);-webkit-appearance:none;appearance:none}
 #arlinje::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,var(--line) 2px 10%)} #arlinje::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
@@ -76,7 +76,14 @@ p{color:var(--muted)}
 .arskala{display:flex;justify-content:space-between;padding:0 62px;font-weight:800;font-size:16px;color:var(--muted)} .arskala i{font-style:normal}
 /* Filmen som håller skärmen tänd. Chrome kräver att den ligger i sidan, syns och är stor nog, så den täcker allt, nästan genomskinlig. */
 .vakenfilm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.01;pointer-events:none;z-index:-1}
+/* Den som väljer ruta får spelplanen här: en rad per kategori, och bara de rutor som är kvar går att trycka på. */
+.medval #under{display:none}
+#val{width:100%;display:grid;gap:calc(9px*var(--s));order:-1;text-align:left} #val h2{font-family:var(--f-display);font-weight:400;font-size:calc(24px*var(--s));line-height:1.1;color:var(--ink);text-align:center;min-height:calc(27px*var(--s))}
+#val b{display:block;font-weight:800;font-size:max(13px,16px*var(--s));line-height:1.2;margin-bottom:calc(4px*var(--s));overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #val .rutor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#val button{min-height:calc(48px*var(--s));padding:0;border-radius:10px;background:#f1e4c3;color:var(--mork);font-family:var(--f-display);font-size:18px;box-shadow:0 3px 0 #b89c62;touch-action:manipulation} #val button.lang{font-size:15px}
+#val button:disabled{background:transparent;box-shadow:none;border:1.5px dashed var(--line);cursor:default} #val button.vald,#val button.vald:disabled{background:var(--brass);border:0} #val.vantar button:not(.vald):not(:disabled){opacity:.45}
 [hidden]{display:none!important}
+.trangt .fakta,.trangt #fakta{display:none}
 @media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
 </style>
 </head>
@@ -84,7 +91,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="val" hidden></div><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -263,7 +270,7 @@ function rita(){
   }
   $('svar').hidden = !(egen && kontakt === 'ok' && lage.svar); $('knapp').hidden = !$('svar').hidden;
   if (egen && lage.svar) { $('sv').textContent = lage.svar.a; $('fakta').textContent = lage.svar.fakta || ''; $('under').textContent = 'Svarade du rätt?'; }
-  ritaDom(); ritaNarm();
+  ritaDom(); ritaNarm(); ritaVal(); valSkicka(); passa();
 }
 /* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
    sig i kön under tiden. */
@@ -311,6 +318,49 @@ async function valj(vad){
   if (skickar === nu) { skickar = ''; rita(); }      /* inget hände: man får trycka igen */
 }
 for (const i of ['visa', 'ratt', 'fel']) $(i).onclick = () => valj(i);
+/* Allt ska synas utan att rulla (Markus 2026-12-31). Ryms det inte krymper text, bilder och knappar tillsammans (--s),
+   och sist faller faktaraden bort (.trangt). Prova med tv/test/telefon.js. */
+const PASSA = [[1], [.92], [.85], [.78], [.72], [.85, 1], [.78, 1], [.7, 1], [.62, 1], [.55, 1]];
+let passar = 0;
+const forHog = () => document.documentElement.scrollHeight > innerHeight;
+function passa(krymp){
+  if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'range') return;      /* tangentbordet är framme */
+  const satt = i => { passar = i; document.body.style.setProperty('--s', PASSA[i][0]); document.body.classList.toggle('trangt', !!PASSA[i][1]); };
+  if (!krymp) satt(0);
+  while (passar < PASSA.length - 1 && forHog()) satt(passar + 1);
+}
+addEventListener('resize', () => passa());
+new ResizeObserver(() => { if (forHog()) passa(true); }).observe(document.querySelector('main'));      /* en bild har laddats */
+/* Välja ruta. Rutan är kategori × 5 + rad och skickas i två tryck, se valTryck() i spelets index.html. Det
+   andra skickas bara när spelet har fått mitt första. */
+let valt = null, valSig = '', valNar = 0, valNyckel = '', valSist = 0;      /* valt = { v, nar, forsta } */
+const valNu = () => kontakt === 'ok' && jag && lage && lage.valj && lage.valjer === jag.i ? lage.valj : null;
+function ritaVal(){
+  const n = valNu(), e = $('val'); e.hidden = !n; $('spel').classList.toggle('medval', !!n);
+  if (!n) { valt = null; valSig = ''; return; }
+  $('knapp').hidden = true; $('under').textContent = '';
+  const tagen = v => n.tagna.includes(Math.floor(v / 5) + '-' + v % 5); if (valt && (tagen(valt.v) || Date.now() - valt.nar > 9000)) valt = null;
+  const sig = JSON.stringify([n.kat, n.varden, n.tagna, valt && valt.v]); if (sig === valSig) return;
+  if (!valSig) valNar = Date.now(); valSig = sig;      /* listan kommer där fingret nyss tryckte */
+  const h = document.createElement('h2'); h.textContent = valt ? 'Öppnar …' : 'Din tur att välja!'; h.setAttribute('role', 'status');
+  e.className = valt ? 'vantar' : '';
+  e.replaceChildren(h, ...n.kat.map((k, c) => {
+    const d = document.createElement('div'), b = document.createElement('b'), r = document.createElement('div'); b.textContent = k; r.className = 'rutor';
+    r.append(...n.varden.map((p, i) => { const v = c * 5 + i, x = document.createElement('button'), t = tagen(v); x.disabled = t; x.textContent = t ? '' : p; x.className = (String(p).length > 3 ? 'lang' : '') + (valt && valt.v === v ? ' vald' : ''); x.setAttribute('aria-label', t ? 'Tagen' : `${k} för ${p}`);
+      x.onclick = () => { if (valt || Date.now() - valNar < 600) return; hallVaken(); valt = { v, nar:Date.now(), forsta:false }; if (navigator.vibrate) navigator.vibrate(40); ritaVal(); valSkicka(); }; return x; }));
+    d.append(b, r); d.hidden = n.varden.every((p, i) => tagen(c * 5 + i)); return d;
+  }));
+}
+async function valSkicka(){
+  if (valt && Date.now() - valt.nar > 9000) ritaVal();
+  const n = valNu(), min = valt; if (!n || !min || (n.n ? !min.forsta : min.forsta && valNyckel === lage.nyckel)) return;
+  if (valNyckel === lage.nyckel && Date.now() - valSist < 1200) return;
+  const nyckel = valNyckel = lage.nyckel, forsta = !n.n; valSist = Date.now();
+  try { if (await tryckVal(forsta ? min.v >> 3 : min.v & 7, nyckel) && forsta) min.forsta = true; } catch(e) {}
+  if (valt === min && lage && lage.nyckel !== nyckel) valSkicka();
+}
+setInterval(valSkicka, 400);
+const tryckVal = async (s, nyckel) => (await (await fetch(`/knapp?k=${encodeURIComponent(K)}&s=${s}&nyckel=${encodeURIComponent(nyckel)}`, { method:'POST', cache:'no-store', signal:AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined })).json()).ok;
 async function tryck(){
   hallVaken();
   if (!kanTrycka() || tryckt === lage.fran) return;

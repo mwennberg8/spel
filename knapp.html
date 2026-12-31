@@ -15,7 +15,7 @@
    knappen. Med tv används tv/knapp.html, som tv-appen lämnar ut på hemnätet. */
 :root{
   --felt:#0f2a26; --felt-2:#16362f; --felt-3:#1f4a41; --line:#2c564c; --brass:#d9a845; --coral:#ec6a4c;
-  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --mork:#2b2014; --farg:#d9a845; --kort:#f6efdf; --kort-2:#7a6440;
+  --ink:#f3eddf; --muted:#a3bbb2; --good:#7fd18e; --mork:#2b2014; --farg:#d9a845; --s:1; --kort:#f6efdf; --kort-2:#7a6440;
   --f-display:'Bungee','Impact','Arial Black',system-ui,sans-serif; --f-body:'Figtree',system-ui,'Segoe UI',Roboto,sans-serif;
   color-scheme:dark;
 }
@@ -35,19 +35,19 @@ p{color:var(--muted)}
 .namn button{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;background:var(--felt-2);border:2px solid var(--line);border-radius:14px;font-weight:800;font-size:21px;text-align:left;overflow-wrap:anywhere}
 .namn button::before{content:'';flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--farg)}
 #spel{flex:1;display:flex;flex-direction:column;gap:14px}
-#kort{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;background:var(--kort);color:var(--mork);border-radius:18px;padding:16px;overflow-wrap:anywhere}
-#kort p{color:var(--kort-2)}
+#kort{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(12px*var(--s));background:var(--kort);color:var(--mork);border-radius:18px;padding:calc(16px*var(--s)) 16px;overflow-wrap:anywhere}
+#kort p{color:var(--kort-2)} #kort>p:not([class]),#kort .fakta{font-size:max(13px,18px*var(--s))}
 .meta{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:15px;color:var(--kort-2)}
 .meta span:last-child{white-space:nowrap}
-.fraga{font-weight:800;font-size:24px;line-height:1.22;text-wrap:balance}
-.fraga.lang{font-size:20px}
-.stor{font-family:var(--f-display);font-size:28px;line-height:1.12}
+.fraga{font-weight:800;font-size:calc(24px*var(--s));line-height:1.22;text-wrap:balance}
+.fraga.lang{font-size:max(14px,20px*var(--s))}
+.stor{font-family:var(--f-display);font-size:max(18px,28px*var(--s));line-height:1.12}
 .bild{display:flex;justify-content:center}
-.bild canvas{max-width:100%;max-height:34vh;border-radius:12px;display:block}
+.bild canvas{max-width:100%;max-height:calc(34vh*var(--s));border-radius:12px;display:block}
 .spar{height:8px;border-radius:4px;background:#e2d6bb;overflow:hidden}
 .spar i{display:block;height:100%;background:var(--brass)}
 .spar i.lite{background:var(--coral)}
-#knapp{flex:0 0 auto;width:100%;min-height:max(150px,27vh);border-radius:26px;background:var(--felt-2);border:5px solid var(--line);color:var(--muted);font-family:var(--f-display);font-size:clamp(28px,10vw,46px);line-height:1.05;padding:12px;
+#knapp{flex:0 0 auto;width:100%;min-height:calc(max(150px,27vh)*var(--s));border-radius:26px;background:var(--felt-2);border:5px solid var(--line);color:var(--muted);font-family:var(--f-display);font-size:calc(clamp(28px,10vw,46px)*var(--s));line-height:1.05;padding:12px;
   touch-action:none;overflow-wrap:anywhere}
 .oppen #knapp{background:var(--farg);border-color:#fff6e6;color:var(--mork);box-shadow:0 12px 0 rgba(0,0,0,.45)}
 .oppen #knapp:active,.tryckt #knapp{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
@@ -55,32 +55,41 @@ p{color:var(--muted)}
 .forst #knapp{background:var(--good);border-color:#fff6e6;color:var(--mork)}
 .valjer #knapp{background:var(--felt-3);border-color:var(--farg);color:var(--ink)}
 .sparr #knapp{border-color:var(--coral);color:var(--coral)}
-#under{font-size:17px;min-height:46px;color:var(--ink);font-weight:600;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+#under{font-size:max(14px,17px*var(--s));min-height:calc(46px*var(--s));color:var(--ink);font-weight:600;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 #dom{width:100%;display:grid;gap:12px}
-#dom button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
-#dom #visa.saker{background:var(--coral);font-size:21px}
-#dom small{display:block;font-size:18px;margin-top:4px}
+#dom button{width:100%;min-height:calc(76px*var(--s));border-radius:20px;font-family:var(--f-display);font-size:calc(26px*var(--s));line-height:1.1;padding:10px;background:var(--brass);color:var(--mork)}
+#dom #visa.saker{background:var(--coral);font-size:calc(21px*var(--s))}
+#dom small{display:block;font-size:calc(18px*var(--s));margin-top:2px}
 #dom button:disabled{opacity:.55}
 #dom .rad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
-.forst #knapp{min-height:96px;font-size:clamp(24px,8vw,36px)}
+.forst #knapp{min-height:calc(96px*var(--s));font-size:calc(clamp(24px,8vw,36px)*var(--s))}
+/* När svaret visas finns inget att trycka på: då får kortet platsen. */
+.lugn #knapp{min-height:54px;font-size:22px;border-width:3px;border-radius:18px} .lugn #under:empty{display:none} .lugn #under{min-height:0}
 /* Rätt/fel-vyn: knapparna ligger fast längst ner på skärmen och allt ovanför är tätare, så att man slipper rulla. */
 .dom #dom{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--felt)} #spel.dom{gap:10px} .dom #under{min-height:0;font-size:18px}
-.narm{width:100%;display:grid;gap:12px} .narm form{display:grid;gap:12px}
+.narm{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px} .narm form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .narm .rad{display:flex;align-items:center;gap:10px;justify-content:center} .narm input{flex:1 1 120px;min-width:0;max-width:260px;min-height:68px;font:800 32px var(--f-body);text-align:center;border-radius:16px;border:3px solid var(--brass);background:#fff;color:var(--mork);padding:4px 10px}
-.narm .rad span{font-weight:800;font-size:20px} .narm button{width:100%;min-height:76px;border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
+.narm .rad span{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.15;font-weight:800;font-size:18px} .narm button{width:100%;min-height:calc(76px*var(--s));border-radius:20px;font-family:var(--f-display);font-size:26px;background:var(--brass);color:var(--mork)} .narm button:disabled{opacity:.5}
 .narm p{text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere} .narm .mitt{font-family:var(--f-display);font-size:30px;font-weight:400}
-.narmlista{list-style:none;padding:0;display:grid;gap:6px;font-size:17px;font-weight:600} .narmlista li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:#ece2ca} .narmlista .vann{background:#bfe6c3;font-weight:800} .narmlista em{font-style:normal;white-space:nowrap;background:#256b36;color:#fff;border-radius:7px;padding:1px 7px;margin-left:4px}
-#arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1.1;text-align:center;min-height:52px} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:52px;color:var(--muted)}
-.kartres{position:relative;width:100%;height:min(44vh,90vw)} .kartres canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
-#kartval{position:relative;height:min(50vh,104vw);height:min(50dvh,104vw);min-height:200px} .medkarta .narm form{gap:8px} .medkarta .narm button#narmskicka{min-height:62px} .medkarta.medfoto #kartval{height:min(34vh,90vw);height:min(34dvh,90vw)} .medkarta .bild canvas{max-height:15vh}
-@media (max-height:620px){ #kartval{height:37vh;height:37dvh} .medkarta.medfoto #kartval{height:30vh;height:30dvh;min-height:150px} .medkarta .bild canvas{max-height:12vh} .medkarta .narm button#narmskicka{min-height:54px;font-size:22px} }
+.narmlista{list-style:none;padding:0;display:grid;gap:calc(6px*var(--s));font-size:max(13px,17px*var(--s));font-weight:600} .trangt .narmlista.manga{grid-template-columns:1fr 1fr;font-size:12px} .narmlista li{display:flex;justify-content:space-between;gap:8px;padding:calc(6px*var(--s)) 8px;border-radius:10px;background:#ece2ca} .narmlista .vann{background:#bfe6c3;font-weight:800} .narmlista em{font-style:normal;white-space:nowrap;background:#256b36;color:#fff;border-radius:7px;padding:1px 7px;margin-left:4px}
+#arval{display:grid;gap:8px} #arstort{font-family:var(--f-display);font-weight:400;font-size:calc(46px*var(--s));line-height:1.1;text-align:center;min-height:calc(52px*var(--s))} #arstort.tom{font-family:var(--f-body);font-weight:600;font-size:22px;line-height:calc(52px*var(--s));color:var(--muted)}
+.kartres{position:relative;width:100%;height:calc(min(44vh,90vw)*var(--s))} .kartres canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+#kartval{position:relative;height:calc(min(50vh,104vw)*var(--s));height:calc(min(50dvh,104vw)*var(--s));min-height:130px} .medkarta .narm form{gap:8px} .medkarta .narm button#narmskicka{min-height:calc(62px*var(--s))} .medkarta.medfoto #kartval{height:calc(min(34vh,90vw)*var(--s));height:calc(min(34dvh,90vw)*var(--s))} .medkarta .bild canvas{max-height:15vh}
+@media (max-height:620px){ #kartval{height:calc(37vh*var(--s));height:calc(37dvh*var(--s))} .medkarta.medfoto #kartval{height:calc(30vh*var(--s));height:calc(30dvh*var(--s))} .medkarta .bild canvas{max-height:12vh} .medkarta .narm button#narmskicka{min-height:calc(54px*var(--s));font-size:22px} }
 .arrad{display:flex;align-items:center;gap:10px} .narm .arrad button{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;background:var(--felt-3);color:var(--ink);font-size:30px;line-height:1;touch-action:manipulation}
 .narm .arrad input{flex:1;min-width:0;max-width:none;min-height:52px;padding:0;border:0;background:none;accent-color:var(--brass);-webkit-appearance:none;appearance:none}
 #arlinje::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--brass) 0 2px,var(--line) 2px 10%)} #arlinje::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
 #arlinje::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6} #arlinje::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--brass);border:4px solid #fff6e6}
 .arskala{display:flex;justify-content:space-between;padding:0 62px;font-weight:800;font-size:16px;color:var(--muted)} .arskala i{font-style:normal}
+/* Den som väljer ruta får spelplanen här: en rad per kategori, och bara de rutor som är kvar går att trycka på. */
+#spel.medval:not([hidden]){display:flex} .medval #kort,.medval #under{display:none} #valsvar{color:var(--ink);font-weight:600;font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#val{width:100%;display:grid;gap:calc(9px*var(--s));order:-1;text-align:left} #val h2{font-family:var(--f-display);font-weight:400;font-size:calc(24px*var(--s));line-height:1.1;color:var(--ink);text-align:center;min-height:calc(27px*var(--s))}
+#val b{display:block;font-weight:800;font-size:max(13px,16px*var(--s));line-height:1.2;margin-bottom:calc(4px*var(--s));overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #val .rutor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#val button{min-height:calc(48px*var(--s));padding:0;border-radius:10px;background:#f1e4c3;color:var(--mork);font-family:var(--f-display);font-size:18px;box-shadow:0 3px 0 #b89c62;touch-action:manipulation} #val button.lang{font-size:15px}
+#val button:disabled{background:transparent;box-shadow:none;border:1.5px dashed var(--line);cursor:default} #val button.vald,#val button.vald:disabled{background:var(--brass);border:0} #val.vantar button:not(.vald):not(:disabled){opacity:.45}
 [hidden]{display:none!important}
+.trangt .fakta,.trangt #fakta{display:none}
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none} #spel:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr auto} #kort{grid-row:1/3} #knapp{min-height:0} #kort{grid-row:1/4}
   .bild canvas{max-height:46vh}
@@ -92,7 +101,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="kort" aria-live="polite"></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="kort" aria-live="polite"></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="val" hidden></div><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <script src="nat.js"></script>
 <script src="tv/bild.js"></script>
@@ -209,15 +218,15 @@ function ritaKort(){
   const k = $('kort'), f = lage.fraga, r = lage.res, ut = [];
   if (jagSvarar() && lage.egen && lage.svar) {
     ut.push(el('p', '', 'Svaret syns bara på din telefon'), el('p', 'fraga lang', f ? f.q : ''), el('p', 'stor', lage.svar.a)); ut[2].style.color = 'var(--mork)';
-    if (lage.svar.fakta) ut.push(el('p', '', lage.svar.fakta));
+    if (lage.svar.fakta) ut.push(el('p', 'fakta', lage.svar.fakta));
   } else if (r) {
     ut.push(el('p', '', r.rubrik)); if (r.q) ut.push(el('p', 'fraga lang', r.q));
-    if (bildUrl(r.bild)) ut.push(bildEl());
+    if (bildUrl(r.bild) && !r.karta) ut.push(bildEl());
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
     if (r.karta && lage.narmlista && lage.narmlista.length) { const d = el('div', 'kartres'), c = el('canvas'); d.append(c); ut.push(d); const x = { plats:r.karta.plats, namn:r.karta.namn, nalar:lage.narmlista.map(y => ({ n:y.n, v:y.t, i:y.i, km:y.km })) }; requestAnimationFrame(() => Karta.resultat(c, x)); }
-    if (lage.narmlista) { const l = el('ol', 'narmlista'); lage.narmlista.forEach(x => { const li = el('li', x.vann ? 'vann' : ''); const s = el('span', '', x.n); if (x.p) s.append(' ', el('em', '', '+' + x.p)); li.append(s, el('b', '', x.v)); l.append(li); }); ut.push(l); }
-    if (r.fakta) ut.push(el('p', '', r.fakta));
-    if (r.foto) { const s = el('p', '', (/^(C|$)/.test(r.lic || '') ? 'Foto: ' : 'Bild: ') + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }
+    if (lage.narmlista) { const l = el('ol', 'narmlista' + (lage.narmlista.length > 4 ? ' manga' : '')); lage.narmlista.forEach(x => { const li = el('li', x.vann ? 'vann' : ''); const s = el('span', '', x.n); if (x.p) s.append(' ', el('em', '', '+' + x.p)); li.append(s, el('b', '', x.v)); l.append(li); }); ut.push(l); }
+    if (r.fakta) ut.push(el('p', 'fakta', r.fakta));
+    if (r.foto && !r.karta) { const s = el('p', '', (/^(C|$)/.test(r.lic || '') ? 'Foto: ' : 'Bild: ') + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }
   } else if (f) {
     const m = el('div', 'meta'); m.append(el('span', '', f.kat), el('span', 'poang', (f.dubbel ? 'Dubbel · ' : '') + f.poang + ' poäng')); ut.push(m);
     if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
@@ -226,7 +235,7 @@ function ritaKort(){
     if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
     if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
   } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());
-  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.vy === 'katval' ? 'Välj kategorier tillsammans' : lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : lage.vy === 'katval' ? el('p', '', 'Listan finns på paddan som styr spelet.') : stallning());
+  else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.vy === 'katval' ? 'Välj kategorier tillsammans' : jag && lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : lage.vy === 'katval' ? el('p', '', 'Listan finns på paddan som styr spelet.') : stallning());
   k.replaceChildren(...ut); mala();
 }
 function bildEl(){ const d = el('div', 'bild'), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
@@ -250,7 +259,7 @@ function mala(){
 }
 Bild.narKlar(mala);
 let tand = false;
-const arTand = () => !!(lage && lage.oppen && klocka.nu() >= lage.oppnar);
+const arTand = () => !!(lage && lage.oppen && !lage.valj && klocka.nu() >= lage.oppnar);
 function rita(){
   const med = !!(jag && lage);
   $('valj').hidden = med; $('spel').hidden = !med; $('byt').hidden = !med;
@@ -272,24 +281,24 @@ function rita(){
     : lage.forst === jag.i ? ['forst', lage.egen ? 'Rätt eller fel?' : (lage.ute || []).length ? 'Din tur!' : 'Du var först!', lage.egen ? '' : 'Säg svaret högt innan du visar det.']
     : sparr ? ['sparr', 'Spärrad', 'Du har redan svarat på den här frågan.']
     : iKo() >= 0 ? ['tryckt', `Du är ${iKo() + 2}:a`, `Det blir din tur om ${namn(iKo() ? lage.ko[iKo() - 1] : lage.forst)} svarar fel.`]
-    : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
+    : lage.oppen && !lage.valj && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
     : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
     : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
     : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : lage.valjer === jag.i ? ['valjer', 'Din tur att välja!', 'Säg vilken kategori och poäng du vill ha.']
     : ['', 'Vänta', lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga.' : lage.res ? '' : 'Knappen tänds när frågan kommer.'];
-  $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '');
+  $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '') + (lage.res && !lage.fraga ? ' lugn' : '');
   const farg = (lage.spelare[jag.i] || {}).farg; $('spel').style.setProperty('--farg', /^#[0-9a-f]{3,8}$/i.test(farg) ? farg : '#d9a845');
   $('knapp').textContent = l[1]; $('under').textContent = l[2];
   $('knapp').setAttribute('aria-disabled', l[0] !== 'oppen'); $('knapp').hidden = egen && kontakt === 'ok';
   if (egen && kontakt === 'ok') $('under').textContent = 'Svarade du rätt?';
-  ritaDom(); ritaNarm();
+  ritaDom(); ritaNarm(); ritaVal(); valSkicka(); passa();
 }
 /* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
    sig i kön under tiden. */
 const jagSvarar = () => !!(jag && lage && lage.forst === jag.i && (lage.oppen || lage.egen));
 const iKo = () => jag && lage && lage.forst != null ? (lage.ko || []).indexOf(jag.i) : -1;
-const sparrad = () => !!(jag && lage && (lage.ute || []).includes(jag.i));
-const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && !(lage.fraga && lage.fraga.narm) && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
+const sparrad = () => !!(jag && lage && !lage.valj && (lage.ute || []).includes(jag.i));
+const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && !(lage.fraga && lage.fraga.narm) && !lage.valj && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
 const vanta = ms => new Promise(f => setTimeout(f, ms));
 /* Skickar ett tryck så länge det gäller. Har läget bytt nyckel under tiden skickas det igen. */
 async function skicka(plats, galler, t){
@@ -331,6 +340,50 @@ for (const i of ['visa', 'ratt', 'fel']) $(i).onclick = () => valj(i);
 /* Knappen tänds på samma klockslag hos alla. */
 function slag(){ if (lage) { if (arTand() !== tand) rita(); if (lage.timer && lage.timer.run) mala(); } requestAnimationFrame(slag); }
 requestAnimationFrame(slag);
+/* Allt ska synas utan att rulla (Markus 2026-12-31). Ryms det inte krymper text, bilder och knappar tillsammans (--s),
+   och sist faller faktaraden bort (.trangt). Prova med tv/test/telefon.js. */
+const PASSA = [[1], [.92], [.85], [.78], [.72], [.85, 1], [.78, 1], [.7, 1], [.62, 1], [.55, 1]];
+let passar = 0;
+const forHog = () => document.documentElement.scrollHeight > innerHeight;
+function passa(krymp){
+  if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'range') return;      /* tangentbordet är framme */
+  const satt = i => { passar = i; document.body.style.setProperty('--s', PASSA[i][0]); document.body.classList.toggle('trangt', !!PASSA[i][1]); };
+  if (!krymp) satt(0);
+  while (passar < PASSA.length - 1 && forHog()) satt(passar + 1);
+}
+addEventListener('resize', () => passa());
+new ResizeObserver(() => { if (forHog()) passa(true); }).observe(document.querySelector('main'));      /* en bild har laddats */
+/* Välja ruta. Rutan är kategori × 5 + rad och skickas i två tryck, se valTryck() i spelets index.html. Det
+   andra skickas bara när spelet har fått mitt första. */
+let valt = null, valSig = '', valNar = 0, valNyckel = '', valSist = 0;      /* valt = { v, nar, forsta } */
+const valNu = () => kontakt === 'ok' && jag && lage && lage.valj && lage.valjer === jag.i ? lage.valj : null;
+function ritaVal(){
+  const n = valNu(), e = $('val'); e.hidden = !n; $('spel').classList.toggle('medval', !!n);
+  if (!n) { valt = null; valSig = ''; return; }
+  $('knapp').hidden = true; $('under').textContent = '';
+  const tagen = v => n.tagna.includes(Math.floor(v / 5) + '-' + v % 5); if (valt && (tagen(valt.v) || Date.now() - valt.nar > 9000)) valt = null;
+  const sig = JSON.stringify([n.kat, n.varden, n.tagna, valt && valt.v, lage.res && [lage.res.a, lage.res.rubrik]]); if (sig === valSig) return;
+  if (!valSig) valNar = Date.now(); valSig = sig;      /* listan kommer där fingret nyss tryckte */
+  const h = document.createElement('h2'); h.textContent = valt ? 'Öppnar …' : 'Din tur att välja!'; h.setAttribute('role', 'status');
+  e.className = valt ? 'vantar' : '';
+  e.replaceChildren(h, ...n.kat.map((k, c) => {
+    const d = document.createElement('div'), b = document.createElement('b'), r = document.createElement('div'); b.textContent = k; r.className = 'rutor';
+    r.append(...n.varden.map((p, i) => { const v = c * 5 + i, x = document.createElement('button'), t = tagen(v); x.disabled = t; x.textContent = t ? '' : p; x.className = (String(p).length > 3 ? 'lang' : '') + (valt && valt.v === v ? ' vald' : ''); x.setAttribute('aria-label', t ? 'Tagen' : `${k} för ${p}`);
+      x.onclick = () => { if (valt || Date.now() - valNar < 600) return; hallVaken(); valt = { v, nar:Date.now(), forsta:false }; if (navigator.vibrate) navigator.vibrate(40); ritaVal(); valSkicka(); }; return x; }));
+    d.append(b, r); d.hidden = n.varden.every((p, i) => tagen(c * 5 + i)); return d;
+  }));
+  if (lage.res) { const p = el('p', '', lage.res.q ? 'Svaret var: ' + lage.res.a : [lage.res.rubrik, lage.res.a].filter(Boolean).join(' ')); if (!lage.res.q) p.style.whiteSpace = 'normal'; p.id = 'valsvar'; e.append(p); }
+}
+async function valSkicka(){
+  if (valt && Date.now() - valt.nar > 9000) ritaVal();
+  const n = valNu(), min = valt; if (!n || !min || (n.n ? !min.forsta : min.forsta && valNyckel === lage.nyckel)) return;
+  if (valNyckel === lage.nyckel && Date.now() - valSist < 1200) return;
+  const nyckel = valNyckel = lage.nyckel, forsta = !n.n; valSist = Date.now();
+  try { if (await tryckVal(forsta ? min.v >> 3 : min.v & 7, nyckel) && forsta) min.forsta = true; } catch(e) {}
+  if (valt === min && lage && lage.nyckel !== nyckel) valSkicka();
+}
+setInterval(valSkicka, 400);
+const tryckVal = async (s, nyckel) => (await Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${s}&nyckel=${encodeURIComponent(nyckel)}&t=${klocka.nu()}`, { method:'POST' }, 4000)).ok;
 async function tryck(){
   const t = klocka.nu(); hallVaken();
   if (!kanTrycka() || lage.forst == null && !arTand() || tryckt === lage.fran) return;
@@ -360,7 +413,7 @@ async function lyssna(){
       const ny = j.n !== nr || kontakt !== 'ok' || !j.lage !== !lage;
       nr = j.n; kontakt = 'ok';
       if (ny) {
-        lage = j.lage; if (lage) lage.spelare = lage.spelare.filter(s => s.n);      /* utfyllnad under Närmast vinner */
+        lage = j.lage; if (lage) lage.spelare = lage.spelare.filter(s => s.n);      /* utfyllnad under Närmast vinner och när någon väljer ruta */
         hittaMig();
         if (lage) { (lage.forladda || []).forEach(f => { const u = bildUrl(f); if (u) { Bild.glom(u); Bild.hamta(u); } }); ritaKort(); }
         rita();
