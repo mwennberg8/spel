@@ -895,7 +895,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.38.1';
+const APP_VERSION = '2.38.2';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1300,7 +1300,7 @@ function katBilder(kat){
    telefon och den som är närmast får poängen, är flera lika nära får alla. Inga minuspoäng.
    Bara i Snabbast på knappen. Den som saknar telefon skriver här i spelet.
    S.open.narm = { id, q, a, enhet, fakta, svar:{spelare: tal}, ord:[spelare i svarsordning] }. */
-const NARMTID = 45, KARTTID = 15;      /* kartan hade 60 till 2.38.0, 15 är Markus val 2026-12-31 */
+const NARMTID = 45, KARTTID = 20;      /* kartan hade 60 till 2.38.0 och 15 till 2.38.2, 20 är Markus val 2026-12-31 */
 const NARMFRAGOR = (typeof NARMAST === 'undefined' ? [] : NARMAST).map(([kat, niva, q, a, enhet, fakta, hela]) => ({ id:'n-' + hash(norm(q)), kat, niva, q, a, enhet, fakta, hela }));
 /* Vilket år (2.25.0, Markus 2026-12-26) är samma sak med en tidslinje: typ 'ar'. Frågebankens egna
    "Vilket år …?" används också, med sitt vanliga id, så att de inte kommer en gång till. */
@@ -2331,11 +2331,7 @@ function natLageData(){
     /* Servern godtar bara platser som finns bland spelarna, och här är platsen en siffra 0–7. */
     while (ut.spelare.length < MAX_SPELARE) ut.spelare.push({ n:'', p:0, farg:'' });
   }
-  if (l.valj) {
-    /* Servern släpper bara fram tryck när oppen är sant. En telefon med en äldre sida ska inte trycka då, därav ute. */
-    Object.assign(ut, { valj:l.valj, oppen:true, ute:S.names.map((n, i) => i) });
-    while (ut.spelare.length < MAX_SPELARE) ut.spelare.push({ n:'', p:0, farg:'' });
-  }
+  if (l.rutor) ut.rutor = l.rutor;
   if (l.over) ut.text = l.over.text || l.over.fraga;
   if (l.vy === 'slut') { const max = Math.max(...S.scores); ut.text = 'Grattis ' + radaUpp(S.names.filter((n, i) => S.scores[i] === max)) + '!'; }
   let r = !o && l.vy === 'plan' ? NATRES : null;
@@ -2412,23 +2408,10 @@ function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; r
 /* Tv:ns fjärrkontroll. Telefonen håller en fråga öppen mot tv:n, som svarar när någon
    trycker. Varje tryck bär nyckeln för det läge som syntes på tv:n. Har spelet hunnit
    vidare stämmer den inte, och trycket kastas. */
-const tvNyckel = () => S.id + '-' + S.t + (S.open && S.open.narm && NARMNR ? '.' + NARMNR : !S.open && VALNR ? '.v' + VALNR : '');
-/* Välja ruta på sin egen telefon (2.38.0, Markus 2026-12-31): den som står på tur får kategorierna och
-   poängen på telefonen (l.valj). Servrarna för bara vidare en plats 0–7, så rutan (kategori × 5 + rad) skickas
-   i två tryck: först åttatalen, sedan resten. Nyckeln byts efter det första. */
-let VALLAS = null, VALNR = 0, valVakt = 0;
+const tvNyckel = () => S.id + '-' + S.t + (S.open && S.open.narm && NARMNR ? '.' + NARMNR : '');
+/* Den som står på tur ser kategorierna och poängen som är kvar på sin telefon (l.rutor), men väljer inte där:
+   rutan öppnas på spelet, eller med tv:ns fjärrkontroll (2.38.2, Markus 2026-12-31). */
 const kanValja = () => S.screen === 'board' && snabbt() && !S.open && !roundDone() && !KATVAL && !SPELVAL && BYTKAT == null;
-function valSteg(las){
-  VALLAS = las; VALNR++; clearTimeout(valVakt);
-  if (las != null) valVakt = setTimeout(() => { if (VALLAS === las && !S.open) valSteg(null); }, 4000);
-  tvSkicka(); natSkicka();
-}
-function valTryck(t){
-  if (!kanValja() || t.nyckel !== tvNyckel() || !(t.s >= 0 && t.s < 8)) return;
-  if (VALLAS == null) return valSteg(t.s);
-  const v = VALLAS * 8 + t.s, c = Math.floor(v / 5), r = v % 5; valSteg(null);
-  if (v < 30 && !isUsed(c, r)) tvTryck({ act:'cell', c, r, nyckel:tvNyckel() });
-}
 /* Ett tryck på en knapp i Snabbast på knappen. Servrarna (tv-appen och minidatorn) kan bara säga
    vilken plats som trycktes och i vilket läge, så läget avgör vad det betyder:
    - ingen har tryckt: spelaren är först
@@ -2438,7 +2421,6 @@ function valTryck(t){
    före gäller därför ändå, så länge frågan är densamma. */
 function knappTryck(t){
   if (S.open && S.open.narm) return narmTryck(t);
-  if (!S.open) return valTryck(t);
   const o = S.open, pre = S.id + '-', tid = String(t.nyckel).startsWith(pre) ? +String(t.nyckel).slice(pre.length) : NaN;
   if (S.screen !== 'board' || !snabbt() || !o || o.phase !== 'q' || o.tvsvar || !(tid >= (o.fran || 0))) return;
   const nu = o.snabb != null && o.egen && tid >= o.egen ? (t.s === 0 || t.s === 1 ? { act:'dres', v:String(t.s), egen:'1' } : null)
@@ -2531,7 +2513,7 @@ function tvLageData(){
       l.vy = KATVAL ? 'katval' : 'plan';
       if (KATVAL) { l.katval = katvalLista().map(k => ({ t:k.t, v:k.vald, last:k.last, omg:k.omg })); l.katomg = S.game.rounds.length > 1 ? KATVAL.o + 1 : 0; }
       l.plan = { kat:curRound().cats.map(c => c.t), varden:[0,1,2,3,4].map(val), tagna:S.used[S.round], klar:roundDone(), sista:sistaRundan() };
-      if (kanValja()) l.valj = { kat:l.plan.kat, varden:l.plan.varden, tagna:l.plan.tagna, n:VALLAS == null ? 0 : 1 };
+      if (kanValja()) l.rutor = { kat:l.plan.kat, varden:l.plan.varden, tagna:l.plan.tagna };
       if (TVRES) l.res = TVRES;
     }
   } else l.vy = 'slut';
@@ -3395,7 +3377,7 @@ function tryck(el){
       TVRES = NATRES = null; KNAPPQR = false;
       const spec = specI(c, r);
       S.open = { c, r, fran:Date.now(), phase: isDbl(c,r) ? 'dbl' : spec && spec !== 'bild' && !arNarm(spec) ? 'over' : 'q' };
-      NARMLAS = null; NARMNR = 0; VALLAS = null; VALNR = 0; clearTimeout(valVakt);
+      NARMLAS = null; NARMNR = 0;
       if (arNarm(spec)) S.open.narm = nyNarm(curRound().cats[c].t, r, spec);
       if (S.open.phase === 'over') S.open.over = nyOver(spec);
       if (spec === 'bild') S.open.bild = tagBild(false, curRound().cats[c].t);

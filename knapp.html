@@ -86,8 +86,8 @@ p{color:var(--muted)}
 #spel.medval:not([hidden]){display:flex} .medval #kort,.medval #under{display:none} #valsvar{color:var(--ink);font-weight:600;font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #val{width:100%;display:grid;gap:calc(9px*var(--s));order:-1;text-align:left} #val h2{font-family:var(--f-display);font-weight:400;font-size:calc(24px*var(--s));line-height:1.1;color:var(--ink);text-align:center;min-height:calc(27px*var(--s))}
 #val b{display:block;font-weight:800;font-size:max(13px,16px*var(--s));line-height:1.2;margin-bottom:calc(4px*var(--s));overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #val .rutor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#val button{min-height:calc(48px*var(--s));padding:0;border-radius:10px;background:#f1e4c3;color:var(--mork);font-family:var(--f-display);font-size:18px;box-shadow:0 3px 0 #b89c62;touch-action:manipulation} #val button.lang{font-size:15px}
-#val button:disabled{background:transparent;box-shadow:none;border:1.5px dashed var(--line);cursor:default} #val button.vald,#val button.vald:disabled{background:var(--brass);border:0} #val.vantar button:not(.vald):not(:disabled){opacity:.45}
+#val span{display:grid;place-items:center;min-height:calc(46px*var(--s));border-radius:10px;border:1.5px solid var(--line);background:var(--felt-2);color:var(--farg);font-family:var(--f-display);font-size:18px} #val span.lang{font-size:15px}
+#val span.tagen{background:none;border-style:dashed;opacity:.5} #val .sag{color:var(--ink);font-weight:600;font-size:15px;text-align:center;margin:0}
 [hidden]{display:none!important}
 .trangt .fakta,.trangt #fakta{display:none}
 @media (orientation:landscape) and (max-height:520px){
@@ -259,7 +259,7 @@ function mala(){
 }
 Bild.narKlar(mala);
 let tand = false;
-const arTand = () => !!(lage && lage.oppen && !lage.valj && klocka.nu() >= lage.oppnar);
+const arTand = () => !!(lage && lage.oppen && klocka.nu() >= lage.oppnar);
 function rita(){
   const med = !!(jag && lage);
   $('valj').hidden = med; $('spel').hidden = !med; $('byt').hidden = !med;
@@ -281,7 +281,7 @@ function rita(){
     : lage.forst === jag.i ? ['forst', lage.egen ? 'Rätt eller fel?' : (lage.ute || []).length ? 'Din tur!' : 'Du var först!', lage.egen ? '' : 'Säg svaret högt innan du visar det.']
     : sparr ? ['sparr', 'Spärrad', 'Du har redan svarat på den här frågan.']
     : iKo() >= 0 ? ['tryckt', `Du är ${iKo() + 2}:a`, `Det blir din tur om ${namn(iKo() ? lage.ko[iKo() - 1] : lage.forst)} svarar fel.`]
-    : lage.oppen && !lage.valj && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
+    : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
     : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
     : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
     : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : lage.valjer === jag.i ? ['valjer', 'Din tur att välja!', 'Säg vilken kategori och poäng du vill ha.']
@@ -291,14 +291,14 @@ function rita(){
   $('knapp').textContent = l[1]; $('under').textContent = l[2];
   $('knapp').setAttribute('aria-disabled', l[0] !== 'oppen'); $('knapp').hidden = egen && kontakt === 'ok';
   if (egen && kontakt === 'ok') $('under').textContent = 'Svarade du rätt?';
-  ritaDom(); ritaNarm(); ritaVal(); valSkicka(); passa();
+  ritaDom(); ritaNarm(); ritaVal(); passa();
 }
 /* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
    sig i kön under tiden. */
 const jagSvarar = () => !!(jag && lage && lage.forst === jag.i && (lage.oppen || lage.egen));
 const iKo = () => jag && lage && lage.forst != null ? (lage.ko || []).indexOf(jag.i) : -1;
-const sparrad = () => !!(jag && lage && !lage.valj && (lage.ute || []).includes(jag.i));
-const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && !(lage.fraga && lage.fraga.narm) && !lage.valj && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
+const sparrad = () => !!(jag && lage && (lage.ute || []).includes(jag.i));
+const kanTrycka = () => !!(kontakt === 'ok' && jag && lage && !(lage.fraga && lage.fraga.narm) && lage.oppen && !lage.egen && lage.forst !== jag.i && iKo() < 0 && !sparrad());
 const vanta = ms => new Promise(f => setTimeout(f, ms));
 /* Skickar ett tryck så länge det gäller. Har läget bytt nyckel under tiden skickas det igen. */
 async function skicka(plats, galler, t){
@@ -353,37 +353,22 @@ function passa(krymp){
 }
 addEventListener('resize', () => passa());
 new ResizeObserver(() => { if (forHog()) passa(true); }).observe(document.querySelector('main'));      /* en bild har laddats */
-/* Välja ruta. Rutan är kategori × 5 + rad och skickas i två tryck, se valTryck() i spelets index.html. Det
-   andra skickas bara när spelet har fått mitt första. */
-let valt = null, valSig = '', valNar = 0, valNyckel = '', valSist = 0;      /* valt = { v, nar, forsta } */
-const valNu = () => kontakt === 'ok' && jag && lage && lage.valj && lage.valjer === jag.i ? lage.valj : null;
+/* Rutorna som är kvar, bara att titta på. Den som står på tur säger vad det blir, och rutan öppnas på spelet. */
+let valSig = '';
+const valNu = () => kontakt === 'ok' && jag && lage && lage.rutor && lage.valjer === jag.i ? lage.rutor : null;
 function ritaVal(){
   const n = valNu(), e = $('val'); e.hidden = !n; $('spel').classList.toggle('medval', !!n);
-  if (!n) { valt = null; valSig = ''; return; }
+  if (!n) { valSig = ''; return; }
   $('knapp').hidden = true; $('under').textContent = '';
-  const tagen = v => n.tagna.includes(Math.floor(v / 5) + '-' + v % 5); if (valt && (tagen(valt.v) || Date.now() - valt.nar > 9000)) valt = null;
-  const sig = JSON.stringify([n.kat, n.varden, n.tagna, valt && valt.v, lage.res && [lage.res.a, lage.res.rubrik]]); if (sig === valSig) return;
-  if (!valSig) valNar = Date.now(); valSig = sig;      /* listan kommer där fingret nyss tryckte */
-  const h = document.createElement('h2'); h.textContent = valt ? 'Öppnar …' : 'Din tur att välja!'; h.setAttribute('role', 'status');
-  e.className = valt ? 'vantar' : '';
-  e.replaceChildren(h, ...n.kat.map((k, c) => {
-    const d = document.createElement('div'), b = document.createElement('b'), r = document.createElement('div'); b.textContent = k; r.className = 'rutor';
-    r.append(...n.varden.map((p, i) => { const v = c * 5 + i, x = document.createElement('button'), t = tagen(v); x.disabled = t; x.textContent = t ? '' : p; x.className = (String(p).length > 3 ? 'lang' : '') + (valt && valt.v === v ? ' vald' : ''); x.setAttribute('aria-label', t ? 'Tagen' : `${k} för ${p}`);
-      x.onclick = () => { if (valt || Date.now() - valNar < 600) return; hallVaken(); valt = { v, nar:Date.now(), forsta:false }; if (navigator.vibrate) navigator.vibrate(40); ritaVal(); valSkicka(); }; return x; }));
-    d.append(b, r); d.hidden = n.varden.every((p, i) => tagen(c * 5 + i)); return d;
+  const sig = JSON.stringify([n.kat, n.varden, n.tagna, lage.res && [lage.res.a, lage.res.rubrik]]); if (sig === valSig) return; valSig = sig;
+  const ny = (typ, klass, text) => { const x = document.createElement(typ); x.className = klass; x.textContent = text; return x; }, tagen = (c, r) => n.tagna.includes(c + '-' + r);
+  const h = ny('h2', '', 'Din tur att välja!'); h.setAttribute('role', 'status');
+  e.replaceChildren(h, ny('p', 'sag', 'Säg vilken kategori och poäng du vill ha.'), ...n.kat.map((k, c) => {
+    const d = ny('div', '', ''), r = ny('div', 'rutor', ''); r.append(...n.varden.map((p, i) => ny('span', tagen(c, i) ? 'tagen' : String(p).length > 3 ? 'lang' : '', tagen(c, i) ? '' : p)));
+    d.append(ny('b', '', k), r); d.hidden = n.varden.every((p, i) => tagen(c, i)); return d;
   }));
   if (lage.res) { const p = el('p', '', lage.res.q ? 'Svaret var: ' + lage.res.a : [lage.res.rubrik, lage.res.a].filter(Boolean).join(' ')); if (!lage.res.q) p.style.whiteSpace = 'normal'; p.id = 'valsvar'; e.append(p); }
 }
-async function valSkicka(){
-  if (valt && Date.now() - valt.nar > 9000) ritaVal();
-  const n = valNu(), min = valt; if (!n || !min || (n.n ? !min.forsta : min.forsta && valNyckel === lage.nyckel)) return;
-  if (valNyckel === lage.nyckel && Date.now() - valSist < 1200) return;
-  const nyckel = valNyckel = lage.nyckel, forsta = !n.n; valSist = Date.now();
-  try { if (await tryckVal(forsta ? min.v >> 3 : min.v & 7, nyckel) && forsta) min.forsta = true; } catch(e) {}
-  if (valt === min && lage && lage.nyckel !== nyckel) valSkicka();
-}
-setInterval(valSkicka, 400);
-const tryckVal = async (s, nyckel) => (await Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${s}&nyckel=${encodeURIComponent(nyckel)}&t=${klocka.nu()}`, { method:'POST' }, 4000)).ok;
 async function tryck(){
   const t = klocka.nu(); hallVaken();
   if (!kanTrycka() || lage.forst == null && !arTand() || tryckt === lage.fran) return;
