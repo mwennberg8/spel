@@ -349,6 +349,7 @@ main{display:flex;flex-direction:column;gap:20px;min-width:0}
   .plan .tools{flex-wrap:nowrap;min-width:0} .plan .undo .tx{max-width:16vw}
   .plan .foot{display:none} .overlay:not(.medknapp){padding-block:8px}
   .qcard:not(.domvy):has(.bildram){padding-block:20px;gap:12px} .qcard:not(.domvy) .bildram canvas{max-height:clamp(120px,100vh - 410px,44vh)}
+  .qcard:not(.domvy):has(.bildram) .qtext{font-size:clamp(18px,min(3vw,3.6vh),30px)}
   .plan main{flex:1 1 0;min-height:0;display:grid;gap:10px 12px;align-content:start;grid-template-columns:minmax(0,1fr) auto;
     grid-template-rows:auto minmax(min-content,calc((min(100vw,1120px) - 82px)*.625 + 80px))}
   .plan main>*{grid-column:1/-1;min-width:0}
@@ -2016,8 +2017,29 @@ function tick(now){
   /* Tv:n räknar ned själv, så här tickar det bara utan tv. */
   if (!tvLage() && T.left > 0 && forr !== Math.ceil(T.left) && T.left <= 5) ljud('tick');
   paintTimer();
-  if (T.left <= 0) { T.run = false; foljKlipp(); if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); narmTidSlut(); return; }
+  if (T.left <= 0) { T.run = false; foljKlipp(); if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); narmTidSlut(); svarstidSlut(); return; }
   T.raf = requestAnimationFrame(tick);
+}
+/* Svarstiden är ute i Snabbast på knappen: turen går till nästa som har tryckt (Markus 2026-12-31). Inget avdrag, för
+   inget svar är inte ett fel svar. Den som just tryckt på Visa svaret hinner fram, och har den som styr visat svaret för att döma
+   är det Rätt eller Fel som gäller. */
+function svarstidSlut(){
+  const o = S.open, i = o && o.snabb, fran = o && o.sfran; if (!snabbt() || !o || o.narm || i == null) return;
+  setTimeout(() => {
+    if (S.open !== o || o.phase !== 'q' || o.snabb !== i || o.sfran !== fran || o.egen || o.tvsvar || o.settFor === i || T.left > 0) return;
+    snap(`Tiden gick ut för ${S.names[i]}`); toast(`Tiden gick ut för ${S.names[i]}`); nastaIKon(o, i); commit();
+  }, 1200);
+}
+/* Spelare i får inte svara mer på frågan. Den som tryckte näst snabbast får chansen, med ny svarstid och samma poäng.
+   Är kön tom öppnas knapparna igen för de andra, och bilden fortsätter där den stannade. */
+function nastaIKon(o, i){
+  o.sparr = (o.sparr || []).concat(i);
+  const mig = knappViaTv() && o.sett ? minSpelare() : -1;      /* den som styr har sett svaret */
+  delete o.egen; delete o.settFor; o.ko = (o.ko || []).filter(x => x !== mig && !o.sparr.includes(x));
+  if (o.tvsvar || S.names.every((n, x) => x === mig || o.sparr.includes(x))) { ingenKunde(); return; }
+  o.phase = 'q'; ljud('fel');
+  if (o.ko.length) { o.snabb = o.ko.shift(); o.sfran = Date.now(); return; }
+  o.snabb = null; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
 }
 function paintTimer(){
   malaBild();
@@ -2419,7 +2441,7 @@ function knappTryck(t){
   VIEW = null; BYTKAT = null; KATVAL = SPELVAL = null; tryck({ dataset:Object.assign({ tv:'1' }, nu) });
 }
 /* Ny fråga i rutan: ingen har tryckt än, och äldre tryck gäller inte. */
-function nollaTryck(o){ ['av', 'snabb', 'sparr', 'ko', 'egen', 'at', 'sfran'].forEach(k => delete o[k]); o.fran = Date.now(); }
+function nollaTryck(o){ ['av', 'snabb', 'sparr', 'ko', 'egen', 'at', 'sfran', 'settFor'].forEach(k => delete o[k]); o.fran = Date.now(); }
 /* Den som svarar har spelet på sin telefon och visar och dömer svaret där. */
 function domerSjalv(o){
   const i = o.snabb; if (i == null || (o.at || []).includes(i)) return false;
@@ -2607,7 +2629,7 @@ function setupHTML(){
         : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</p>` : ''}
     ${minvalHTML()}${natHTML()}
     ${VISAREGLER ? `<ul class="rules">
-      ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig.</li>
+      ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig. Går tiden ut är det nästa som har tryckt som får svara, utan minuspoäng för den som inte hann.</li>
       ${tvLage() || natVill() ? `<li>Säg svaret högt och tryck sedan <b>Visa svaret</b> på din telefon. Det syns bara där. Tryck Rätt eller Fel.</li>
       <li>${felText()} och spärrar knappen för den frågan. Den som tryckte näst snabbast får svara i stället. Har ingen mer tryckt tänds knapparna igen.</li>` : `<li>${felText()} och spärrar knappen för den frågan. De andra får trycka igen.</li>`}
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
@@ -3427,7 +3449,7 @@ function tryck(el){
       if (snabbt() && S.open.snabb != null && !el.dataset.tv && !bekraftad('reveal')) return;
       snap('Visa svaret'); frysBild(S.open);
       /* Med tv på syns svaret bara här, och klockan på tv:n går vidare. */
-      if (tvLage()) S.open.sett = true; else S.open.phase = 'a';
+      if (tvLage()) { S.open.sett = true; S.open.settFor = S.open.snabb; } else S.open.phase = 'a';
       break;
     /* Bara från tv:ns fjärrkontroll: svaret visas för alla på tv:n. */
     case 'tvsvar': snap('Visa svaret på tv:n'); frysBild(S.open); S.open.tvsvar = S.open.sett = true; break;
@@ -3441,15 +3463,7 @@ function tryck(el){
       S.rf[vem][ratt ? 0 : 1]++;
       const rop = ropa(fore, vem, ratt);
       if (snabbt() && !ratt) {
-        o.sparr = (o.sparr || []).concat(vem);
-        const mig = knappViaTv() && o.sett ? minSpelare() : -1;      /* den som styr har sett svaret */
-        delete o.egen; o.ko = (o.ko || []).filter(i => i !== mig && !o.sparr.includes(i));
-        if (o.tvsvar || S.names.every((n, i) => i === mig || o.sparr.includes(i))) { ingenKunde(); break; }
-        /* Den som tryckte näst snabbast får chansen, med ny svarstid och samma poäng. */
-        if (o.ko.length) { o.snabb = o.ko.shift(); o.sfran = Date.now(); o.phase = 'q'; ljud('fel'); break; }
-        /* Knapparna öppnas igen för de andra, och bilden fortsätter där den stannade. */
-        o.snabb = null; o.phase = 'q'; if (o.bild) { delete o.bild.poang; delete o.bild.left; }
-        ljud('fel'); break;
+        nastaIKon(o, vem); break;
       }
       markeraOppen(o);
       /* Fel och stöld påslagen: nästa runt bordet får chansen innan frågan stängs.
