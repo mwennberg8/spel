@@ -1299,7 +1299,7 @@ function katBilder(kat){
    telefon och den som är närmast får poängen, är flera lika nära får alla. Inga minuspoäng.
    Bara i Snabbast på knappen. Den som saknar telefon skriver här i spelet.
    S.open.narm = { id, q, a, enhet, fakta, svar:{spelare: tal}, ord:[spelare i svarsordning] }. */
-const NARMTID = 45, KARTTID = 35;      /* kartan 60 till 2.38.0, för långt (Markus 2026-12-31) */
+const NARMTID = 45, KARTTID = 15;      /* kartan hade 60 till 2.38.0, 15 är Markus val 2026-12-31 */
 const NARMFRAGOR = (typeof NARMAST === 'undefined' ? [] : NARMAST).map(([kat, niva, q, a, enhet, fakta, hela]) => ({ id:'n-' + hash(norm(q)), kat, niva, q, a, enhet, fakta, hela }));
 /* Vilket år (2.25.0, Markus 2026-12-26) är samma sak med en tidslinje: typ 'ar'. Frågebankens egna
    "Vilket år …?" används också, med sitt vanliga id, så att de inte kommer en gång till. */
