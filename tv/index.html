@@ -291,7 +291,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.37.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.38.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -693,9 +693,9 @@ let knappSkickat = '', medKnapp = [];
 function skickaKnappar(){
   if (!app || !app.knappar) return;
   const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen), narm = q && q.narm ? Object.assign({}, q.narm, q.narm.typ === 'karta' ? { karta:new URL('karta.js', location.href).href } : null) : null;
-  const nyckel = oppen || egen || narm ? L.nyckel : '';
+  const valj = L && L.snabb && L.vy === 'plan' && L.valj || null, nyckel = oppen || egen || narm || valj ? L.nyckel : '';
   const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
-    start:L.vy === 'start', valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1,
+    start:L.vy === 'start', valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1, valj,
     fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL('bild/' + q.bild.fil, location.href).href : '' } : null });
   if (json === knappSkickat) return;
   knappSkickat = json; app.knappar(nyckel, json);

@@ -894,7 +894,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.37.0';
+const APP_VERSION = '2.38.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1146,7 +1146,7 @@ function buildGame(antal){
   let recycled = false;
   if (ospeladeTotalt() < nK * 5) {
     const barnId = new Set(allaBarn().map(f => f.id));
-    const behall = [...D.spelade].filter(id => id.startsWith('f-') || barnId.has(id));
+    const behall = [...D.spelade].filter(id => id.startsWith('f-') || barnId.has(id) || arMedia(id));
     D.spelade = new Set(behall); saveD(); recycled = true;
     enq('POST', '/nollstall', { vad:'spelade', behall });
   }
@@ -1299,7 +1299,7 @@ function katBilder(kat){
    telefon och den som är närmast får poängen, är flera lika nära får alla. Inga minuspoäng.
    Bara i Snabbast på knappen. Den som saknar telefon skriver här i spelet.
    S.open.narm = { id, q, a, enhet, fakta, svar:{spelare: tal}, ord:[spelare i svarsordning] }. */
-const NARMTID = 45, KARTTID = 60;
+const NARMTID = 45, KARTTID = 35;      /* kartan 60 till 2.38.0, för långt (Markus 2026-12-31) */
 const NARMFRAGOR = (typeof NARMAST === 'undefined' ? [] : NARMAST).map(([kat, niva, q, a, enhet, fakta, hela]) => ({ id:'n-' + hash(norm(q)), kat, niva, q, a, enhet, fakta, hela }));
 /* Vilket år (2.25.0, Markus 2026-12-26) är samma sak med en tidslinje: typ 'ar'. Frågebankens egna
    "Vilket år …?" används också, med sitt vanliga id, så att de inte kommer en gång till. */
@@ -1445,7 +1445,7 @@ function tagBild(barn, kat){
   Bild.glom(bildUrl(fil));
   return { fil, a, foto, sida, lic:lic || '', id:'p-' + fil, q:BILDFRAGA[typ] };
 }
-function markeraBild(b){ lsSet('fk-bilder', (lsGet('fk-bilder', []) || []).filter(x => x !== b.fil).concat(b.fil)); }
+function markeraBild(b){ lsSet('fk-bilder', (lsGet('fk-bilder', []) || []).filter(x => x !== b.fil).concat(b.fil)); minnsMedia(b.fil); }
 const bildPoang = o => o.bild.poang || Bild.poang(val(o.r), T.left, QSECS);
 /* Bilden och poängen stannar när någon svarar. */
 function frysBild(o){ if (o && o.bild && !o.bild.poang) { o.bild.poang = bildPoang(o); o.bild.left = T.left; } }
@@ -1505,7 +1505,23 @@ function markeraKlipp(id){ const s = settKlipp(); s.add(id); lsSet('fk-klipp', [
 /* Bilder, kartor, foton och klipp ligger i spelets filer och fylls inte på av Gemini. När högst en
    fjärdedel av en sort är ny säger startsidan till, så att Markus kan beställa fler (2026-12-25).
    fk-media minns allt som har visats, även sedan klippen eller frågebanken har börjat om. */
-function minnsMedia(id){ const m = lsGet('fk-media', []) || []; if (!m.includes(id)) lsSet('fk-media', m.concat(id)); }
+function minnsMedia(id){ const m = lsGet('fk-media', []) || []; if (!m.includes(id)) lsSet('fk-media', m.concat(id)); delaMedia([id]); }
+/* Bilder, klipp, kartnålar, Närmast vinner och Vilket år delas mellan enheterna (2.38.0): deras id ligger bland
+   de spelade frågorna i Homey. Förut mindes varje enhet sina egna, så plattan ställde om telefonens. */
+const arMedia = id => /^[nl]-|\.webp$/.test(id);
+function delaMedia(ids){
+  const nya = ids.filter(id => arMedia(id) && !D.spelade.has(id)); if (!nya.length) return;
+  nya.forEach(id => D.spelade.add(id)); saveD(); skickaMedia(nya);
+}
+/* För sig, så att de vanliga frågorna kommer fram även om Homey skulle neka de här. */
+const skickaMedia = ids => { for (let i = 0; i < ids.length; i += 200) enq('POST', '/spelade', { ids:ids.slice(i, i + 200) }); };
+const minaMedia = () => [...new Set([...(lsGet('fk-media', []) || []), ...(lsGet('fk-bilder', []) || []), ...(lsGet('fk-klipp', []) || []).map(i => 'l-' + i)])].filter(arMedia);
+/* Det som en annan enhet har visat räknas som visat här med, en gång per id: när klippen har börjat om här ska de inte spärras igen. */
+function larMedia(ids){
+  const m = lsGet('fk-media', []) || [], b = lsGet('fk-bilder', []) || [], har = new Set(m.concat(b)), nya = ids.filter(id => arMedia(id) && !har.has(id)); if (!nya.length) return;
+  lsSet('fk-media', m.concat(nya)); lsSet('fk-bilder', nya.filter(id => id.endsWith('.webp')).concat(b));
+  const k = settKlipp(); nya.filter(id => id.startsWith('l-')).forEach(id => { const x = KLIPPID[id.slice(2)]; if (x) k.add(x.id); }); lsSet('fk-klipp', [...k]);
+}
 const MEDIAMINST = 8;      /* mindre samlingar än så räknas inte, de är nästan alltid nära slut */
 function mediaSorter(){
   const r = regler(), ut = {}, lagg = (namn, id) => { (ut[namn] = ut[namn] || []).push(id); };
@@ -1731,6 +1747,17 @@ async function flush(){
     }
   } finally { flushing = false; }
 }
+/* Rutorna fylls när spelet skapas, och då kan enheten ha gamla uppgifter om vad som är spelat (Markus fick om frågor på
+   plattan 2026-12-31). Start gör om ett sådant spel, och kommer svaret från Homey först efter start byts de orörda rutorna. */
+function bytNylarda(nya){
+  if (S.screen !== 'board') return;
+  const kat = kategorier(), o = S.open, spelad = id => [id].concat(LIKGRUPP.get(id) || []).some(x => nya.has(x));
+  S.game.rounds.forEach((R, i) => { if (i < S.round) return; R.forEach((k, c) => k.q.forEach((x, r) => {
+    if (S.used[i].includes(c + '-' + r) || o && i === S.round && o.c === c && o.r === r || !spelad(x[2])) return;
+    const g = kat.find(y => norm(y.t) === norm(k.t)), f = g && valjFraga(g.fr, r + 1, idnISpelet()); if (f && !arSpelad(f.id)) k.q[r] = [f.q, f.a, f.id];
+  })); });
+  saveS();
+}
 async function pull(){
   if (!credOk()) { sattStatus('av'); return; }
   let d;
@@ -1739,9 +1766,11 @@ async function pull(){
   if (!d || typeof d !== 'object') return;
   const vantar = new Set(OUT.filter(o => o.p === '/resultat').map(o => o.b.id));
   const raderas = new Set(OUT.filter(o => o.p === '/resultat-bort').map(o => o.b.id));
-  const lokalaSpelade = [...D.spelade].filter(id => !(d.spelade || []).includes(id));
-  (d.spelade || []).forEach(id => D.spelade.add(id));
-  if (lokalaSpelade.length) enq('POST', '/spelade', { ids:lokalaSpelade });
+  minaMedia().forEach(id => D.spelade.add(id)); larMedia(d.spelade || []);
+  const iHomey = new Set(d.spelade || []), lokalaSpelade = [...D.spelade].filter(id => !iHomey.has(id)), nylarda = new Set([...iHomey].filter(id => !D.spelade.has(id)));
+  iHomey.forEach(id => D.spelade.add(id));
+  { const vanliga = lokalaSpelade.filter(id => !arMedia(id)); if (vanliga.length) enq('POST', '/spelade', { ids:vanliga }); }
+  skickaMedia(lokalaSpelade.filter(arMedia));
   const lokalaSlangda = [...D.slangda].filter(id => !(d.slangda || []).includes(id));
   (d.slangda || []).forEach(id => D.slangda.add(id));
   lokalaSlangda.forEach(id => enq('POST', '/slang', { id }));
@@ -1754,6 +1783,7 @@ async function pull(){
   D.resultat = (d.resultat || []).filter(r => !raderas.has(r.id)).concat(D.resultat.filter(r => vantar.has(r.id) && !serverRes.has(r.id)));
   if (Array.isArray(d.spelare) && d.spelare.length) D.spelare = d.spelare;
   saveD();
+  if (nylarda.size && !(d.spel && d.spel.id === S.id)) bytNylarda(nylarda);
   /* Ett spel som fortsatt på en annan enhet tas över. */
   if (d.spel && d.spel.v === 3 && (d.spelT || 0) > (S.t || 0)) { S = utanFinal(d.spel); saveS(); UNDO = []; lsSet('fk-angra', UNDO); toast('Spelet hämtades från Homey'); }
   else if (S.screen === 'setup' && D.spelare.length >= MIN_SPELARE && S.names.every(ararNamn)) { S.names = D.spelare.slice(0, MAX_SPELARE); const bn = barnNamn(); S.barn = S.names.map(n => alderAv(bn[norm(n)])); saveS(); }
@@ -2273,6 +2303,11 @@ function natLageData(){
     /* Servern godtar bara platser som finns bland spelarna, och här är platsen en siffra 0–7. */
     while (ut.spelare.length < MAX_SPELARE) ut.spelare.push({ n:'', p:0, farg:'' });
   }
+  if (l.valj) {
+    /* Servern släpper bara fram tryck när oppen är sant. En telefon med en äldre sida ska inte trycka då, därav ute. */
+    Object.assign(ut, { valj:l.valj, oppen:true, ute:S.names.map((n, i) => i) });
+    while (ut.spelare.length < MAX_SPELARE) ut.spelare.push({ n:'', p:0, farg:'' });
+  }
   if (l.over) ut.text = l.over.text || l.over.fraga;
   if (l.vy === 'slut') { const max = Math.max(...S.scores); ut.text = 'Grattis ' + radaUpp(S.names.filter((n, i) => S.scores[i] === max)) + '!'; }
   let r = !o && l.vy === 'plan' ? NATRES : null;
@@ -2349,7 +2384,23 @@ function tvPlan(){ clearTimeout(tvResTimer); if (!TVRES) return; TVRES = null; r
 /* Tv:ns fjärrkontroll. Telefonen håller en fråga öppen mot tv:n, som svarar när någon
    trycker. Varje tryck bär nyckeln för det läge som syntes på tv:n. Har spelet hunnit
    vidare stämmer den inte, och trycket kastas. */
-const tvNyckel = () => S.id + '-' + S.t + (S.open && S.open.narm && NARMNR ? '.' + NARMNR : '');
+const tvNyckel = () => S.id + '-' + S.t + (S.open && S.open.narm && NARMNR ? '.' + NARMNR : !S.open && VALNR ? '.v' + VALNR : '');
+/* Välja ruta på sin egen telefon (2.38.0, Markus 2026-12-31): den som står på tur får kategorierna och
+   poängen på telefonen (l.valj). Servrarna för bara vidare en plats 0–7, så rutan (kategori × 5 + rad) skickas
+   i två tryck: först åttatalen, sedan resten. Nyckeln byts efter det första. */
+let VALLAS = null, VALNR = 0, valVakt = 0;
+const kanValja = () => S.screen === 'board' && snabbt() && !S.open && !roundDone() && !KATVAL && !SPELVAL && BYTKAT == null;
+function valSteg(las){
+  VALLAS = las; VALNR++; clearTimeout(valVakt);
+  if (las != null) valVakt = setTimeout(() => { if (VALLAS === las && !S.open) valSteg(null); }, 4000);
+  tvSkicka(); natSkicka();
+}
+function valTryck(t){
+  if (!kanValja() || t.nyckel !== tvNyckel() || !(t.s >= 0 && t.s < 8)) return;
+  if (VALLAS == null) return valSteg(t.s);
+  const v = VALLAS * 8 + t.s, c = Math.floor(v / 5), r = v % 5; valSteg(null);
+  if (v < 30 && !isUsed(c, r)) tvTryck({ act:'cell', c, r, nyckel:tvNyckel() });
+}
 /* Ett tryck på en knapp i Snabbast på knappen. Servrarna (tv-appen och minidatorn) kan bara säga
    vilken plats som trycktes och i vilket läge, så läget avgör vad det betyder:
    - ingen har tryckt: spelaren är först
@@ -2359,6 +2410,7 @@ const tvNyckel = () => S.id + '-' + S.t + (S.open && S.open.narm && NARMNR ? '.'
    före gäller därför ändå, så länge frågan är densamma. */
 function knappTryck(t){
   if (S.open && S.open.narm) return narmTryck(t);
+  if (!S.open) return valTryck(t);
   const o = S.open, pre = S.id + '-', tid = String(t.nyckel).startsWith(pre) ? +String(t.nyckel).slice(pre.length) : NaN;
   if (S.screen !== 'board' || !snabbt() || !o || o.phase !== 'q' || o.tvsvar || !(tid >= (o.fran || 0))) return;
   const nu = o.snabb != null && o.egen && tid >= o.egen ? (t.s === 0 || t.s === 1 ? { act:'dres', v:String(t.s), egen:'1' } : null)
@@ -2451,6 +2503,7 @@ function tvLageData(){
       l.vy = KATVAL ? 'katval' : 'plan';
       if (KATVAL) { l.katval = katvalLista().map(k => ({ t:k.t, v:k.vald, last:k.last, omg:k.omg })); l.katomg = S.game.rounds.length > 1 ? KATVAL.o + 1 : 0; }
       l.plan = { kat:curRound().cats.map(c => c.t), varden:[0,1,2,3,4].map(val), tagna:S.used[S.round], klar:roundDone(), sista:sistaRundan() };
+      if (kanValja()) l.valj = { kat:l.plan.kat, varden:l.plan.varden, tagna:l.plan.tagna, n:VALLAS == null ? 0 : 1 };
       if (TVRES) l.res = TVRES;
     }
   } else l.vy = 'slut';
@@ -3287,6 +3340,7 @@ function tryck(el){
   switch (act) {
     case 'start': {
       snap('Starta spelet'); ORDNA = false;
+      if ([...idnISpelet()].some(arSpelad)) S.game = buildGame(S.game.rounds.length);
       lasNamn();
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
@@ -3313,7 +3367,7 @@ function tryck(el){
       TVRES = NATRES = null; KNAPPQR = false;
       const spec = specI(c, r);
       S.open = { c, r, fran:Date.now(), phase: isDbl(c,r) ? 'dbl' : spec && spec !== 'bild' && !arNarm(spec) ? 'over' : 'q' };
-      NARMLAS = null; NARMNR = 0;
+      NARMLAS = null; NARMNR = 0; VALLAS = null; VALNR = 0; clearTimeout(valVakt);
       if (arNarm(spec)) S.open.narm = nyNarm(curRound().cats[c].t, r, spec);
       if (S.open.phase === 'over') S.open.over = nyOver(spec);
       if (spec === 'bild') S.open.bild = tagBild(false, curRound().cats[c].t);

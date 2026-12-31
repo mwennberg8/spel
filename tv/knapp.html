@@ -76,6 +76,13 @@ p{color:var(--muted)}
 .arskala{display:flex;justify-content:space-between;padding:0 62px;font-weight:800;font-size:16px;color:var(--muted)} .arskala i{font-style:normal}
 /* Filmen som håller skärmen tänd. Chrome kräver att den ligger i sidan, syns och är stor nog, så den täcker allt, nästan genomskinlig. */
 .vakenfilm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.01;pointer-events:none;z-index:-1}
+/* Den som väljer ruta får spelplanen här: en rad per kategori, och bara de rutor som är kvar går att trycka på. */
+.medval #under{display:none}
+#val{width:100%;display:grid;gap:9px;order:-1;text-align:left} #val h2{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.1;color:var(--ink);text-align:center;min-height:27px}
+#val b{display:block;font-weight:800;font-size:16px;line-height:1.2;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #val .rutor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#val button{min-height:48px;padding:0;border-radius:10px;background:#f1e4c3;color:var(--mork);font-family:var(--f-display);font-size:18px;box-shadow:0 3px 0 #b89c62;touch-action:manipulation} #val button.lang{font-size:15px}
+#val button:disabled{background:transparent;box-shadow:none;border:1.5px dashed var(--line);cursor:default} #val button.vald,#val button.vald:disabled{background:var(--brass);border:0} #val.vantar button:not(.vald):not(:disabled){opacity:.45}
+@media (max-height:640px){ #val{gap:5px} #val h2{font-size:20px;min-height:22px} #val b{font-size:14px;margin-bottom:2px} #val button{min-height:40px;font-size:16px} }
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){ #knapp{transition:transform .06s} }
 </style>
@@ -84,7 +91,7 @@ p{color:var(--muted)}
 <main>
   <div class="topp"><span class="brand">Frågekampen</span><button id="byt" hidden></button></div>
   <section id="valj"><h1 id="rubrik"></h1><p id="info" style="margin:10px 0 18px"></p><div class="namn" id="namn"></div></section>
-  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
+  <section id="spel" hidden><div id="fraga" hidden><div class="meta"><span id="kat"></span><span id="poang"></span></div><b id="q"></b><img id="foto" alt="Bilden till frågan" hidden><p id="se"></p></div><div id="svar" hidden><small>Svar, syns bara här</small><b id="sv"></b><p id="fakta"></p></div><div id="narm" class="narm" hidden><form id="narmform"><div class="rad"><input id="narmtal" inputmode="numeric" maxlength="9" autocomplete="off" enterkeyhint="send" aria-label="Ditt svar"><span id="narmenhet"></span></div><div id="kartval" hidden></div><div id="arval" hidden><b id="arstort" role="status"></b><div class="arrad"><button type="button" id="arminus" aria-label="Ett år tidigare">−</button><input type="range" id="arlinje" aria-label="Årtal"><button type="button" id="arplus" aria-label="Ett år senare">+</button></div><div class="arskala"><i id="arfran"></i><i id="armitt"></i><i id="artill"></i></div></div><button id="narmskicka">Skicka svaret</button></form><p class="mitt" id="narmmitt"></p><p id="narmtext" role="status"></p></div><p id="under" role="status"></p><button id="knapp"></button><div id="val" hidden></div><div id="dom" hidden><button id="visa">Visa svaret</button><div class="rad" id="rf"><button id="ratt">Rätt</button><button id="fel">Fel</button></div></div></section>
 </main>
 <!-- NoSleep.js håller skärmen tänd. Version 0.12.0, github.com/richtr/NoSleep.js
 The MIT License (MIT)
@@ -263,7 +270,7 @@ function rita(){
   }
   $('svar').hidden = !(egen && kontakt === 'ok' && lage.svar); $('knapp').hidden = !$('svar').hidden;
   if (egen && lage.svar) { $('sv').textContent = lage.svar.a; $('fakta').textContent = lage.svar.fakta || ''; $('under').textContent = 'Svarade du rätt?'; }
-  ritaDom(); ritaNarm();
+  ritaDom(); ritaNarm(); ritaVal(); valSkicka();
 }
 /* Vad som gäller för mig just nu. Den som svarar visar svaret och dömer här, de andra kan ställa
    sig i kön under tiden. */
@@ -311,6 +318,36 @@ async function valj(vad){
   if (skickar === nu) { skickar = ''; rita(); }      /* inget hände: man får trycka igen */
 }
 for (const i of ['visa', 'ratt', 'fel']) $(i).onclick = () => valj(i);
+/* Välja ruta. Rutan är kategori × 5 + rad och skickas i två tryck, se valTryck() i spelets index.html. Det
+   andra skickas bara när spelet har fått mitt första. */
+let valt = null, valSig = '', valNar = 0, valNyckel = '', valSist = 0;      /* valt = { v, nar, forsta } */
+const valNu = () => kontakt === 'ok' && jag && lage && lage.valj && lage.valjer === jag.i ? lage.valj : null;
+function ritaVal(){
+  const n = valNu(), e = $('val'); e.hidden = !n; $('spel').classList.toggle('medval', !!n);
+  if (!n) { valt = null; valSig = ''; return; }
+  $('knapp').hidden = true; $('under').textContent = '';
+  const tagen = v => n.tagna.includes(Math.floor(v / 5) + '-' + v % 5); if (valt && (tagen(valt.v) || Date.now() - valt.nar > 9000)) valt = null;
+  const sig = JSON.stringify([n.kat, n.varden, n.tagna, valt && valt.v]); if (sig === valSig) return;
+  if (!valSig) valNar = Date.now(); valSig = sig;      /* listan kommer där fingret nyss tryckte */
+  const h = document.createElement('h2'); h.textContent = valt ? 'Öppnar …' : 'Din tur att välja!'; h.setAttribute('role', 'status');
+  e.className = valt ? 'vantar' : '';
+  e.replaceChildren(h, ...n.kat.map((k, c) => {
+    const d = document.createElement('div'), b = document.createElement('b'), r = document.createElement('div'); b.textContent = k; r.className = 'rutor';
+    r.append(...n.varden.map((p, i) => { const v = c * 5 + i, x = document.createElement('button'), t = tagen(v); x.disabled = t; x.textContent = t ? '' : p; x.className = (String(p).length > 3 ? 'lang' : '') + (valt && valt.v === v ? ' vald' : ''); x.setAttribute('aria-label', t ? 'Tagen' : `${k} för ${p}`);
+      x.onclick = () => { if (valt || Date.now() - valNar < 600) return; hallVaken(); valt = { v, nar:Date.now(), forsta:false }; if (navigator.vibrate) navigator.vibrate(40); ritaVal(); valSkicka(); }; return x; }));
+    d.append(b, r); d.hidden = n.varden.every((p, i) => tagen(c * 5 + i)); return d;
+  }));
+}
+async function valSkicka(){
+  if (valt && Date.now() - valt.nar > 9000) ritaVal();
+  const n = valNu(), min = valt; if (!n || !min || (n.n ? !min.forsta : min.forsta && valNyckel === lage.nyckel)) return;
+  if (valNyckel === lage.nyckel && Date.now() - valSist < 1200) return;
+  const nyckel = valNyckel = lage.nyckel, forsta = !n.n; valSist = Date.now();
+  try { if (await tryckVal(forsta ? min.v >> 3 : min.v & 7, nyckel) && forsta) min.forsta = true; } catch(e) {}
+  if (valt === min && lage && lage.nyckel !== nyckel) valSkicka();
+}
+setInterval(valSkicka, 400);
+const tryckVal = async (s, nyckel) => (await (await fetch(`/knapp?k=${encodeURIComponent(K)}&s=${s}&nyckel=${encodeURIComponent(nyckel)}`, { method:'POST', cache:'no-store', signal:AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined })).json()).ok;
 async function tryck(){
   hallVaken();
   if (!kanTrycka() || tryckt === lage.fran) return;
