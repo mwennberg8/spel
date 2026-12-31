@@ -1,4 +1,4 @@
-/* Den som står på tur väljer ruta på sin egen telefon: via tv-appens riktiga server och via servern på minidatorn.
+/* Den som står på tur ser rutorna på sin egen telefon, men väljer på spelet: via tv-appens riktiga server och via servern på minidatorn.
      node tv/test/valjruta.js [mapp för skärmbilder] */
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
 const cp = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
@@ -18,7 +18,7 @@ kor(async () => {
     const s = await (await b.newContext({ viewport:{ width:360, height:i === 2 ? 560 : 720 }, deviceScaleFactor:2, isMobile:true, hasTouch:true, serviceWorkers:'block' })).newPage();
     s.setDefaultTimeout(5000); s.on('pageerror', e => h.fel.push('telefon ' + i + ': ' + e.message)); await s.goto(adr); await s.locator('.namn button').nth(i).tap(); G.push(s); } return G; };
   const spel = () => tf.evaluate(() => { S = fresh(['Markus', 'Anna', 'Lisa'], 2); S.variant = 'snabb'; S.dbl = S.dbl.map(() => []); S.spec = S.dbl.map(() => ({})); S.klipprutor = S.dbl.map(() => []); FRAGEFOTO.clear(); render(); });
-  const ruta = (s, c, r) => s.locator('#val > div').nth(c).locator('button').nth(r), syns = s => s.locator('#val').isVisible();
+  const ruta = (s, c, r) => s.locator('#val > div').nth(c).locator('span').nth(r), syns = s => s.locator('#val').isVisible();
 
   const omgang = async (G, namn) => {
     console.log(namn); await tf.evaluate(() => { S.turn = 0; commit(); });      /* den första lottas */
@@ -26,21 +26,20 @@ kor(async () => {
     kolla(!/Tryck!|Spärrad/.test(await G[0].innerText('main') + await G[2].innerText('main')) && /Anna väljer/.test(await G[0].innerText('main')), 'de andra ser vem som väljer');
     const kat = await tf.evaluate(() => curRound().cats.map(c => c.t)); kolla((await G[1].locator('#val b').allInnerTexts()).join() === kat.join(), 'alla sex kategorier'); await bild(G[1], namn + '-1');
     const rull = await G[1].evaluate(() => ({ bred:document.documentElement.scrollWidth - innerWidth, val:document.getElementById('val').getBoundingClientRect().bottom - innerHeight })); kolla(rull.bred <= 0 && rull.val <= 0, 'alla rutor syns utan att rulla ' + JSON.stringify(rull));
-    await ruta(G[1], 5, 4).tap(); await tills(() => tf.evaluate(() => S.open && S.open.c === 5 && S.open.r === 4), 'rutan'); kolla(true, 'sista rutan öppnas (' + namn + ')');
-    await tills(async () => !await syns(G[1]) && /Tryck!/.test(await G[1].innerText('main')), 'frågan'); kolla(true, 'och telefonen byter till knappen');
+    await ruta(G[1], 5, 4).tap();
+    kolla(!await G[1].locator('#val button').count(), 'rutorna är inga knappar');
+    await tf.evaluate(() => { for (const s of [3, 5]) knappTryck({ act:'knapp', s, nyckel:tvNyckel() }); }); await vanta(500); kolla(await tf.evaluate(() => !S.open), 'inget händer när man trycker på dem (' + namn + ')');
+    await tf.evaluate(() => { TVRES = NATRES = null; render(); }); await tryck('#cell-5-4'); await tills(async () => !await syns(G[1]) && /Tryck!/.test(await G[1].innerText('main')), 'frågan'); kolla(true, 'rutan öppnas på spelet, och telefonen byter till knappen');
     /* Lisa svarar rätt och väljer nästa. */
     await vanta(400); await G[2].locator('#knapp').dispatchEvent('pointerdown'); await tills(() => tf.evaluate(() => S.open.snabb === 2), 'Lisa');
     await G[2].locator('#visa').waitFor(); await vanta(700); await h.dubbel(G[2]); await G[2].locator('#ratt').waitFor(); await vanta(700); await G[2].locator('#ratt').tap();
     await tills(() => syns(G[2]), 'listan hos Lisa'); kolla(!await syns(G[1]), 'den som hade rätt väljer nästa'); await vanta(700);
-    kolla(await ruta(G[2], 5, 4).isDisabled() && await ruta(G[2], 5, 3).isEnabled(), 'den tagna rutan går inte att välja'); await bild(G[2], namn + '-2-liten');
+    kolla(await ruta(G[2], 5, 4).innerText() === '' && await ruta(G[2], 5, 3).innerText() !== '', 'den tagna rutan är tom'); await bild(G[2], namn + '-2-liten');
     const liten = await G[2].evaluate(() => document.getElementById('val').getBoundingClientRect().bottom - innerHeight); kolla(liten <= 0, 'ryms på en liten telefon ' + Math.round(liten));
-    /* Ett tryck som blir ensamt glöms, och rutan går att välja efteråt. */
-    await tf.evaluate(() => valSteg(3)); await ruta(G[2], 0, 1).tap(); await vanta(1500); kolla(await tf.evaluate(() => !S.open), 'ett halvt val öppnar aldrig fel ruta');
-    await tills(() => tf.evaluate(() => S.open && S.open.c === 0 && S.open.r === 1), 'rätt ruta', 9000); kolla(true, 'och sedan öppnas den rätta');
     /* Är alla rutor i en kategori tagna syns den inte. */
     await tf.evaluate(() => { S.open = null; S.used[0] = [0,1,2,3,4].map(r => '1-' + r); commit(); }); await tills(async () => (await G[2].locator('#val b:visible').count()) === 5, 'fem kategorier'); kolla(true, 'en färdig kategori försvinner');
-    await tf.evaluate(() => { SPELVAL = { namn:'', alder:0 }; render(); }); await tills(async () => !await syns(G[2]), 'dold'); await tf.evaluate(() => { SPELVAL = null; render(); }); await tills(() => syns(G[2]), 'åter'); kolla(true, 'inget går att välja medan spelarna ändras');
-    await tryck('#cell-3-2'); await tills(async () => !await syns(G[2]), 'öppnad på spelet'); kolla(await tf.evaluate(() => S.open.c === 3), 'det går fortfarande att välja på spelet');
+    await tf.evaluate(() => { SPELVAL = { namn:'', alder:0 }; render(); }); await tills(async () => !await syns(G[2]), 'dold'); await tf.evaluate(() => { SPELVAL = null; render(); }); await tills(() => syns(G[2]), 'åter'); kolla(true, 'rutorna döljs medan spelarna ändras');
+    await tf.evaluate(() => { TVRES = NATRES = null; render(); }); await tryck('#cell-3-2'); await tills(async () => !await syns(G[2]), 'öppnad på spelet'); kolla(await tf.evaluate(() => S.open.c === 3), 'nästa ruta öppnas också på spelet');
   };
 
   await spel(); await tryck('[data-act=start]'); await h.vy('plan'); let G = await telefoner(`http://127.0.0.1:${TVPORT}/?k=KN4P`); await omgang(G, 'Med tv'); for (const s of G) await s.close();
