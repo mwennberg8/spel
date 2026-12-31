@@ -895,7 +895,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.38.0';
+const APP_VERSION = '2.38.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2020,15 +2020,21 @@ function tick(now){
   if (T.left <= 0) { T.run = false; foljKlipp(); if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); narmTidSlut(); svarstidSlut(); return; }
   T.raf = requestAnimationFrame(tick);
 }
-/* Svarstiden är ute i Snabbast på knappen: turen går till nästa som har tryckt (Markus 2026-12-31). Inget avdrag, för
-   inget svar är inte ett fel svar. Den som just tryckt på Visa svaret hinner fram, och har den som styr visat svaret för att döma
+/* Svarstiden är ute i Snabbast på knappen: turen går till nästa som har tryckt (Markus 2026-12-31). Den som inte
+   hann får samma avdrag som för ett fel svar (2.38.1, Markus samma kväll). Den som just tryckt på Visa svaret hinner fram, och har den som styr visat svaret för att döma
    är det Rätt eller Fel som gäller. */
 function svarstidSlut(){
   const o = S.open, i = o && o.snabb, fran = o && o.sfran; if (!snabbt() || !o || o.narm || i == null) return;
   setTimeout(() => {
     if (S.open !== o || o.phase !== 'q' || o.snabb !== i || o.sfran !== fran || o.egen || o.tvsvar || o.settFor === i || T.left > 0) return;
-    snap(`Tiden gick ut för ${S.names[i]}`); toast(`Tiden gick ut för ${S.names[i]}`); nastaIKon(o, i); commit();
+    snap(`Tiden gick ut för ${S.names[i]}`); toast(`Tiden gick ut för ${S.names[i]}`);
+    frysBild(o); const fore = S.scores.slice(); felSvar(o, i); ropa(fore, i, false); nastaIKon(o, i); commit();
   }, 1200);
+}
+/* Avdraget för spelare i, och ett fel svar i statistiken. */
+function felSvar(o, i){
+  const minus = avdrag(o); S.scores[i] -= minus; S.rf[i][1]++;
+  if (minus) o.av = Object.assign({}, o.av, { [i]:minus });
 }
 /* Spelare i får inte svara mer på frågan. Den som tryckte näst snabbast får chansen, med ny svarstid och samma poäng.
    Är kön tom öppnas knapparna igen för de andra, och bilden fortsätter där den stannade. */
@@ -2629,7 +2635,7 @@ function setupHTML(){
         : tvKnapp === false ? `Installera den nya tv-appen med Downloader (${TV_APK}), så får alla en knapp på sin egen telefon.` : 'De andra skannar QR-koden på tv:n och väljer sitt namn. Då får de en knapp på sin telefon.'}</p>` : ''}
     ${minvalHTML()}${natHTML()}
     ${VISAREGLER ? `<ul class="rules">
-      ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig. Går tiden ut är det nästa som har tryckt som får svara, utan minuspoäng för den som inte hann.</li>
+      ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig. Går tiden ut är det nästa som har tryckt som får svara${regler().minus ? ', och den som inte hann får minuspoäng' : ''}.</li>
       ${tvLage() || natVill() ? `<li>Säg svaret högt och tryck sedan <b>Visa svaret</b> på din telefon. Det syns bara där. Tryck Rätt eller Fel.</li>
       <li>${felText()} och spärrar knappen för den frågan. Den som tryckte näst snabbast får svara i stället. Har ingen mer tryckt tänds knapparna igen.</li>` : `<li>${felText()} och spärrar knappen för den frågan. De andra får trycka igen.</li>`}
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
@@ -3034,7 +3040,7 @@ function installningarHTML(){
         ['narmast','Närmast vinner','Bara i Snabbast på knappen. Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.'],
         ['vilketar','Vilket år','Bara i Snabbast på knappen. Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.'],
         ['karta','Kartnålen','Bara i Snabbast på knappen. Två rutor per omgång: alla sätter en nål på världskartan, och närmast får poängen.'],
-        ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
+        ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar, eller att inte hinna svara, kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
         <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
         <button class="ghost tog2${ljudPa() ? ' on' : ''}" data-act="ljud" aria-pressed="${ljudPa()}">${ljudPa() ? 'På' : 'Av'}</button></div>
@@ -3457,10 +3463,7 @@ function tryck(el){
       const o = S.open, pts = poangI(o), ratt = el.dataset.v === '1', vem = ans(), fore = S.scores.slice();
       snap(ratt ? `Rätt, +${pts} till ${S.names[vem]}` : `Fel för ${S.names[vem]}`);
       frysBild(o);
-      const minus = ratt ? 0 : avdrag(o);
-      S.scores[vem] += ratt ? pts : -minus;
-      if (minus) o.av = Object.assign({}, o.av, { [vem]:minus });
-      S.rf[vem][ratt ? 0 : 1]++;
+      if (ratt) { S.scores[vem] += pts; S.rf[vem][0]++; } else felSvar(o, vem);
       const rop = ropa(fore, vem, ratt);
       if (snabbt() && !ratt) {
         nastaIKon(o, vem); break;
