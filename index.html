@@ -429,6 +429,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/klipp.js"></script>
 <script src="tv/klipplista.js"></script>
 <script src="fragor.js"></script>
+<script src="original.js"></script>
 <script src="tv/bild/bilder.js"></script>
 <script src="tv/bild/spelare.js"></script>
 <script src="tv/bild/platser.js"></script>
@@ -906,7 +907,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.45.0';
+const APP_VERSION = '2.46.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1034,6 +1035,15 @@ if (typeof POKEMON !== 'undefined') bildlista('Pokémon', 5, POKEMON.map(([nr, a
 if (typeof DINOSAURIER !== 'undefined') bildlista('Dinosaurier', 6, DINOSAURIER.map(([nyckel, q, a, niva, barn, fakta, foto, lic, sida]) => ({ nyckel, fil:`di-${nyckel}.webp`, q, a, niva, barn, fakta, foto, lic, sida })));
 /* Svaret utan parentes och artikel, för att jämföra. */
 const svarNyckel = a => norm(String(a || '').replace(/\(.*?\)/g, '')).replace(/^(en|ett|the|cirka|ca) /, '');
+/* Svaret på originalspråket (2.46.0, Markus 2027-01-01): är svaret ett översatt namn som står i original.js visas
+   originalet inom parentes. "Eiffeltornet, Paris" slås upp på delen före kommat. */
+const ORIGSVAR = new Map(Object.entries(typeof ORIGINALNAMN === 'undefined' ? {} : ORIGINALNAMN).map(([a, o]) => [svarNyckel(a), o]));
+function originalFor(q, a){
+  let o = ORIGSVAR.get(svarNyckel(a)) || ORIGSVAR.get(svarNyckel(String(a || '').split(', ')[0]));
+  if (Array.isArray(o)) o = o.find((x, i) => i % 2 === 0 && o[i + 1].test(q));
+  return o && !` ${norm(q)} | ${norm(a)} `.includes(` ${norm(o)} `) ? o : '';
+}
+const medOriginal = (q, a) => { const o = originalFor(q, a); return !o ? a : /\)$/.test(a) ? a.slice(0, -1) + ', ' + o + ')' : `${a} (${o})`; };
 /* Loggor (2.35.0, Markus 2026-12-30). I LOGGOR syns loggan, en bit av den eller loggan utan namn från början,
    och hel är hela loggan som visas med svaret. LOGGFOTO är loggan till ett svar: finns den visas den ihop med
    svaret på vanliga frågor i LOGGKAT, även Markus egna. Aldrig innan, för den kan avslöja svaret. */
@@ -1278,7 +1288,9 @@ const roundDone = () => S.used[S.round].length >= 30;
 /* Kategorin som visas medan frågan är öppen. Bild-, ljud- och gissningsfrågor visar både kategorin och sorten. */
 const katText = o => { const k = curRound().cats[o.c].t, e = fragaI(o)[3]; return o.narm || o.klipp || o.bild ? k + ' · ' + e : o.barn ? k : e || k; };
 /* Den öppna rutans fråga: [fråga, svar, id, etikett om den inte är kategorins]. */
-const fragaI = o => o.narm ? [o.narm.q, narmTal(o.narm.a, o.narm.enhet), o.narm.id, narmNamn(o.narm)] : o.klipp ? [o.klipp.q, o.klipp.a, 'l-' + o.klipp.id, 'Ljudfråga'] : o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
+const oppenFraga = o => o.narm ? [o.narm.q, narmTal(o.narm.a, o.narm.enhet), o.narm.id, narmNamn(o.narm)] : o.klipp ? [o.klipp.q, o.klipp.a, 'l-' + o.klipp.id, 'Ljudfråga'] : o.bild ? [o.bild.q, o.bild.a, o.bild.id, 'Bildfråga'] : o.barn ? [o.barn.q, o.barn.a, o.barn.id, 'Barnfråga'] : curRound().cats[o.c].q[o.r];
+/* Samma med originalet vid svaret. Ledtråden och jämförelserna tar inte med det som står inom parentes. */
+const fragaI = o => { const [q, a, ...r] = oppenFraga(o); return [q, o.narm ? a : medOriginal(q, a), ...r]; };
 const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1);
 
 /* ===================== Överraskningar och bildfrågor ===================== */
@@ -1979,6 +1991,7 @@ function byggBarnPrompt(antal, teman, grupp){
     BARNSTIL[grupp - 1],
     'Inget skrämmande, inget våldsamt, inga lurfrågor, inga flervalsfrågor' + (grupp > 2 ? '.' : ' och inga frågor som kräver att barnet kan läsa eller klockan.'),
     'Varje fråga ska ha ett entydigt svar som en vuxen lätt kan bedöma.',
+    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)".',
     'Till varje fråga: en kort och sann fakta som en vuxen kan berätta för barnet (en mening, högst 100 tecken, enkla ord).',
     finns.length ? 'Dessa frågor finns redan och får inte upprepas eller omformuleras:\n- ' + finns.join('\n- ') : '',
     'Svara ENBART med en JSON-lista: [{"kategori":"...","niva":1,"fraga":"...","svar":"...","fakta":"..."}]'
@@ -2000,6 +2013,7 @@ function byggPrompt(kat, antal, mal){
       + 'Ta gärna frågor om populärkultur, musik, film och serier, appar och internet, spel, mat och trender, sport från 2000-talet och framåt, svensk vardag och saker man stöter på i dag – men bara sådant som inte ändras över tid.',
     `Svårighet 1–5: 1 = nästan alla vuxna vet, men aldrig en barnfråga (inte "Vilket djur säger mu?" eller "Vad kallas en båt som drivs av vinden?"), 3 = allmänbildad vet, 5 = svår men rättvis. Gör ${perNiva} frågor per svårighetsnivå${kat && !mal ? '' : ' och kategori'}.`,
     'Varje fråga ska ha ett entydigt, kort och faktamässigt säkert svar (helst 1–4 ord). Ta bara med frågor där du är helt säker på svaret.',
+    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)".',
     'Till varje fråga: en kort, rolig och sann fakta (en mening, högst 120 tecken) som har med svaret att göra och som inte bara upprepar frågan.',
     'Inga flervalsfrågor, inga frågor om saker som kan ha ändrats de senaste åren, och inga frågor som avslöjar svaret.',
     svar.length ? 'Dessa svar finns redan i spelet. Samma ämne eller svar får komma igen bara om frågan handlar om något helt annat. Fråga aldrig om samma faktum med andra ord eller åt andra hållet (finns "Vilket företag gjorde Minecraft?" får du inte fråga "Vilket spel gjorde Mojang?", men gärna om ett monster i spelet): ' + svar.join('; ') : '',
