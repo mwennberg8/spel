@@ -41,7 +41,7 @@ kor(async () => {
   kolla(r.per.every(n => n >= 60), 'minst 60 frågor för varje ålder');
   kolla(r.prompt === 'true,false,false,true false,true,false,false false,false,true,false', 'Gemini får veta åldern');
   await tf.evaluate(() => { S.barn = [0, 8, 3]; S.turn = 0; S.dbl = S.dbl.map(() => []); S.spec = S.dbl.map(() => ({})); render(); }); await tryck('[data-act=start]');
-  await tf.evaluate(() => { dubbelskydd = 0; S.turn = 0; render(); }); await tryck('#cell-0-0'); kolla(/Barnfråga 8 år/i.test(await tf.innerText('#modal')), 'åldern står på frågan'); await bild(tf, 'alder-2-fraga');
+  await tf.evaluate(() => { dubbelskydd = 0; S.turn = 0; render(); }); await tryck('#cell-0-0'); kolla(/Barnfråga/i.test(await tf.innerText('#modal')) && !/\b8 år/i.test(await tf.innerText('body')), 'åldern står varken vid spelaren eller på frågan'); await bild(tf, 'alder-2-fraga');
   await tf.evaluate(() => { S.open = null; VIEW = 'bank'; render(); }); kolla(/3–4 år: \d+/.test(await tf.innerText('main')) && await tf.locator('#gen-alder').count() === 1 && await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Frågebanken visar antalet per ålder'); await bild(tf, 'alder-3-banken');
   await h.klar();
 });

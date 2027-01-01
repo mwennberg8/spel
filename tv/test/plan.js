@@ -35,6 +35,9 @@ kor(async () => {
     await tf.setViewportSize({ width:w, height:hojd }); let finns = false;
     for (let i = 0; i < 25 && !finns; i++) { await spel(4, 'snabb'); await tf.evaluate(() => { S.dbl = S.dbl.map(() => []); S.spec = S.dbl.map(() => ({ '2-0':'bild' })); render(); }); await h.tryck('#cell-2-0'); await vanta(300); finns = await tf.locator('.bildram canvas').count() > 0; }
     await tills(() => tf.evaluate(() => { const c = document.querySelector('.bildram canvas'); return c && c.width > 100; }), 'bilden'); await vanta(100);
+    const lang = await tf.evaluate(() => { const c = document.querySelector('.bildram canvas'), o = document.querySelector('.overlay'), q = document.querySelector('.qtext'), fore = [c.width, c.height, q.textContent, q.className]; c.width = c.height = 480;
+      const r = INBYGGDA.filter(f => FRAGEFOTO.has(f.id)).filter(f => { q.textContent = f.q; q.classList.toggle('lang', f.q.length > 55); return o.scrollHeight > o.clientHeight; }).map(f => f.q); [c.width, c.height, q.textContent, q.className] = fore; malaBild(); return r; });
+    kolla(!lang.length, `${w} × ${hojd}: alla frågor med bild ryms ` + lang.slice(0, 3));
     const m = await tf.evaluate(() => { const o = document.querySelector('.overlay'); return { rull:o.scrollHeight - o.clientHeight, bild:Math.round(document.querySelector('.bildram canvas').getBoundingClientRect().height) }; });
     kolla(m.rull <= 0 && m.bild >= 110, `${w} × ${hojd}: bildfrågan ryms, bilden är ${m.bild} hög ${m.rull > 0 ? 'rullar ' + m.rull : ''}`); await h.bild(tf, `plan-${w}x${hojd}-bildfraga`, 100);
   }

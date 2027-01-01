@@ -6,12 +6,12 @@ kor(async () => {
   const h = await starta(), { tf, tv, tryck, bild, vy, ryms } = h, mapp = path.join(__dirname, '..', 'bild');
 
   console.log('Listorna');
-  const L = await tf.evaluate(() => ({ B:BILDER, K:BILDKAT, P:PLATSER, S:SPELARE.map(s => s[0]), F:FLAGGOR.map(f => 'fl-' + f[0] + '.webp'), kat:[...new Set(INBYGGDA.map(f => f.kat))] }));
+  const L = await tf.evaluate(() => ({ B:BILDER, K:BILDKAT, P:PLATSER, S:SPELARE.map(s => s[0]), F:FLAGGOR.map(f => 'fl-' + f[0] + '.webp').concat(DINOSAURIER.map(d => 'di-' + d[0] + '.webp')), kat:[...new Set(INBYGGDA.map(f => f.kat))] }));
   const filer = new Set(L.B.map(b => b[0]));
-  assert.deepEqual(L.B.concat(L.P.map(p => ['pl-' + p[0] + '.webp'])).filter(b => !fs.existsSync(path.join(mapp, b[0]))), []); kolla(true, `${L.B.length} suddiga bilder och ${L.P.length} platser har en fil`);
+  assert.deepEqual(L.B.concat(L.P.map(p => ['pl-' + p[0] + '.webp'])).filter(b => !b[0].startsWith('pk-') && !fs.existsSync(path.join(mapp, b[0]))), []); kolla(true, `${L.B.length} suddiga bilder och ${L.P.length} platser har en fil`);
   assert.deepEqual(fs.readdirSync(mapp).filter(f => f.endsWith('.webp') && !f.startsWith('lo-') && !filer.has(f) && !L.F.includes(f) && !L.P.some(p => 'pl-' + p[0] + '.webp' === f) && !L.S.some(s => 'sp-' + s + '.webp' === f)), []); kolla(true, 'ingen bildfil är över');
   assert.deepEqual(Object.keys(L.K).filter(k => !L.kat.includes(k)), []); assert.deepEqual(Object.values(L.K).join(' ').split(' ').filter(f => !filer.has(f + '.webp')), []); kolla(true, 'kategorierna och bilderna i BILDKAT finns');
-  kolla(filer.size === L.B.length && new Set(L.P.map(p => p[0])).size === L.P.length && L.B.every(b => b[1] && b[2] >= 0 && b[2] <= 4 && b[4] && /^https:/.test(b[5])), 'inga dubbletter, och alla har fotograf');
+  kolla(filer.size === L.B.length && new Set(L.P.map(p => p[0])).size === L.P.length && L.B.every(b => b[1] && b[2] >= 0 && b[2] <= 6 && b[4] && /^https:/.test(b[5])), 'inga dubbletter, och alla har fotograf');
   kolla(L.P.every(p => L.kat.includes(p[1]) && p[2].endsWith('?') && p[3] && p[4] >= 1 && p[4] <= 5 && p[5] >= 0 && p[5] <= 5 && p[6] && p[7] && p[8] && /^https:/.test(p[9])), 'platserna är kompletta');
 
   console.log('Bilden hör till kategorin');

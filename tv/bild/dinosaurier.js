@@ -1,0 +1,28 @@
+/* Dinosaurier på bild (2.41.0, Markus 2027-01-01): foton av skelett och modeller, och man ska säga namnet.
+   [nyckel, fråga, svar, nivå för vuxna 1-5, åldersgrupp för barn 1-5 (0 = inte till barn), fakta, fotograf, licens, sida].
+   Nyckeln ger frågans id: ändra den aldrig när den är ute. Fotona (di-<nyckel>.webp) kommer från Flickr via Open Images
+   och har licensen CC BY 2.0. De är förminskade och en del är beskurna. Fotografens namn måste synas när svaret visas. */
+const DINOSAURIER = [
+  ["trex", "Vad heter den här dinosaurien?", "Tyrannosaurus rex", 1, 2, "Bettet var ett av de starkaste som något landdjur har haft.", "Patrick W.", "CC BY 2.0", "https://www.flickr.com/photos/crazylegs/2984928309"],
+  ["trexskalle", "Vilken dinosaurie hade den här skallen?", "Tyrannosaurus rex", 2, 4, "De längsta tänderna var stora som bananer, ungefär 30 centimeter med roten.", "Peat Bakke", "CC BY 2.0", "https://www.flickr.com/photos/mistermoss/4888888719"],
+  ["triceratops", "Vad heter den här dinosaurien?", "Triceratops", 1, 2, "Den var en av de allra sista stora dinosaurierna och levde samtidigt som T. rex.", "Joel Kramer", "CC BY 2.0", "https://www.flickr.com/photos/75001512@N00/4001809133"],
+  ["stegosaurus", "Vad heter den här dinosaurien?", "Stegosaurus", 1, 3, "Det är längre mellan Stegosaurus och T. rex än mellan T. rex och oss.", "Spencer Wright", "CC BY 2.0", "https://www.flickr.com/photos/spencer77/5820739443"],
+  ["brachiosaurus", "Vad heter den här dinosaurien?", "Brachiosaurus", 2, 3, "Namnet betyder armödla, för frambenen var längre än bakbenen.", "Spencer Wright", "CC BY 2.0", "https://www.flickr.com/photos/spencer77/2515973227"],
+  ["velociraptor", "Vad heter den här dinosaurien?", "Velociraptor", 3, 4, "Namnet betyder snabb tjuv.", "London looks", "CC BY 2.0", "https://www.flickr.com/photos/londonlooks/5661618920"],
+  ["spinosaurus", "Vad heter den här dinosaurien?", "Spinosaurus", 3, 4, "De första benen man hittade förstördes när München bombades 1944.", "brownpau", "CC BY 2.0", "https://www.flickr.com/photos/brownpau/15669755606"],
+  ["ankylosaurus", "Vad heter den här dinosaurien?", "Ankylosaurus eller Euoplocephalus", 3, 4, "Modellen föreställer Euoplocephalus, en nära släkting som ser nästan likadan ut.", "London looks", "CC BY 2.0", "https://www.flickr.com/photos/londonlooks/5661010061"],
+  ["parasaurolophus", "Vad heter den här dinosaurien?", "Parasaurolophus", 3, 5, "Kammen på huvudet var ihålig och användes troligen till att tuta med.", "London looks", "CC BY 2.0", "https://www.flickr.com/photos/londonlooks/5661039403"],
+  ["dimetrodon", "Vad heter det här urtidsdjuret?", "Dimetrodon", 3, 5, "Den var ingen dinosaurie, utan är närmare släkt med oss däggdjur.", "Marcin Polak", "CC BY 2.0", "https://www.flickr.com/photos/futuredu/11857919516"],
+  ["iguanodon", "Vad heter den här dinosaurien?", "Iguanodon", 4, 5, "Den hade en spetsig tumme. Först trodde forskarna att det var ett horn på nosen.", "Marcin Polak", "CC BY 2.0", "https://www.flickr.com/photos/futuredu/19648701670"],
+  ["pachycephalosaurus", "Vad heter den här dinosaurien?", "Pachycephalosaurus", 4, 5, "Skalltaket kunde vara över 20 centimeter tjockt.", "Ryan Somma", "CC BY 2.0", "https://www.flickr.com/photos/ideonexus/5969894367"],
+  ["carnotaurus", "Vad heter den här dinosaurien?", "Carnotaurus", 4, 5, "Namnet betyder köttätande tjur, efter de två hornen.", "London looks", "CC BY 2.0", "https://www.flickr.com/photos/londonlooks/5660812255"],
+  ["allosaurus", "Vad heter den här dinosaurien?", "Allosaurus", 4, 0, "Den levde omkring 80 miljoner år före T. rex.", "ajmexico", "CC BY 2.0", "https://www.flickr.com/photos/ajmexico/4368732069/?map=1"],
+  ["archaeopteryx", "Vilket berömt urtidsdjur är det här ett fossil av?", "Archaeopteryx (urfågeln)", 4, 0, "Den levde för ungefär 150 miljoner år sedan i det som nu är Tyskland.", "Fraser Reid", "CC BY 2.0", "https://www.flickr.com/photos/62569532@N00/13193611865"],
+  ["plesiosaurus", "Vad heter det här urtidsdjuret?", "Plesiosaurus (svanödla)", 4, 5, "Den levde i havet och var ingen dinosaurie. Skulpturen står i en park i London.", "Jim Linwood", "CC BY 2.0", "https://www.flickr.com/photos/brighton/7309515008"],
+  ["ichthyosaurus", "Vad heter det här urtidsdjuret?", "Ichthyosaurus (fisködla)", 5, 0, "Den födde levande ungar i vattnet och var ingen dinosaurie.", "Yinan Chen", "CC BY 2.0", "https://www.flickr.com/photos/archbob/8078025185"],
+  ["protoceratops", "Vad heter den här dinosaurien?", "Protoceratops", 5, 0, "I Mongoliet har man hittat en som dog mitt i en strid med en Velociraptor.", "Kabacchi", "CC BY 2.0", "https://www.flickr.com/photos/kabacchi/4573992845"],
+  ["deinonychus", "Vad heter den här dinosaurien?", "Deinonychus", 5, 0, "Raptorerna i Jurassic Park liknar den mer än den lilla Velociraptor.", "Vince Smith", "CC BY 2.0", "https://www.flickr.com/photos/vsmithuk/5977785523"],
+  ["giganotosaurus", "Vad heter den här dinosaurien?", "Giganotosaurus", 5, 0, "Den levde i Argentina och var ungefär lika lång som T. rex.", "James Emery", "CC BY 2.0", "https://www.flickr.com/photos/emeryjl/3583031860"],
+  ["apatosaurus", "Vad heter den här dinosaurien?", "Apatosaurus eller Brontosaurus", 4, 5, "Svansen var så lång och smal att den kanske kunde smälla som en piska.", "Zachi Evenor", "CC BY 2.0", "https://www.flickr.com/photos/zachievenor/16464950122"],
+  ["diplodocus", "Vad heter den här dinosaurien?", "Diplodocus", 5, 0, "Den blev ungefär 25 meter lång, och det mesta var hals och svans.", "James St. John", "CC BY 2.0", "https://www.flickr.com/photos/jsjgeology/15393465351"]
+];
