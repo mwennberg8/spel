@@ -76,16 +76,10 @@ kor(async () => {
   await minVisar('Din tur!'); kolla(await tf.evaluate(() => S.open.snabb === 0 && !S.open.sett), 'fel svar på Annas telefon ger mig chansen, utan att jag har sett svaret');
   await vanta(650); await G[2].locator('#knapp').dispatchEvent('pointerdown'); await visar(G[2], 'Du är 2:a'); await reveal(); await dom(/rätt/i); await h.vy('plan'); kolla(true, 'och jag dömer mig själv här');
 
-  console.log('Barnfråga: allas tryck gäller efter 8 sekunder');
-  const barnfraga = async cell => { await tf.evaluate(() => { TVRES = null; S.barn = [0, 5, 0]; S.barnNr = 0; render(); }); await h.tryck('#cell-' + cell); await visar(G[1], 'Tryck!'); await minVisar('Vänta'); await visar(G[2], 'Vänta'); return Date.now(); };
-  const ingen = () => tf.evaluate(() => S.open.snabb == null && !(S.open.ko || []).length), ser = async () => [await min().innerText(), await min().getAttribute('class'), await G[2].locator('#spel').innerText(), await G[2].locator('#spel').getAttribute('class'), await tv.locator('.tryckpa').innerText(), await tv.locator('.stol.vila').count()].join('|');
-  let t0 = await barnfraga('0-1'); const innan = await ser(); await vanta(6800 - (Date.now() - t0)); await ner(min()); await ner(G[2].locator('#knapp')); await vanta(400); kolla(await ingen(), 'efter 7 sekunder händer inget när de vuxna trycker');
-  await vanta(8600 - (Date.now() - t0)); kolla(await ser() === innan, 'efter 8 sekunder ser telefonerna och tv:n likadana ut'); await h.bild(tf, 'min-9-barnfraga');
-  await ner(G[2].locator('#knapp')); await visar(G[2], 'Du var först!'); kolla(await tf.evaluate(() => S.open.snabb === 2 && T.dur === 10 && avdrag(S.open) > 0), 'men nu gäller en vuxens tryck från telefonen, med vanlig svarstid');
-  await reveal(); await dom(/rätt/i); await h.vy('plan');
-  await barnfraga('1-1'); await tf.evaluate(() => { T.left = 22.2; }); await tills(() => tf.evaluate(() => S.open.slappt), 'släppt'); await vanta(200); await ner(min()); await minVisar('Du var först!'); kolla(await tf.evaluate(() => S.open.snabb === 0), 'och från den som styr spelet');
-  await reveal(); await dom(/fel/i); await visar(G[1], 'Tryck!'); kolla((await min().innerText()).toLowerCase().startsWith('spärrad'), 'svarar en vuxen fel kan barnet fortfarande svara'); await ner(G[1].locator('#knapp')); await visar(G[1], 'Din tur!'); kolla(await tf.evaluate(() => T.dur === 20 && avdrag(S.open) === 0), 'med barnets svarstid och utan minus');
-  await dom(/rätt/i); await h.vy('plan'); await tf.evaluate(() => { S.barn = [0, 0, 0]; render(); });
+  console.log('Barnfråga: alla får trycka direkt');
+  await tf.evaluate(() => { TVRES = null; S.barn = [0, 5, 0]; S.barnNr = 0; render(); }); await h.tryck('#cell-0-1'); await visar(G[1], 'Tryck!'); await minVisar('Tryck!'); await visar(G[2], 'Tryck!');
+  await ner(G[2].locator('#knapp')); await visar(G[2], 'Du var först!'); await ner(G[1].locator('#knapp')); await visar(G[1], 'Du är 2:a'); kolla(await tf.evaluate(() => S.open.barnfor === 1 && S.open.snabb === 2 && S.open.ko.join() === '1'), 'den som trycker först är först, barn eller vuxen');
+  await reveal(); await dom(/rätt/i); await h.vy('plan'); await tf.evaluate(() => { S.barn = [0, 0, 0]; render(); });
 
   console.log('Den som saknar knapp');
   await oppna(2, 0); await h.tryck('[data-act=utanknapp]'); kolla(await tf.locator('#modal [data-act=knapp]').allInnerTexts().then(t => t.join() === 'Anna,Lisa'), 'namnen kan tas fram, utan mitt eget'); await h.bild(tf, 'min-6-saknar');

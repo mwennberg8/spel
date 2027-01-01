@@ -50,10 +50,5 @@ kor(async () => {
   await tf.setViewportSize({ width:1280, height:752 });
   await tf.evaluate(p => { TVK = null; TVS = 'av'; NATK = { bas:`http://127.0.0.1:${p}`, nyckel:'provnyckel' }; }, NATPORT); await spel(); await tryck('[data-act=start]');
   await tills(() => tf.evaluate(() => NAT.st === 'ok'), 'rummet'); G = await telefoner(await tf.evaluate(() => `${NATSIDA}#${NATK.bas.replace(/^https?:\/\//, '')}/${NATK.rum}`)); await omgang(G, 'Med padda');
-  /* Barnfråga via minidatorn: allas tryck gäller efter 8 sekunder (2.40.1). */
-  const visar = (i, t) => tills(async () => (await G[i].locator('#knapp').innerText()).toLowerCase() === t, i + ' visar ' + t), ner = i => G[i].locator('#knapp').dispatchEvent('pointerdown');
-  await tf.evaluate(() => { S.open = null; S.barn = [0, 5, 0]; S.barnNr = 0; TVRES = NATRES = null; commit(); }); await tryck('#cell-4-1'); await visar(1, 'tryck!'); await visar(0, 'vänta'); await vanta(500);
-  await ner(0); await vanta(500); kolla(await tf.evaluate(() => S.open.snabb == null), 'barnfråga: en vuxen kommer inte före'); await tf.evaluate(() => { T.left = 22.3; }); await vanta(900);
-  await visar(0, 'vänta'); await ner(0); await visar(0, 'du var först!'); kolla(await tf.evaluate(() => S.open.snabb === 0), 'men efter 8 sekunder gäller trycket, utan att knappen har ändrats');
   await h.klar();
 });

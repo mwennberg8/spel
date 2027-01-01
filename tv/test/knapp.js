@@ -122,7 +122,8 @@ kor(async () => {
   await h.vy('plan'); kolla(await tf.evaluate(() => !S.open && S.scores.join() === '0,0,' + val(2)), 'när alla har svarat fel stängs frågan');
 
   console.log('Bildfråga');
-  await tf.evaluate(() => { TVRES = null; S.spec[S.round] = { '3-1':'bild' }; render(); }); await h.tryck('#cell-3-1');
+  /* Alla kategorier har inte bilder. */
+  await tf.evaluate(() => { const med = k => !!nastaBild(false, k); if (!med(curRound().cats[3].t)) curRound().cats[3].t = kategorier().map(k => k.t).find(k => med(k) && !S.game.rounds.flat().some(x => x.t === k)); TVRES = null; S.spec[S.round] = { '3-1':'bild' }; render(); }); await h.tryck('#cell-3-1');
   await tills(() => h.lage.fraga && h.lage.fraga.bild, 'bilden'); await visar(G[1], 'Tryck!'); await vanta(2500);
   await h.bild(tv, 'knapp-tv-7-bild'); await h.ryms('bildfrågan');
   await G[1].locator('#knapp').tap(); await visar(G[1], 'Du var först!'); await vanta(200);
