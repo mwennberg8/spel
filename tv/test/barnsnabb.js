@@ -38,7 +38,7 @@ kor(async () => {
   kolla(await tf.locator('#modal [data-act=knapp]').count() === 4, 'den som styr kan trycka åt alla');
   await knapp(3); l = await lage(); kolla(l.snabb === 3 && l.av > 0 && await e(() => T.dur) === 10, 'en vuxen kan vara först direkt, med vanlig svarstid och vanligt minus');
   await knapp(1); await knapp(0); kolla((await lage()).ko.join() === '1,0', 'kön går i den ordning man trycker'); await t('dres', { v:'0', tv:'1' });
-  l = await lage(); kolla(l.snabb === 1 && l.av === 0 && await e(() => T.dur) === 20, 'Elsa har 20 sekunder på sig'); await t('dres', { v:'0', tv:'1' }); kolla(await e(() => S.scores[1] === 0 && S.scores[3] < 0), 'och får inget minus, men det får den vuxna');
+  l = await lage(); kolla(l.snabb === 1 && l.av > 0 && await e(() => T.dur) === 20, 'Elsa har 20 sekunder på sig'); await t('dres', { v:'0', tv:'1' }); kolla(await e(() => S.scores[1] < 0 && S.scores[1] === S.scores[3]), 'och får samma minus som den vuxna');
   await t('dres', { v:'1', tv:'1' }); await vanta(60); await e(() => { S.scores = [0, 0, 0, 0]; S.turn = 2; render(); });
 
   l = await oppna('0-1'); kolla(!l.barn && l.barnfor == null && l.av > 0, 'andra frågan är för alla, med minuspoäng'); await knapp(3); kolla((await lage()).snabb === 3, 'och då kan vuxna trycka'); await t('dres', { v:'1', tv:'1' });

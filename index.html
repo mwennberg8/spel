@@ -896,7 +896,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.40.3';
+const APP_VERSION = '2.40.4';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -909,8 +909,8 @@ const regler = () => Object.assign({ stold:true, joker:true, figurer:false, dram
 const stoldGar = () => regler().stold && !snabbt() && S.names.length >= 3 && !S.names.some((n, i) => arBarn(i));
 const tjuv = () => (ans() + 1) % S.names.length;
 const halva = p => Math.round(p / 2 / 50) * 50 || 50;
-/* Fel svar i Snabbast på knappen kostar halva frågans poäng (Markus 2026-12-25), men aldrig på en barnfråga. */
-const avdrag = o => snabbt() && regler().minus && (o.barnfor == null || o.snabb != null && !arBarn(o.snabb)) ? halva(poangI(o)) : 0;
+/* Fel svar i Snabbast på knappen kostar halva frågans poäng (Markus 2026-12-25), även för barn på barnfrågor (2.40.4, Markus). */
+const avdrag = o => snabbt() && regler().minus ? halva(poangI(o)) : 0;
 /* Svensk genitiv: Annas, men Markus och Max utan extra s. */
 const genitiv = n => /[sxz]$/i.test(n) ? n : n + 's';
 /* Spelvarianter: 'tur' (turas om) och 'snabb' (först på knappen svarar, utan stöld och joker). */
@@ -2681,7 +2681,7 @@ function setupHTML(){
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
       ${narmPa('karta') ? '<li><b>Kartnålen:</b> två rutor per omgång frågar efter en plats. Alla flyttar världskartan på sin telefon så att nålen i mitten hamnar rätt, och närmast får poängen. När tiden är ute skickas nålen där den står. Tv:n visar allas nålar och hur långt ifrån de hamnade.</li>' : ''}
-      ${snabbt() && barnMed ? `<li><b>Barn:</b> ${S.names.every((n, i) => arBarn(i)) ? 'alla vanliga frågor är barnfrågor' : 'varannan vanlig fråga är en barnfråga'}, och barnen turas om att få en för sin ålder. Det syns inte på frågan, och alla får trycka. Barnen har ${BARNSVARSTID} sekunder på sig att svara och får aldrig minuspoäng på sina frågor. Bilder, ljud och gissningar är för alla.</li>` : ''}
+      ${snabbt() && barnMed ? `<li><b>Barn:</b> ${S.names.every((n, i) => arBarn(i)) ? 'alla vanliga frågor är barnfrågor' : 'varannan vanlig fråga är en barnfråga'}, och barnen turas om att få en för sin ålder. Det syns inte på frågan, och alla får trycka. Barnen har ${BARNSVARSTID} sekunder på sig att svara på sina frågor${regler().minus ? ', och får minuspoäng vid fel svar precis som vuxna' : ''}. Bilder, ljud och gissningar är för alla.</li>` : ''}
       ${!snabbt() && barnMed ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
