@@ -12,7 +12,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     for (let i = 0; i < INBYGGDA.length; i++) for (let j = i + 1; j < INBYGGDA.length; j++) if (!BORTTAGNA.has(INBYGGDA[i].id) && !BORTTAGNA.has(INBYGGDA[j].id) && sammaSak(INBYGGDA[i], INBYGGDA[j])) samma.push(INBYGGDA[i].q + ' / ' + INBYGGDA[j].q);
     const kanda = new Set(ids), sedda = new Set(), dubbla = [];
     LIKA.forEach(g => g.split(' ').forEach(id => { if (sedda.has(id)) dubbla.push(id); sedda.add(id); }));
-    return { foton:[SPELARE.length + PLATSER.length + LOGGOR.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length + LOGGOR.filter(l => l[5]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
+    return { foton:[SPELARE.length + PLATSER.length + LOGGOR.length + FLAGGOR.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length + LOGGOR.filter(l => l[5]).length + FLAGGOR.filter(f => f[3]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
       avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
@@ -21,7 +21,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 1488 + 36 + r.foton[0] && r.barn === 503 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 2080 + 36 + r.foton[0] && r.barn === 989 + 40 + r.foton[1], 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   const l = await e(() => { const p = pool(), id = new Set(INBYGGDA.map(f => f.id)), niva = {}; p.forEach(f => { (niva[f.kat] = niva[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
     D.egna.push({ id:'e-prov', kat:'Djur', niva:5, q:'Provfråga?', a:'Ja' }); NIVAFOR.set('e-prov', 1); const egen = pool().find(f => f.id === 'e-prov').niva; D.egna.pop(); NIVAFOR.delete('e-prov');
@@ -41,19 +41,19 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
   const [inb, e1, e2] = ['b-1pd3qt7', 'e-1qncz9v', 'e-yurnnh'];
   await e(([e1, e2]) => { D.spelade.clear(); D.slangda.clear(); D.egna = [
     { id:e1, kat:'Streaming & serier', niva:1, q:'Test ett?', a:'Squid Game' }, { id:e2, kat:'Streaming & serier', niva:2, q:'Test två?', a:'Squid Game' },
-    { id:'e-1tszedw', kat:'Bilar', niva:1, q:'Test tre?', a:'Audi' }, { id:'e-1jlwg4j', kat:'Bilar', niva:1, q:'Test fyra?', a:'Audi' },
+    { id:'e-or1rek', kat:'Bilar', niva:1, q:'Test tre?', a:'Audi' }, { id:'e-nl2ptz', kat:'Bilar', niva:1, q:'Test fyra?', a:'Audi' },
     { id:'e-1dwl7vf', kat:'Bilar', niva:3, q:'Fel fråga?', a:'Fel' }, { id:'e-egen', kat:'Bilar', niva:3, q:'Egen fråga?', a:'Rätt' }]; }, [e1, e2]);
   const med = () => e(() => pool().map(f => f.id));
   let m = await med();
   kolla(m.includes(inb) && !m.includes(e1) && !m.includes(e2), 'bara den inbyggda i gruppen är med');
-  kolla(m.includes('e-1tszedw') && !m.includes('e-1jlwg4j'), 'bara den första av två egna är med');
+  kolla(m.includes('e-or1rek') && !m.includes('e-nl2ptz'), 'bara den första av två egna är med');
   kolla(!m.includes('e-1dwl7vf') && m.includes('e-egen'), 'frågan med fel svar är borta, den egna finns kvar');
   const fore = await e(() => ospeladeTotalt());
   await e(id => markeraSpelad(id), e2);
   kolla(await e(id => arSpelad(id), inb) && await e(() => ospeladeTotalt()) === fore - 1, 'är en variant spelad räknas frågan som spelad');
-  await e(() => slangFraga('e-1tszedw'));
+  await e(() => slangFraga('e-or1rek'));
   m = await med();
-  kolla(!m.includes('e-1jlwg4j'), 'slängs en variant kommer ingen annan variant fram');
+  kolla(!m.includes('e-nl2ptz'), 'slängs en variant kommer ingen annan variant fram');
 
   /* ----- Nya frågor från Gemini jämförs med de som finns ----- */
   const lik = (a, b) => e(([a, b]) => sammaSak({ q:a[0], a:a[1] }, { q:b[0], a:b[1] }), [a, b]);
@@ -89,7 +89,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     await h.bild(tf, 'langst-' + vad);
   }
   const dolda = () => { VIEW = 'bank'; render(); return +(document.body.innerText.match(/(\d+) frågor är dolda/) || [])[1]; }, utan = await e(dolda);
-  await e(() => { D.egna = [{ id:'e-1tszedw', kat:'Bilar', niva:1, q:'Test tre?', a:'Audi' }, { id:'e-1jlwg4j', kat:'Bilar', niva:1, q:'Test fyra?', a:'Audi' }]; S.open = null; VIEW = 'bank'; render(); });
+  await e(() => { D.egna = [{ id:'e-or1rek', kat:'Bilar', niva:1, q:'Test tre?', a:'Audi' }, { id:'e-nl2ptz', kat:'Bilar', niva:1, q:'Test fyra?', a:'Audi' }]; S.open = null; VIEW = 'bank'; render(); });
   kolla(utan > 0 && await e(dolda) === utan + 1, 'Frågebanken säger hur många som är dolda, och räknar en dubblett');
   kolla(await e(() => document.documentElement.scrollWidth <= innerWidth), 'Frågebanken ryms på 360 px'); await h.bild(tf, 'bank');
   await h.klar();

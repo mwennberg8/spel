@@ -24,6 +24,18 @@ const NYA = {
     [4, 'Vad heter ön i Vättern som man når med färja från Gränna?', 'Visingsö', 'På ön finns en ekskog som planterades på 1800-talet för att ge virke till flottan.'],
     [5, 'Vilken är Sveriges djupaste sjö?', 'Hornavan', 'Sjön ligger vid Arjeplog i Lappland och är drygt 220 meter djup.'],
     [5, 'Vilken är Sveriges sydligaste stad?', 'Trelleborg', 'Från hamnen går färjor till bland annat Tyskland och Polen.'],
+    // 2.40.0
+    [1, 'Vilket landskap är känt för spettekaka?', 'Skåne', 'Kakan bakas på ett spett över värme och kan bli över en meter hög.'],
+    [1, 'Vad heter friluftsmuseet med djurpark på Djurgården i Stockholm?', 'Skansen', 'Det öppnade 1891 och räknas som världens äldsta friluftsmuseum.'],
+    [2, 'I vilken stad ligger Astrid Lindgrens Värld?', 'Vimmerby', 'Parken började med att några familjer byggde en liten Katthult åt sina barn.'],
+    [2, 'Vilken stad i Östergötland har ett flygvapenmuseum och en känd domkyrka?', 'Linköping', 'Saab har byggt flygplan i staden sedan 1930-talet.'],
+    [3, 'I vilken småländsk stad ligger Utvandrarnas hus?', 'Växjö', 'Där finns Karl-Oskardagen, uppkallad efter huvudpersonen i Mobergs Utvandrarna.'],
+    [3, 'Vilken stad är känd för sitt stora stålverk och ligger vid Storsjön i Gästrikland?', 'Sandviken', 'Järnverket grundades 1862 av Göran Fredrik Göransson.'],
+    [3, 'Vilken småländsk ort är känd för polkagrisar?', 'Gränna', 'Änkan Amalia Eriksson fick tillstånd att baka dem 1859.'],
+    [4, 'Vilken nationalpark i Lappland är känd för Rapadalens delta?', 'Sarek', 'Det finns nästan inga leder, broar eller stugor i parken.'],
+    [4, 'På vilken ö ligger vikingastaden Birka?', 'Björkö', 'Ön ligger i Mälaren, och staden hade sin storhetstid på 800-talet.'],
+    [5, 'Vilken är Sveriges äldsta stad som finns kvar i dag?', 'Sigtuna', 'Den grundades omkring år 980. Storgatan går fortfarande där den gick då.'],
+    [5, 'Vad heter Sveriges nordligaste kyrkby, vid finska gränsen, känd för predikanten Lars Levi Laestadius?', 'Karesuando', 'Laestadius var också en skicklig botaniker och har gett namn åt flera växter.'],
   ],
   '80-talet': [
     [1, 'Vilken liten utomjording vill "ringa hem" i Steven Spielbergs film från 1982?', 'E.T.', 'Filmen var länge världens mest inkomstbringande, tills Jurassic Park gick om.'],
@@ -49,6 +61,19 @@ const NYA = {
     [5, 'Vad hette oljetankern som gick på grund i Alaska 1989?', 'Exxon Valdez', 'Olyckan ledde till lagar om att oljetankrar måste ha dubbla skrov.'],
     [5, 'Vad hette mannen som sköt påven Johannes Paulus II 1981?', 'Mehmet Ali Ağca', 'Påven besökte honom i fängelset två år senare och förlät honom.'],
     [2, 'Vilken duo gjorde "Wake Me Up Before You Go-Go" 1984?', 'Wham!', 'Titeln kom från en lapp som Andrew Ridgeley hade skrivit till sina föräldrar.'],
+    // 2.40.0
+    [1, 'Vilken blå tecknad familj bodde i svamphus och jagades av Gargamel?', 'Smurfarna', 'De skapades redan 1958 av belgaren Peyo, men tv-serien kom 1981.'],
+    [1, 'Vad spelade Jane Fonda in på video så att folk började motionera hemma?', 'Aerobics (gympa)', 'Hennes första video från 1982 såldes i miljontals exemplar.'],
+    [2, 'Vad måste man göra med ett hyrt videoband innan man lämnade tillbaka det?', 'Spola tillbaka det', 'En del videobutiker tog ut en extra avgift av dem som glömde.'],
+    [2, 'Vem sjöng I Wanna Dance with Somebody 1987?', 'Whitney Houston', 'Hon hade sju listettor i rad i USA, fler än The Beatles.'],
+    [2, 'Vilken tidsmaskin till bil kör Marty McFly i Tillbaka till framtiden?', 'DeLorean', 'Den riktiga biltillverkaren hade redan gått i konkurs när filmen kom 1985.'],
+    [3, 'Vilken dansfilm med Patrick Swayze kom 1987?', 'Dirty Dancing', 'Repliken om att ingen sätter Baby i ett hörn tyckte Swayze själv var löjlig.'],
+    [3, 'Vilket band med sångaren Sting gjorde låten Every Breath You Take?', 'The Police', 'Många spelar den på bröllop, men texten handlar om en svartsjuk man som spionerar.'],
+    [4, 'Vilket lyxfartygs vrak hittades på Atlantens botten 1985?', 'Titanics', 'Robert Ballard letade egentligen efter sjunkna ubåtar åt flottan och fick leta vidare på tiden som blev över.'],
+    [4, 'Vad hette den polska fackföreningen som leddes av Lech Wałęsa?', 'Solidaritet', 'Han var elektriker på varvet i Gdańsk och blev senare president.'],
+    [4, 'Vilken rymdfärja exploderade 73 sekunder efter starten 1986?', 'Challenger', 'Ombord fanns läraren Christa McAuliffe, som skulle hålla lektioner från rymden.'],
+    [5, 'Vilket krig utkämpades mellan Storbritannien och Argentina 1982?', 'Falklandskriget', 'Det varade i 74 dagar.'],
+    [5, 'På vilket torg i Peking slogs studenternas protester ner 1989?', 'Himmelska fridens torg', 'Bilden av en ensam man framför en rad stridsvagnar blev världsberömd.'],
   ],
   '90-talet': [
     [1, 'Vilken film från 1993 handlar om en park med klonade dinosaurier?', 'Jurassic Park', 'Dinosaurierna syns bara i bild i ungefär en kvart av filmen.'],
@@ -75,6 +100,17 @@ const NYA = {
     [2, 'Vilket pojkband gjorde "I Want It That Way" 1999?', 'Backstreet Boys', 'Låten skrevs av svenskarna Max Martin och Andreas Carlsson.'],
     [3, 'Vad kallades de runda pappbrickorna som man samlade på och slog omkull i högar?', 'Pogs', 'Namnet kommer från en juice på Hawaii, där leken spelades med flaskornas lock.'],
     [4, 'Vad hette kometen som syntes tydligt på himlen våren 1997?', 'Hale-Bopp', 'Den kommer tillbaka om ungefär 2 400 år.'],
+    // 2.40.0
+    [1, 'Vad ringde man ifrån på stan innan alla hade mobil?', 'En telefonkiosk', 'På 90-talet samlade många på telefonkort med olika bilder.'],
+    [1, 'Vilken brittisk tjejgrupp slog igenom med Wannabe 1996?', 'Spice Girls', 'De fem kallades Posh, Scary, Sporty, Baby och Ginger.'],
+    [2, 'Vad hette den lurviga leksaken med stora öron som pratade sitt eget språk?', 'Furby', 'Amerikanska säkerhetstjänsten NSA förbjöd den, av rädsla för att den skulle spela in samtal.'],
+    [2, 'Vilken tv-serie handlade om badvakter i Kalifornien, med Pamela Anderson och David Hasselhoff?', 'Baywatch', 'Serien lades ner efter en säsong, men Hasselhoff var med och räddade den.'],
+    [3, 'Vilken sydafrikansk frihetskämpe släpptes 1990 efter 27 år i fängelse?', 'Nelson Mandela', 'Fyra år senare blev han landets president.'],
+    [3, 'Vilken svensk tv-såpa i TV4 utspelade sig i den påhittade förorten Mälarviken?', 'Tre Kronor', 'I det sista avsnittet sprängdes flera av rollfigurerna i luften.'],
+    [4, 'Vilken norsk längdåkare vann åtta OS-guld på 90-talet?', 'Bjørn Dæhlie', 'Efter karriären blev han affärsman med egna sportkläder.'],
+    [4, 'Vilken stad i Bosnien var belägrad i nästan fyra år?', 'Sarajevo', 'Bara åtta år tidigare hade staden varit värd för vinter-OS.'],
+    [5, 'Vem ledde it-företaget Framtidsfabriken, klädd i orange fleecetröja?', 'Jonas Birgersson', 'Han ville ge alla svenskar bredband och kallades Bredbandsjesus.'],
+    [5, 'Vad hette den ryska rymdstationen som drabbades av både brand och krock 1997?', 'Mir', 'Den störtades i Stilla havet 2001. Namnet betyder både fred och värld.'],
   ],
   '2000-talet': [
     [1, 'Vilken film av James Cameron från 2009 utspelar sig på månen Pandora?', 'Avatar', 'Avatar är världens mest inkomstbringande film utan hänsyn till inflation.'],
@@ -108,6 +144,17 @@ const NYA = {
     [4, 'Vad heter orkanen som översvämmade New Orleans 2005?', 'Katrina', 'Omkring 80 procent av staden hamnade under vatten.'],
     [5, 'Vad heter kaptenen som nödlandade ett flygplan på Hudsonfloden 2009?', 'Chesley "Sully" Sullenberger', 'Alla 155 ombord överlevde.'],
     [5, 'Vilken bank blev huvudperson i Islands krasch 2008, med nätkontot Icesave?', 'Landsbanki', 'Island lät bankerna gå under i stället för att rädda dem.'],
+    // 2.40.0
+    [1, 'Vilken naturkatastrof drabbade bland annat Thailand på annandag jul 2004?', 'Tsunamin (flodvågen)', 'Över 500 svenskar omkom.'],
+    [1, 'Vilket svenskt tv-program sökte nya popstjärnor med start 2004?', 'Idol', 'Kishti Tomita och Peter Swartling satt i den första juryn.'],
+    [2, 'Vilken film från 2006 har Meryl Streep som iskall chef på en modetidning?', 'Djävulen bär Prada', 'Många tror att förebilden är Vogues chef Anna Wintour.'],
+    [2, 'Vilket brittiskt band gjorde Viva la Vida?', 'Coldplay', 'Titeln lånade de från en tavla av Frida Kahlo.'],
+    [3, 'Vem blev Tysklands första kvinnliga förbundskansler 2005?', 'Angela Merkel', 'Hon satt i 16 år och är utbildad fysiker.'],
+    [3, 'Vilken påve dog 2005 efter mer än 26 år?', 'Johannes Paulus II', 'Han var polack och den förste icke-italienske påven på 455 år.'],
+    [4, 'Vilken svensk finansminister var känd för hästsvans och ring i örat?', 'Anders Borg', 'Financial Times utsåg honom till Europas bästa finansminister 2011.'],
+    [4, 'Vilken duo gjorde låten Hey Ya! 2003?', 'Outkast', 'Texten uppmanar en att skaka "som en polaroidbild", vilket inte hjälper bilden alls.'],
+    [5, 'Vilket amerikanskt energibolag gick under 2001 efter jättelikt bokföringsfusk?', 'Enron', 'Revisionsfirman Arthur Andersen drogs med i fallet.'],
+    [5, 'I vilken stad hölls G8-mötet 2001 där demonstranten Carlo Giuliani sköts?', 'Genua', 'En månad tidigare hade det varit kravaller vid EU-toppmötet i Göteborg.'],
   ],
   '2010-talet': [
     [1, 'Vad heter Disneyfilmen från 2013 om systrarna Elsa och Anna?', 'Frost', 'Filmen är löst byggd på H.C. Andersens saga "Snödrottningen".'],
@@ -139,6 +186,17 @@ const NYA = {
     [4, 'Vad heter skeppet som gick på grund vid den italienska ön Giglio 2012?', 'Costa Concordia', 'Kaptenen dömdes till 16 års fängelse.'],
     [5, 'Vad kallades de franska protesterna som började 2018 efter höjda bränsleskatter?', 'Gula västarna', 'Alla bilister i Frankrike måste ha en sådan väst i bilen.'],
     [5, 'Vad heter mannen som läckte hemliga uppgifter om NSA 2013?', 'Edward Snowden', 'Han bor sedan dess i Ryssland.'],
+    // 2.40.0
+    [1, 'Vilken brittisk prins gifte sig med Kate Middleton 2011?', 'William', 'De träffades på universitetet i Saint Andrews i Skottland.'],
+    [1, 'Vad röstade britterna för att lämna 2016?', 'EU', 'Själva utträdet skedde först i slutet av januari 2020.'],
+    [2, 'Vilket bilföretag avslöjades 2015 med att ha fuskat med avgasvärden?', 'Volkswagen', 'Programmet i bilen kände av när den testades och höll då nere utsläppen.'],
+    [2, 'Vilken brittisk sångerska, känd för Rehab, dog 2011?', 'Amy Winehouse', 'Hon blev 27 år, precis som Kurt Cobain, Janis Joplin och Jimi Hendrix.'],
+    [3, 'Vilket japanskt kärnkraftverk havererade efter en tsunami 2011?', 'Fukushima', 'Vågen var ungefär 14 meter hög, mer än dubbelt så hög som skyddsmuren.'],
+    [3, 'Vilken halvö tog Ryssland från Ukraina 2014?', 'Krim', 'Ryska soldater utan beteckningar kallades "små gröna män".'],
+    [4, 'Vilken musiker fick Nobelpriset i litteratur 2016?', 'Bob Dylan', 'Han kom inte till festen. Patti Smith sjöng i stället och kom av sig mitt i låten.'],
+    [4, 'Vilken vulkan på Island stoppade flygtrafiken i Europa 2010?', 'Eyjafjallajökull', 'Runt 100 000 flyg ställdes in på en vecka.'],
+    [5, 'Vad kallades läckan 2016 om skatteparadis, från advokatbyrån Mossack Fonseca?', 'Panamadokumenten', 'Islands statsminister avgick efter att ha blivit överraskad i en svensk tv-intervju.'],
+    [5, 'Vad hette landaren som studsade till ro på en komet 2014?', 'Philae', 'Den följde med rymdsonden Rosetta, som hade varit på väg i tio år.'],
   ],
   'Mat & dryck': [
     [1, 'Vilken grönsak får många att gråta när de hackar den?', 'Lök', 'När löken skärs bildas en svavelhaltig gas som retar ögonen.'],
@@ -172,6 +230,19 @@ const NYA = {
     [1, 'I vilken månad är det traditionellt kräftskiva?', 'Augusti', 'Förr var det förbjudet att fiska kräftor före augusti.'],
     [1, 'Från vilket land kommer vinet Rioja?', 'Spanien', 'Regionen Rioja ligger i norra Spanien och är mest känd för sina röda viner.'],
     [2, 'Vad heter skalan som mäter hur stark chili är?', 'Scovilleskalan', 'Den är uppkallad efter apotekaren Wilbur Scoville.'],
+    // 2.40.0
+    [1, 'Vilken ost har man traditionellt i en grekisk sallad?', 'Feta', 'Bara ost från vissa delar av Grekland får heta feta inom EU.'],
+    [1, 'Vad heter den franska halvmånformade frukostbullen?', 'Croissant', 'Den kommer ursprungligen från Österrike, där den hette kipferl.'],
+    [2, 'Vad heter den italienska risrätten som man rör i medan man häller på buljong?', 'Risotto', 'Ett klassiskt ris till rätten är arborio.'],
+    [2, 'Vilken sorts dryck är Chardonnay och Riesling?', 'Vitt vin', 'Det är namnen på druvorna.'],
+    [3, 'Vilken ost har man i en klassisk caprese med tomat och basilika?', 'Mozzarella', 'Salladen har samma färger som den italienska flaggan.'],
+    [3, 'Från vilken växt kommer vanilj?', 'En orkidé', 'Blommorna måste ofta pollineras för hand, och därför är äkta vanilj så dyr.'],
+    [4, 'Vad kallas den franska blandningen av lika delar smör och mjöl som reder en sås?', 'Roux', 'Ju längre man steker den, desto mörkare blir såsen och desto sämre tjocknar den.'],
+    [4, 'Vilken rysk soppa görs på rödbetor?', 'Borsjtj', 'Ukraina fick sin variant upptagen på Unescos lista över hotade kulturarv 2022.'],
+    [4, 'Vilken fransk sås gör man av äggulor, smör, dragon och vinäger?', 'Bearnaisesås', 'Den skapades utanför Paris på 1830-talet, inte i landskapet Béarn.'],
+    [4, 'Vad heter den spanska kalla tomatsoppan?', 'Gazpacho', 'Den äldsta varianten gjordes på bröd, vitlök och olja, långt innan tomaten kom till Europa.'],
+    [5, 'Vad heter bakterien som ger syrad mjölk sin syra, med ett namn som betyder mjölkstav?', 'Lactobacillus', 'Samma släkte finns i surdeg och surkål.'],
+    [5, 'Vilket bär smaksätter gin?', 'Enbär', 'Namnet gin kommer av det holländska ordet för en, jenever.'],
   ],
   'Sport': [
     [1, 'Vad kallas det när en fotbollsspelare gör tre mål i samma match?', 'Hattrick', 'Ordet kommer från cricket på 1800-talet, där den som lyckades kunde få en hatt.'],
@@ -204,6 +275,20 @@ const NYA = {
     [5, 'Vem var förbundskapten när Sverige vann fyra EM-guld i handboll 1994–2002?', 'Bengt Johansson', 'Laget kallades Bengan Boys.'],
     [1, 'Vad kallas Sveriges herrlandslag i ishockey?', 'Tre Kronor', 'Namnet kommer från de tre kronorna på landslagströjan.'],
     [2, 'Vilken boxare kallade sig The Greatest?', 'Muhammad Ali', 'Han hette Cassius Clay tills han bytte namn 1964.'],
+    // 2.40.0
+    [1, 'Vilken svensk golfspelare har vunnit tio majortävlingar?', 'Annika Sörenstam', '2003 tävlade hon mot männen på PGA-touren, som första kvinna på 58 år.'],
+    [1, 'I vilken skånsk badort spelas den stora tennistävlingen varje sommar?', 'Båstad', 'Centrecourten ligger ett stenkast från havet.'],
+    [2, 'I vilken sport tog Anja Pärson OS-guld?', 'Alpin skidåkning (slalom)', 'Hon firade sina segrar med ett magplask i snön, det så kallade sälen.'],
+    [2, 'I vilken sport säger domaren "love" i stället för noll?', 'Tennis', 'En teori är att ordet kommer från franskans l\'œuf, ägget, för att nollan liknar ett ägg.'],
+    [2, 'Vilken svensk stavhoppare har slagit världsrekordet gång på gång?', 'Armand "Mondo" Duplantis', 'Som barn hoppade han i familjens trädgård i Louisiana.'],
+    [3, 'Vad heter de tre stora cykelloppen: Giro d\'Italia, Vuelta a España och …?', 'Tour de France', 'Ledaren har en gul tröja, eftersom tidningen som startade loppet trycktes på gult papper.'],
+    [3, 'Vilken sport utövar man i en velodrom?', 'Bancykling', 'Banan kan luta mer än 40 grader i kurvorna.'],
+    [3, 'Vilken svensk simmare vann 100 meter fjäril i OS 2016?', 'Sarah Sjöström', 'Hon blev den första svenska kvinnan med ett OS-guld i simning.'],
+    [4, 'I vilken sport tävlar man om Davis Cup?', 'Tennis', 'Sverige har vunnit sju gånger, första gången 1975.'],
+    [4, 'Vad heter zonen framför målet som målvakten styr över i handboll?', 'Målgården', 'Linjen ligger sex meter från målet.'],
+    [5, 'Vad kunde man ta OS-medalj i mellan 1912 och 1948, förutom idrott?', 'Konst (måleri, musik och litteratur)', 'Bidragen skulle handla om idrott.'],
+    [5, 'Vem blev den första att springa en engelsk mil på under fyra minuter, 1954?', 'Roger Bannister', 'Han blev sedan neurolog och tyckte att det var hans viktigare insats.'],
+    [5, 'Vilken svensk bordtennisspelare vann OS-guld 1992?', 'Jan-Ove Waldner', 'I Kina är han så känd att han har kallats "Det eviga trädet".'],
   ],
   'Film & TV': [
     [1, 'Vad heter trollkarlsskolan i Harry Potter?', 'Hogwarts', 'Tåget dit går från perrong nio och trekvart.'],
@@ -230,6 +315,20 @@ const NYA = {
     [5, 'Vem är ensam om att ha vunnit tre Oscar för bästa manliga huvudroll?', 'Daniel Day-Lewis', 'Han har fått dem för "Min vänstra fot", "There Will Be Blood" och "Lincoln".'],
     [1, 'Vem spelar boxaren Rocky?', 'Sylvester Stallone', 'Han skrev manuset själv på några dagar och vägrade sälja det om han inte fick huvudrollen.'],
     [5, 'Vad heter Bo Widerbergs film från 1967 om en lindanserska och en löjtnant på flykt?', 'Elvira Madigan', 'Musiken av Mozart i filmen har till och med fått filmens namn som smeknamn.'],
+    // 2.40.0
+    [1, 'Vad heter agenten med rätt att döda och kodnumret 007?', 'James Bond', 'Författaren Ian Fleming tog namnet från en fågelforskare.'],
+    [1, 'Vilken superhjälte har Gotham City som hemstad?', 'Batman', 'Han dök upp första gången i en serietidning 1939.'],
+    [2, 'Vilken färg har E.T:s lysande fingertopp?', 'Röd (rödorange)', 'Hjärtat lyser i samma färg när han mår bra.'],
+    [2, 'Vad heter den svenska filmserien med en vild båtjakt från Stockholm till Göteborg?', 'Göta kanal', 'Den första filmen kom 1981 och blev en av de mest sedda i Sverige på 80-talet.'],
+    [2, 'Vilken film handlar om Neo som väljer mellan ett rött och ett blått piller?', 'The Matrix', 'Den gröna koden på skärmarna bygger på recept ur en japansk kokbok.'],
+    [3, 'Vad heter volleybollen som Tom Hanks pratar med på en öde ö?', 'Wilson', 'Filmen heter Cast Away. En av bollarna såldes på auktion 2021 för flera hundra tusen dollar.'],
+    [3, 'I vilken film letar fyra killar efter en försvunnen pojke längs ett järnvägsspår?', 'Stand by Me', 'Den bygger på en berättelse av Stephen King.'],
+    [3, 'Vem regisserade Pulp Fiction och Kill Bill?', 'Quentin Tarantino', 'Innan han slog igenom jobbade han i en videobutik.'],
+    [4, 'Vilken svensk skådespelare spelar schack med Döden i Det sjunde inseglet?', 'Max von Sydow', 'Han var 27 år när filmen spelades in.'],
+    [4, 'Vilken skådespelare spelar tre olika roller i Dr. Strangelove?', 'Peter Sellers', 'Han skulle ha spelat en fjärde också, men skadade foten.'],
+    [4, 'Vilken regissör gjorde Psycho och Fåglarna?', 'Alfred Hitchcock', 'Han är själv med en kort stund i nästan alla sina filmer.'],
+    [5, 'Vilken film från 1994 handlar om Andy Dufresne som fängslas oskyldigt?', 'Nyckeln till frihet', 'Den gick dåligt på bio men blev med tiden en av världens mest älskade filmer.'],
+    [5, 'Vilken japansk regissör gjorde De sju samurajerna?', 'Akira Kurosawa', 'Filmen gjordes om till västern och fick heta 7 vågade livet.'],
   ],
   'Natur & vetenskap': [
     [1, 'Vilket träd får ekollon?', 'Eken', 'En ek kan bli över tusen år gammal.'],
@@ -265,6 +364,18 @@ const NYA = {
     [1, 'Vem blev berömd för sin bok om arternas uppkomst 1859?', 'Charles Darwin', 'Han reste jorden runt med fartyget Beagle i nästan fem år.'],
     [1, 'Vad kallas det när havet stiger och sjunker på grund av månen?', 'Tidvatten (ebb och flod)', 'I Fundybukten i Kanada kan skillnaden bli över 15 meter.'],
     [2, 'Vilket ämne gör bladen gröna?', 'Klorofyll', 'På hösten bryts det gröna ner, och då syns de gula färgerna.'],
+    // 2.40.0
+    [1, 'Vad kallas det när vatten blir till ånga?', 'Att det kokar eller avdunstar', 'Vatten avdunstar även när det är kallt, det är därför tvätten torkar utomhus.'],
+    [2, 'Vilket träd har vit stam med svarta fläckar?', 'Björken', 'Den vita färgen kommer av ämnet betulin, som skyddar stammen.'],
+    [2, 'Vad kallas det när en björn eller igelkott sover genom vintern?', 'Dvala eller ide', 'Igelkottens kroppstemperatur sjunker till några få grader.'],
+    [3, 'Vilken enhet mäter man ljudstyrka i?', 'Decibel', 'Den är uppkallad efter Alexander Graham Bell.'],
+    [3, 'Vad kallas skalan som mäter hur surt något är?', 'pH', 'Skalan går från 0 till 14, och rent vatten har ungefär 7.'],
+    [4, 'Vad finns i mitten av de flesta regndroppar när de bildas?', 'Ett dammkorn (en partikel)', 'Även pollen och havssalt fungerar. Utan dem skulle det nästan aldrig regna.'],
+    [4, 'Vilket är det hårdaste naturliga materialet?', 'Diamant', 'Den består av samma ämne som blyertsen i en penna, kol.'],
+    [4, 'Vilken skala användes länge för att ange hur starka jordskalv är?', 'Richterskalan', 'Varje steg betyder tio gånger större utslag.'],
+    [5, 'Vad heter den tidigaste kända förfadern i Etiopien som fick namn efter en Beatleslåt?', 'Lucy', 'Forskarna spelade Lucy in the Sky with Diamonds i lägret när hon hittades 1974.'],
+    [5, 'Vilken forskare har gett namn åt genernas arvslagar efter försök med ärtor?', 'Gregor Mendel', 'Han var munk och odlade tiotusentals ärtplantor i klostrets trädgård.'],
+    [5, 'Vad heter partikeln som bevisades i Cern 2012?', 'Higgspartikeln', 'Peter Higgs hade förutsagt den redan 1964.'],
   ],
   'Världen': [
     [1, 'Vilken stad kallas "The Big Apple"?', 'New York', 'Smeknamnet spreds av en sportjournalist på 1920-talet.'],
@@ -280,6 +391,17 @@ const NYA = {
     [5, 'Vilket land är helt omgivet av Sydafrika?', 'Lesotho', 'Hela landet ligger över 1 000 meters höjd.'],
     [5, 'Vad heter huvudstaden i Burkina Faso?', 'Ouagadougou', 'Staden är värd för en av Afrikas största filmfestivaler.'],
     [1, 'Vilket är världens högsta berg?', 'Mount Everest', 'Edmund Hillary och Tenzing Norgay nådde toppen först, 1953.'],
+    // 2.40.0
+    [1, 'Vad heter Japans huvudstad?', 'Tokyo', 'Med förorterna bor det över 35 miljoner människor där.'],
+    [1, 'Vilket språk talar de flesta i Mexiko?', 'Spanska', 'Mexiko har fler spansktalande än något annat land, även Spanien.'],
+    [2, 'Vilken flod rinner genom London?', 'Themsen', 'Den var så förorenad 1858 att parlamentet nästan fick flytta på grund av stanken.'],
+    [2, 'Vilken kanal förbinder Medelhavet med Röda havet?', 'Suezkanalen', '2021 fastnade jättefartyget Ever Given på tvären och stoppade trafiken i sex dagar.'],
+    [3, 'Vilket är Afrikas högsta berg?', 'Kilimanjaro', 'Det är en slocknad vulkan i Tanzania, nästan 5 900 meter hög.'],
+    [3, 'Vad heter Kanadas största stad?', 'Toronto', 'Runt hälften av invånarna är födda i ett annat land.'],
+    [4, 'Vilket land tillhör Galápagosöarna?', 'Ecuador', 'Djuren där gav Charles Darwin idéer till teorin om evolutionen.'],
+    [4, 'Vilken stat i USA köptes från Ryssland 1867?', 'Alaska', 'Priset var 7,2 miljoner dollar, och många tyckte att det var bortkastade pengar.'],
+    [5, 'Vad heter huvudstaden i Nya Zeeland?', 'Wellington', 'Många gissar på Auckland, som är tre gånger så stor.'],
+    [5, 'Vilket land är helt omgivet av Senegal, utom vid kusten?', 'Gambia', 'Landet följer floden Gambia och är på de flesta ställen bara några mil brett.'],
   ],
   'Musik': [
     [1, 'Hur många strängar har en vanlig gitarr?', 'Sex', 'En vanlig elbas har fyra.'],
@@ -305,6 +427,18 @@ const NYA = {
     [4, 'Vad kallas det i musik när det blir starkare och starkare?', 'Crescendo', 'Motsatsen heter diminuendo.'],
     [4, 'Vem skrev "I bergakungens sal"?', 'Edvard Grieg', 'Den skrevs till Ibsens pjäs "Peer Gynt".'],
     [5, 'Vilket instrument spelar Yo-Yo Ma?', 'Cello', 'Han glömde en gång sitt miljondyra instrument i en taxi i New York, men fick tillbaka det.'],
+    // 2.40.0
+    [1, 'Vilket instrument i kyrkan spelar man på med både händer och fötter?', 'Orgel', 'De största har över tiotusen pipor.'],
+    [1, 'Vad kallas den som står framför en orkester och visar takten med en pinne?', 'Dirigent', 'Pinnen heter taktpinne och väger bara några gram.'],
+    [2, 'Vilket band gjorde Smoke on the Water?', 'Deep Purple', 'Texten handlar om en riktig brand i ett kasino vid Genèvesjön 1971.'],
+    [2, 'Vilken grupp gjorde låten Hotel California?', 'Eagles', 'Gitarrsolot på slutet spelas av två gitarrister och är över två minuter långt.'],
+    [2, 'I vilket band spelade Mick Jagger och Keith Richards?', 'The Rolling Stones', 'Bandet gjorde sin första spelning 1962.'],
+    [3, 'Vilket svenskt hårdrocksband har medlemmar som kallas Nameless Ghouls?', 'Ghost', 'Sångaren Tobias Forge höll länge sin identitet hemlig bakom masken.'],
+    [3, 'Vad heter den lägsta sångrösten hos män?', 'Bas', 'Den högsta kallas tenor, eller kontratenor om den är riktigt ljus.'],
+    [4, 'Vilket instrument spelar man på utan att röra vid det?', 'Theremin', 'En ryss uppfann det kring 1920, och det låter som en spökfilm.'],
+    [4, 'Vilken kompositör skrev baletten Svansjön?', 'Pjotr Tjajkovskij', 'Han skrev också Nötknäpparen, som spelas över hela världen vid jul.'],
+    [5, 'Vilken svensk kompositör skrev Midsommarvaka?', 'Hugo Alfvén', 'Han använde melodier som han hade hört spelmän spela i Stockholms skärgård.'],
+    [5, 'Vad betyder musikordet piano, när det står i noterna?', 'Svagt (tyst)', 'Instrumentet hette från början pianoforte, för att det kunde spela både svagt och starkt.'],
   ],
   'Historia': [
     [1, 'Vilket folk byggde Colosseum?', 'Romarna', 'Arenan stod klar omkring år 80 och rymde minst 50 000 åskådare.'],
@@ -338,6 +472,20 @@ const NYA = {
     [5, 'Vad hette freden 1658 som gav Sverige Skåne, Halland och Blekinge?', 'Freden i Roskilde', 'Karl X Gustav hade gått med hären över isen på Stora Bält.'],
     [1, 'Vad kallas den långa spänningen mellan USA och Sovjetunionen efter andra världskriget?', 'Kalla kriget', 'Det räknas som över när Sovjetunionen upplöstes 1991.'],
     [1, 'Vilket passagerarfartyg förliste på Östersjön i september 1994?', 'Estonia', '852 människor dog.'],
+    // 2.40.0
+    [1, 'Vilket lands kejsare kallades tsar?', 'Ryssland', 'Den siste, Nikolaj II, avsattes 1917.'],
+    [1, 'Vad kallades de nordiska sjöfararna som plundrade och handlade för tusen år sedan?', 'Vikingar', 'De hade inga horn på hjälmarna. Det hittade man på under 1800-talet.'],
+    [2, 'Vad använde romarna till att tvätta kläder, som de samlade in i krukor på gatan?', 'Urin', 'Kejsare Vespasianus tog till och med ut skatt på den.'],
+    [2, 'Vad lämnade drottning Kristina 1654 för att kunna byta religion?', 'Tronen (kronan)', 'Hon flyttade till Rom och ligger begravd i Peterskyrkan.'],
+    [2, 'Vilken fransk kejsare förlorade slaget vid Waterloo?', 'Napoleon', 'Han skickades sedan till ön Sankt Helena, där han dog 1821.'],
+    [2, 'Vilken drottning i Egypten hade en kärleksaffär med Julius Caesar?', 'Kleopatra', 'Hon levde närmare vår tid än pyramidernas byggande.'],
+    [3, 'Vilken amerikansk president sköts i Dallas 1963?', 'John F. Kennedy', 'Hans vice president Lyndon B. Johnson svor eden ombord på flygplanet hem.'],
+    [3, 'Vilken stat bildades av Tyskland i öster 1949?', 'DDR (Östtyskland)', 'Den upphörde den 3 oktober 1990, som nu är Tysklands nationaldag.'],
+    [4, 'Vad hette det första universitetet i Norden, grundat 1477?', 'Uppsala universitet', 'Köpenhamn fick sitt två år senare.'],
+    [4, 'Vilken stad hette Konstantinopel fram till 1900-talet?', 'Istanbul', 'Ännu tidigare hette den Bysans.'],
+    [5, 'Vilket år fick kvinnor i Sverige rösta i ett riksdagsval för första gången?', '1921', 'Då valdes de fem första kvinnorna in, bland dem Kerstin Hesselgren.'],
+    [5, 'Vilket land förlorade ett "krig" mot emuer 1932?', 'Australien', 'Soldater med kulsprutor skulle stoppa 20 000 fåglar som åt upp skörden, men gav upp.'],
+    [5, 'Vad hette freden 1648 som avslutade trettioåriga kriget?', 'Westfaliska freden', 'Sverige fick bland annat Bremen, Wismar och en del av Pommern.'],
   ],
   'Ord & språk': [
     [1, 'Fyll i ordspråket: "Borta bra men … bäst"', 'hemma', 'Tyskarna har nästan samma ordspråk: "Ost und West, daheim das Best".'],
@@ -370,6 +518,19 @@ const NYA = {
     [5, 'Vilket konstgjort språk skapade Ludwik Zamenhof 1887?', 'Esperanto', 'Namnet betyder "en som hoppas".'],
     [5, 'Vad heter SAOB i sin helhet?', 'Svenska Akademiens ordbok', 'Arbetet började 1893 och sista bandet kom 2023.'],
     [1, 'Vad betyder förkortningen etc.?', 'Et cetera (och så vidare)', 'Det är latin och betyder och de övriga.'],
+    // 2.40.0
+    [1, 'Vilken bokstav är den vanligaste i svenska texter?', 'E', 'På andra plats kommer a.'],
+    [1, 'Vilket skiljetecken avslutar en fråga?', 'Frågetecken', 'I spanskan sätter man dessutom ett upp och ner i början av frågan.'],
+    [1, 'Vad kallas ord som betyder ungefär samma sak, som glad och lycklig?', 'Synonymer', 'Nästan alltid finns det en liten skillnad i hur orden används.'],
+    [2, 'Vad betyder uttrycket att "gå på pumpen"?', 'Att misslyckas (bli lurad)', 'Det är belagt sedan 1800-talet, men ingen vet säkert var det kommer ifrån.'],
+    [2, 'Vad betyder det att vara "pank"?', 'Att inte ha några pengar', 'Andra ord för samma sak är barskrapad, lusfattig och luspank.'],
+    [3, 'Vad kallas ordklassen som beskriver hur någon gör något, till exempel fort och gärna?', 'Adverb', 'Namnet betyder ungefär "till verbet".'],
+    [3, 'Vilket språk har engelskan lånat orden smörgåsbord och tungsten från?', 'Svenska', 'Tungsten är det engelska ordet för volfram och betyder just tung sten.'],
+    [4, 'Vad betyder det latinska uttrycket "in vino veritas"?', 'I vinet finns sanningen', 'Det brukar tillskrivas den romerske författaren Plinius den äldre.'],
+    [4, 'Vad kallas ett ord som är bildat av initialer och uttalas som ett ord, som Nato?', 'Akronym', 'Även laser och radar är akronymer från början.'],
+    [5, 'Vad kallas det när man råkar byta plats på ljud i två ord, som "kil och baffe"?', 'Spoonerism', 'Den är uppkallad efter den tankspridde engelske prästen Spooner.'],
+    [5, 'Vilket alfabet är uppkallat efter en munk och används i Bulgarien och Ryssland?', 'Det kyrilliska', 'Kyrillos och hans bror Methodios skapade egentligen ett äldre alfabet, det glagolitiska.'],
+    [5, 'Vad kallas ett ord eller uttryck som låter finare än det man menar, som "gå bort" i stället för dö?', 'Eufemism (förskönande omskrivning)', 'Ordet kommer från grekiskans ord för att tala väl.'],
   ],
   'Svenskt påhitt': [
     [1, 'Vilket svenskt godis i form av små skumbilar har funnits sedan 1953?', 'Ahlgrens bilar', 'De har marknadsförts som Sveriges mest köpta bil.'],
@@ -406,6 +567,18 @@ const NYA = {
     [4, 'Vad kallas Ericssons telefon från 1950-talet, där lur och nummerskiva satt ihop i ett stycke?', 'Kobran (Ericofon)', 'Nummerskivan satt på undersidan, så man fick lyfta hela telefonen för att ringa.'],
     [4, 'Vad uppfann Sven Wingquist 1907, som gör att maskiner snurrar lättare?', 'Det självreglerande kullagret (kullagret)', 'Samma år var han med och grundade SKF i Göteborg.'],
     [5, 'Vad uppfann studenterna Baltzar von Platen och Carl Munters i Stockholm på 1920-talet?', 'Kylskåpet utan rörliga delar (absorptionskylskåpet)', 'Det är helt tyst och används fortfarande i många husvagnar.'],
+    // 2.40.0
+    [1, 'Vilken svensk hamburgerkedja startade i Gällivare 1968?', 'Max', 'Den grundades av Curt Bergfors och Britta Andersson och är äldre i Sverige än McDonald\'s.'],
+    [1, 'Vilket svenskt godis blev en trend på TikTok 2024 så att folk köade i New York?', 'Lösgodis', 'I USA kallas det helt enkelt "Swedish candy".'],
+    [2, 'Vad heter bakverket med grön marsipan och chokladdoppade ändar?', 'Punschrulle (dammsugare)', 'Fyllningen var från början ett sätt att ta vara på gamla kaksmulor.'],
+    [2, 'Vilket svenskt familjeföretag gör Billys Pan Pizza?', 'Dafgårds (Gunnar Dafgård)', 'Fabriken ligger i Källby utanför Lidköping.'],
+    [3, 'Vad är Malmöföretaget TePe mest känt för att tillverka?', 'Tandborstar och mellanrumsborstar', 'Det började 1965 med en trekantig tandsticka av trä.'],
+    [4, 'Vilken vardagssak av plast kom svensken Sten Gustaf Thulin på i Norrköping?', 'Plastpåsen med handtag', 'Den var tänkt som ett miljövänligt alternativ till papperspåsen, som skulle användas många gånger.'],
+    [4, 'Vem målade de berömda trollen i sagoboken Bland tomtar och troll?', 'John Bauer', 'Han drunknade i Vättern 1918, bara 36 år gammal.'],
+    [4, 'Vilken svensk magsårsmedicin var i slutet av 90-talet världens mest sålda läkemedel?', 'Losec', 'Den togs fram av Astra i Mölndal.'],
+    [5, 'Vad uppfann C.E. Johansson i Eskilstuna så att man kunde mäta på tusendels millimeter?', 'Passbitar', 'Han kallades Mått-Johansson, och Henry Ford anställde honom.'],
+    [5, 'Vilken svensk ingenjör kom på att man ska slå hela numret innan mobilen ringer upp?', 'Laila Ohlgren', 'Tidigare bröts samtalen ofta om man körde bil medan man slog numret.'],
+    [5, 'Vilken svenskfödd ingenjör utvecklade det moderna blixtlåset?', 'Gideon Sundbäck', 'Han växte upp i Småland och gjorde sin uppfinning i USA 1913.'],
   ],
   'Blandat': [
     [1, 'Vilka två färger blandar man för att få orange?', 'Rött och gult', 'Färgen fick sitt namn efter apelsinen, inte tvärtom.'],
@@ -442,6 +615,17 @@ const NYA = {
     [1, 'Vilken ädelsten är känd för att vara röd?', 'Rubin', 'Rubin och safir är samma mineral, korund. Det är spårämnen som ger färgen.'],
     [2, 'Hur många år har ett par varit gifta när de firar silverbröllop?', '25', 'Guldbröllop firar man efter 50 år.'],
     [2, 'Vilket tal betyder bokstaven C bland de romerska siffrorna?', '100', 'C står för centum, som är latin för hundra.'],
+    // 2.40.0
+    [1, 'Vilket nummer ringer man i Sverige vid en nödsituation?', '112', 'Numret gäller i hela EU. Förr var det 90 000 i Sverige.'],
+    [1, 'Vilket badplagg är uppkallat efter en atoll där USA provsprängde atombomber?', 'Bikini', 'Den visades upp i Paris 1946, bara några dagar efter den första provsprängningen där.'],
+    [2, 'Hur gammal måste man vara för att få handla på Systembolaget?', '20 år', 'På krogen räcker det att vara 18.'],
+    [2, 'Vilken schackpjäs flyttar i form av ett L?', 'Springaren (hästen)', 'Det är den enda pjäsen som får hoppa över andra.'],
+    [3, 'Vad kallas bröllopsdagen när man har varit gift i 60 år?', 'Diamantbröllop', 'Efter 50 år är det guldbröllop och efter 25 silverbröllop.'],
+    [3, 'Vad kallas rädslan för spindlar?', 'Araknofobi', 'I den grekiska myten förvandlades vävaren Arachne till en spindel.'],
+    [4, 'Vem målade Flicka med pärlörhänge?', 'Johannes Vermeer', 'Tavlan hänger på Mauritshuis i Haag. Ingen vet vem flickan var.'],
+    [4, 'Vilken svensk konstnär är känd för bilderna av sitt hem i Sundborn?', 'Carl Larsson', 'Inredningen gjordes till stor del av hans fru Karin, som också var konstnär.'],
+    [5, 'Vem skapade skulpturen Tänkaren?', 'Auguste Rodin', 'Den skulle från början sitta ovanför en port som föreställer helvetet.'],
+    [5, 'Vad samlar en numismatiker på?', 'Mynt', 'Ordet kommer av det grekiska ordet för mynt, nomisma.'],
   ],
   'Djur': [
     [1, 'Vilket djur är känt för att bygga dammar?', 'Bävern', 'Bävern var utrotad i Sverige men återinfördes från Norge på 1920-talet.'],
@@ -478,6 +662,21 @@ const NYA = {
     [2, 'Vilken fågel lägger sina ägg i andra fåglars bon?', 'Göken', 'Gökungen knuffar ut de andra äggen ur boet.'],
     [2, 'Vilket svenskt kräldjur saknar ben men är ingen orm?', 'Kopparödlan', 'Den kan släppa svansen för att komma undan.'],
     [2, 'Vilken smal och snabb hundras används i hundkapplöpning?', 'Greyhound', 'Den kan springa omkring 70 kilometer i timmen.'],
+    // 2.40.0
+    [1, 'Vilket är världens största djur på land?', 'Afrikanska elefanten', 'En stor hane kan väga över sex ton.'],
+    [1, 'Vad kallas en hane bland får?', 'Bagge', 'En kastrerad bagge heter hammel.'],
+    [2, 'Vilken färg får flamingon fjädrarna av sin mat?', 'Rosa', 'Ungarna är gråa. Färgen kommer från alger och räkor.'],
+    [2, 'Vad kallas en hunds hona?', 'Tik', 'Ordet används också om hondjur hos varg och räv.'],
+    [2, 'Vilken fågel är världens största och kan springa i 70 kilometer i timmen?', 'Strutsen', 'Ögat är större än hjärnan.'],
+    [3, 'Vilket stort rovdjur är svart under sin vita päls?', 'Isbjörnen', 'Hårstråna är egentligen genomskinliga.'],
+    [3, 'Vilket fjälligt däggdjur rullar ihop sig till en boll när det känner sig hotat?', 'Myrkotten', 'Den är ett av världens mest smugglade djur, för fjällens skull.'],
+    [3, 'Vad äter en koala nästan bara?', 'Eukalyptusblad', 'Bladen ger så lite energi att den sover runt 20 timmar om dygnet.'],
+    [4, 'Vilken är Sveriges minsta fågel?', 'Kungsfågeln', 'Den väger fem till sex gram, ungefär som ett A4-papper.'],
+    [4, 'Vilken val har en lång, spiralvriden tand som ser ut som ett horn?', 'Narvalen', 'Förr såldes tanden som enhörningshorn för enorma summor.'],
+    [5, 'Vilket djur har fingeravtryck som är förvillande lika människans?', 'Koalan', 'De är så lika att de i teorin skulle kunna förväxlas på en brottsplats.'],
+    [5, 'Vilket havsdjur kan bli ung på nytt och kallas därför odödligt?', 'En manet (Turritopsis dohrnii)', 'Den kan gå tillbaka till att vara polyp i stället för att dö.'],
+    [5, 'Vilket pungdjur bajsar i kuber?', 'Vombaten', 'Formen gör att bajset ligger kvar på stenar och stockar, där det markerar revir.'],
+    [5, 'Vilket pyttelitet djur kan överleva både uttorkning och rymdens vakuum?', 'Björndjuret (trögkryparen)', 'Det har åtta ben och blir sällan längre än en millimeter.'],
   ],
   'Rymden': [
     [1, 'Vad kallas ljusstrecket på himlen som man önskar sig något av?', 'Stjärnfall (meteor)', 'Det är oftast ett gruskorn som brinner upp i atmosfären.'],
@@ -509,6 +708,22 @@ const NYA = {
     [5, 'Vad heter den första människan som gjorde en rymdpromenad, 1965?', 'Aleksej Leonov', 'Dräkten svällde upp så att han knappt kom in igen.'],
     [5, 'Vad heter området av isiga himlakroppar utanför Neptunus bana?', 'Kuiperbältet', 'Pluto finns där.'],
     [1, 'Vem blev den första svensken i rymden?', 'Christer Fuglesang', 'Det var i december 2006.'],
+    // 2.40.0
+    [1, 'Vad ser man på månen som aldrig har blåst bort, eftersom det saknas vind?', 'Astronauternas fotspår', 'De kan finnas kvar i miljontals år.'],
+    [1, 'Hur känns kroppen på månen jämfört med på jorden?', 'Mycket lättare', 'Den som väger 60 kilo här skulle bara väga som 10 kilo där.'],
+    [1, 'Vad heter Elon Musks rymdföretag?', 'SpaceX', 'Det var först med att landa och återanvända stora raketer.'],
+    [2, 'Vad säger astronauter att rymden luktar när de kommer in från en promenad?', 'Bränt (bränd biff eller svets)', 'Lukten sitter i dräkterna när luftslussen har stängts.'],
+    [2, 'Vad kallas den internationella rymdstationen med tre bokstäver?', 'ISS', 'Det har bott människor där utan avbrott sedan november 2000.'],
+    [2, 'Vad heter rymdteleskopet från 1990 som är uppkallat efter en amerikansk astronom?', 'Hubble', 'Spegeln var felslipad, så astronauter fick åka upp och ge det "glasögon".'],
+    [3, 'Vad händer med en astronauts kroppslängd i rymden?', 'Den ökar', 'Ryggraden sträcks ut med flera centimeter, men det går tillbaka på jorden.'],
+    [3, 'Vad hette Nasas program som tog människor till månen?', 'Apollo', 'Programmet hade som mest 400 000 personer i arbete.'],
+    [3, 'Vad orsakar norrsken?', 'Partiklar från solen (solvinden)', 'Grönt är vanligast och kommer från syre på omkring tio mils höjd.'],
+    [4, 'Vad heter Plutos största måne?', 'Charon (Karon)', 'Den är uppkallad efter färjkarlen som rodde de döda till dödsriket.'],
+    [4, 'Vad heter Nasas nya månprogram, uppkallat efter en grekisk gudinna?', 'Artemis', 'I myterna är hon tvillingsyster till Apollon.'],
+    [4, 'Vad kallas gränsen runt ett svart hål som ingenting kan ta sig ut från?', 'Händelsehorisonten', 'Inte ens ljuset är snabbt nog.'],
+    [5, 'Vilken rymdsond är det människotillverkade föremål som är längst bort från jorden?', 'Voyager 1', 'Den sköts upp 1977 och bär med sig en guldskiva med ljud från jorden.'],
+    [5, 'Vilken planets dygn är längre än dess år?', 'Venus', 'Den snurrar dessutom baklänges jämfört med de flesta andra planeter.'],
+    [5, 'Vilken är den största månen i solsystemet?', 'Ganymedes', 'Den kretsar runt Jupiter och är större än planeten Merkurius.'],
   ],
   'Litteratur': [
     [1, 'Vilken träfigur får en längre näsa när han ljuger?', 'Pinocchio', 'Boken skrevs av italienaren Carlo Collodi på 1880-talet.'],
@@ -555,6 +770,21 @@ const NYA = {
     [1, 'Vad heter senan längst ner på baksidan av underbenet?', 'Hälsenan (akillessenan)', 'Den är kroppens starkaste sena.'],
     [1, 'Vilket könshormon har män mest av?', 'Testosteron', 'Även kvinnor har testosteron, men mycket mindre.'],
     [2, 'Vad kallas det när man har för lite hemoglobin i blodet?', 'Blodbrist (anemi)', 'Den vanligaste orsaken är järnbrist.'],
+    // 2.40.0
+    [1, 'Vad heter benen som skyddar hjärta och lungor?', 'Revbenen', 'De flesta människor har tolv par, oavsett kön.'],
+    [1, 'Vad är det man mäter när man får ett övertryck och ett undertryck?', 'Blodtrycket', 'Runt 120/80 räknas som normalt för en vuxen.'],
+    [2, 'Vad heter muskeln på framsidan av överarmen?', 'Biceps', 'Namnet betyder tvåhövdad. Muskeln på baksidan har tre fästen och heter triceps.'],
+    [2, 'Vilken sida av kroppen har den flesta människor hjärtat lite förskjutet mot?', 'Vänster', 'Ungefär en av tiotusen har alla organ spegelvända.'],
+    [2, 'Vilken vätska börjar bryta ner maten redan i munnen?', 'Saliv', 'Man producerar ungefär en liter om dygnet.'],
+    [3, 'Vilket organ tillverkar gallan?', 'Levern', 'Den är också det enda inre organet som kan växa ut igen.'],
+    [3, 'Vad heter den genomskinliga hinnan längst fram på ögat?', 'Hornhinnan', 'Den saknar blodkärl och får syre direkt från luften.'],
+    [3, 'Vilket hormon sänker blodsockret?', 'Insulin', 'Det började användas som medicin 1922.'],
+    [4, 'Hur många halskotor har en människa?', 'Sju', 'Giraffen har precis lika många, fast mycket längre.'],
+    [4, 'Vad kallas den vita halvmånen längst in på nageln?', 'Lunula', 'Ordet är latin och betyder just liten måne.'],
+    [4, 'Vad heter kroppens allra minsta blodkärl?', 'Kapillärer', 'De är så smala att de röda blodkropparna måste gå i led.'],
+    [5, 'Vad heter det tunna benet i halsen som inte sitter ihop med något annat ben?', 'Tungbenet', 'Det hålls på plats av muskler och är viktigt när vi talar.'],
+    [5, 'Vad heter det medicinska ordet för näsblod?', 'Epistaxis', 'Man ska luta sig framåt, inte bakåt, och klämma ihop näsan.'],
+    [5, 'Vilken körtel i hjärnan tillverkar sömnhormonet melatonin?', 'Tallkottkörteln', 'Den är liten som ett riskorn. Filosofen Descartes trodde att själen satt där.'],
   ],
   'Teknik & prylar': [
     [1, 'Vad heter Microsofts kalkylprogram?', 'Excel', 'Det kom först till Apples datorer, 1985.'],
@@ -599,6 +829,18 @@ const NYA = {
     [3, 'Vilken finlandssvensk började skriva Linux som student?', 'Linus Torvalds', 'I dag körs Linux på nästan alla av världens snabbaste datorer.'],
     [3, 'Vad heter tjänsten där tusentals små satelliter ger internet på jorden?', 'Starlink', 'Satelliterna syns ibland som ett pärlband av ljus på natthimlen.'],
     [4, 'Vem uppfann webben när han arbetade på forskningscentret Cern?', 'Tim Berners-Lee', 'Chefen skrev "vagt men spännande" på hans första förslag.'],
+    // 2.40.0
+    [1, 'Vad heter Apples datorer?', 'Mac (Macintosh)', 'Namnet kommer från äppelsorten McIntosh.'],
+    [1, 'Vad kallas den lilla stickan som man sparar filer på och sätter i datorn?', 'USB-minne', 'De första, från år 2000, rymde bara åtta megabyte.'],
+    [2, 'Vad kallas det när man trycker med två fingrar och för isär dem på en mobil?', 'Zooma (nypa)', 'När Steve Jobs visade det 2007 flämtade publiken.'],
+    [2, 'Vilket märke blev känt för kameror som ger färdiga bilder direkt?', 'Polaroid', 'Uppfinnarens lilla dotter hade undrat varför man måste vänta på bilderna.'],
+    [2, 'Vad kallas en liten flygande farkost med fyra propellrar och kamera?', 'Drönare', 'Väger den över 250 gram måste man ha drönarkort i Sverige.'],
+    [3, 'Vilket danskt företag är känt för exklusiva högtalare och tv-apparater?', 'Bang & Olufsen', 'Det grundades 1925 i Struer på Jylland.'],
+    [3, 'Vilken brittisk uppfinnare gjorde över 5 000 prototyper av sin påslösa dammsugare?', 'James Dyson', 'Idén fick han av en cyklon på ett sågverk.'],
+    [4, 'Vad hette Microsofts musikspelare som skulle konkurrera med Ipod?', 'Zune', 'Den lades ner 2011. Färgen brun blev ett stående skämt.'],
+    [4, 'Vad står förkortningen RAM för i en dator?', 'Random access memory', 'På svenska heter det arbetsminne, och det töms när datorn stängs av.'],
+    [5, 'Vem grundade Microsoft ihop med Bill Gates?', 'Paul Allen', 'Han ägde också sportlag och en av världens största yachter.'],
+    [5, 'Vad hette den rumsstora datorn som blev klar i Philadelphia 1945?', 'ENIAC', 'Den vägde 27 ton och programmerades av sex kvinnor.'],
   ],
   'Appar & internet': [
     [1, 'Vad kallas skräppost med ett engelskt ord?', 'Spam', 'Ordet kommer från en sketch av Monty Python om konserverat kött.'],
@@ -633,6 +875,20 @@ const NYA = {
     [5, 'Vad heter arkivet på nätet där man kan se gamla versioner av webbsidor?', 'Wayback Machine (Internet Archive)', 'Det har sparat sidor sedan 1996.'],
     [5, 'Vad hette den svenska fildelningssajten med ett piratskepp i loggan?', 'The Pirate Bay', 'Grundarna dömdes 2009.'],
     [2, 'Vad heter e-postprogrammet i Microsofts Officepaket?', 'Outlook', 'Programmet kom 1997 och har mejl, kalender och kontakter i samma fönster.'],
+    // 2.40.0
+    [1, 'Vad kallas det när en app har svart bakgrund för att skona ögonen?', 'Mörkt läge (dark mode)', 'På vissa skärmar sparar det också batteri.'],
+    [1, 'Vad heter Apples butik för appar?', 'App Store', 'Den öppnade 2008 med 500 appar. I dag finns det närmare två miljoner.'],
+    [1, 'Vilken svensk sajt är störst för bostäder till salu?', 'Hemnet', 'Många tittar där utan att alls ha tänkt flytta.'],
+    [2, 'Vad hette Microsofts chattprogram där man kunde skicka en skakande "knuff"?', 'MSN Messenger', 'Det stängdes 2013, efter att Microsoft hade köpt Skype.'],
+    [2, 'Vilken AI-tjänst från Open AI slog igenom i slutet av 2022?', 'ChatGPT', 'Den fick en miljon användare på fem dagar.'],
+    [3, 'Vad heter det svenska nätforumet där anonyma användare diskuterar allt från brott till kändisar?', 'Flashback', 'Det började som en papperstidning på 80-talet.'],
+    [3, 'Vad kallas skadlig kod som låser filerna tills man betalar?', 'Ransomware (utpressningsvirus)', '2021 fick Coop stänga hundratals butiker efter en sådan attack.'],
+    [3, 'Vad hette den svenska nätgemenskapen som nästan alla tonåringar använde i början av 2000-talet?', 'Lunarstorm', 'Den hade över en miljon medlemmar innan Facebook tog över.'],
+    [4, 'Vilken bokstavskod avslutar webbadresser från Schweiz?', '.ch', 'Det står för Confoederatio Helvetica, landets latinska namn.'],
+    [4, 'Vad heter den danska appen där synskadade får hjälp av frivilliga via video?', 'Be My Eyes', 'Det finns många fler frivilliga än personer som behöver hjälp.'],
+    [5, 'Vad hette den populära sökmotorn från 1995 som tappade allt till Google?', 'Altavista', 'Namnet betyder ungefär "utsikt från ovan".'],
+    [5, 'Vilken dryck övervakades av världens första webbkamera, i Cambridge?', 'Kaffe', 'Forskarna ville slippa gå till köket i onödan om kannan var tom.'],
+    [5, 'Vilken webbläsare var störst innan Internet Explorer tog över på 90-talet?', 'Netscape Navigator', 'Koden levde vidare och blev så småningom Firefox.'],
   ],
   'Streaming & serier': [
     [1, 'Vad heter Addams-dottern som har en egen Netflix-serie sedan 2022?', 'Wednesday', 'Jenna Ortega hittade på seriens berömda dans själv.'],
@@ -660,6 +916,20 @@ const NYA = {
     [2, 'I vilket SVT-program får folk sina gamla ärvda prylar värderade?', 'Antikrundan', 'Det har sänts sedan 1989 och bygger på ett brittiskt program.'],
     [2, 'Vilken serie börjar med en flygkrasch på en mystisk ö?', 'Lost', 'Det första avsnittet var ett av de dyraste som hade gjorts för tv.'],
     [4, 'I vilken serie ljuger och mutar sig politikern Frank Underwood fram till makten?', 'House of Cards', 'Den var en av de första stora serierna som Netflix lät göra själva.'],
+    // 2.40.0
+    [1, 'Vilken streamingtjänst samlar Star Wars, Marvel och Pixar?', 'Disney+', 'Den kom till Sverige i september 2020.'],
+    [1, 'I vilket program gömmer sig kändisar bakom dräkter och sjunger?', 'Masked Singer', 'Formatet kommer från Sydkorea, där programmet började 2015.'],
+    [1, 'Vilket svenskt tv-program skickar tävlande till en öde ö där de röstar ut varandra?', 'Robinson (Expedition Robinson)', 'Det svenska programmet från 1997 kom före amerikanska Survivor.'],
+    [2, 'Vilken brittisk serie handlar om adelsfamiljen Crawley och deras tjänstefolk?', 'Downton Abbey', 'Den spelades in på Highclere Castle, som går att besöka.'],
+    [2, 'Vilken sjukhusserie handlar om läkaren Meredith i Seattle?', 'Grey\'s Anatomy', 'Titeln är en ordlek med den klassiska läroboken Gray\'s Anatomy.'],
+    [3, 'Vilken svensk serie handlar om familjen Löwander och deras restaurang efter kriget?', 'Vår tid är nu', 'Restaurangen heter Djurgårdskällaren.'],
+    [3, 'Vilken serie utspelar sig på ett nytt lyxhotell varje säsong, där någon alltid dör?', 'The White Lotus', 'Första säsongen på Hawaii kom till för att man behövde en inspelning som gick att göra under pandemin.'],
+    [3, 'Vilken serie bygger på ett tv-spel där Joel tar med sig Ellie genom ett förstört USA?', 'The Last of Us', 'Svampen som sprider smittan finns på riktigt, men angriper bara insekter.'],
+    [4, 'I vilken tv-serie syns en kaffemugg från nutiden av misstag på ett medeltida bord?', 'Game of Thrones', 'Muggen togs bort digitalt efter ett par dagar.'],
+    [4, 'Vilken serie om en kärnkraftsolycka regisserades av svensken Johan Renck?', 'Chernobyl', 'Renck gjorde också musik på 90-talet under namnet Stakka Bo.'],
+    [4, 'I vilken serie har kontorsfolk opererat isär sina minnen från jobbet och fritiden?', 'Severance', 'Ben Stiller har regisserat många av avsnitten.'],
+    [5, 'Vem skapade serien Twin Peaks ihop med Mark Frost?', 'David Lynch', 'Han spelade själv den halvdöva FBI-chefen Gordon Cole.'],
+    [5, 'I vilken stad utspelar sig serien Frasier från 90-talet?', 'Seattle', 'Frasier Crane var från början en biroll i Skål.'],
   ],
   'Spel & gaming': [
     [2, 'Vad heter det gröna monstret som smyger fram och exploderar i Minecraft?', 'Creeper', 'Figuren kom till av misstag, när en gris fick fel mått och blev hög i stället för lång.'],
@@ -679,6 +949,20 @@ const NYA = {
     [4, 'Vilket tennisliknande spel från 1972 blev den första stora arkadsuccén?', 'Pong', 'Det gjordes av Atari, och den första maskinen testades på en bar i Kalifornien.'],
     [5, 'Vad heter det röda spöket i Pac-Man?', 'Blinky', 'De andra heter Pinky, Inky och Clyde.'],
     [5, 'Vad hette datorn från 1982 som blev en av världens mest sålda hemdatorer?', 'Commodore 64', 'Siffran 64 står för datorns minne: 64 kilobyte.'],
+    // 2.40.0
+    [1, 'I vilket sällskapsspel ska man ta reda på vem som är mördaren, i vilket rum och med vilket vapen?', 'Cluedo', 'Den som uppfann det kom på idén under flyglarmen i England på 40-talet.'],
+    [1, 'Vilket Nintendospel handlar om att köra race och kasta bananskal?', 'Mario Kart', 'Det första kom 1992 till Super Nintendo.'],
+    [1, 'I vilket brädspel köper man gator och bygger hotell?', 'Monopol', 'I den svenska versionen är Norrmalmstorg dyrast.'],
+    [2, 'I vilket ordspel på nätet har man sex försök att gissa ett ord på fem bokstäver?', 'Wordle', 'Josh Wardle gjorde det åt sin partner och sålde det sedan till New York Times.'],
+    [2, 'Vad står GTA för i spelvärlden?', 'Grand Theft Auto', 'Det är det amerikanska ordet för bilstöld.'],
+    [3, 'Vilket spel från 80-talet grävdes upp ur en soptipp i New Mexico 2014?', 'E.T.', 'Atari hade tryckt upp miljoner exemplar som ingen ville ha.'],
+    [3, 'Varför fick Mario keps och mustasch från början?', 'Hår och mun var för svåra att rita (för få pixlar)', 'Figuren var bara 16 bildpunkter hög.'],
+    [3, 'Vilket svenskt spel om ett par som ska skiljas blev årets spel 2021?', 'It Takes Two', 'Det går bara att spela två och två. Regissören Josef Fares gjorde tidigare filmen Jalla! Jalla!'],
+    [3, 'I vilken spelserie är Lara Croft huvudperson?', 'Tomb Raider', 'Angelina Jolie och Alicia Vikander har båda spelat henne på film.'],
+    [4, 'Vilket polskt spelföretag ligger bakom The Witcher och Cyberpunk 2077?', 'CD Projekt', 'Företaget började med att sälja utländska spel på cd-skiva.'],
+    [4, 'Vem är hjälten i Metal Gear Solid?', 'Solid Snake', 'Han gömmer sig gärna i en pappkartong.'],
+    [5, 'Vilken japan skapade både Mario och Zelda?', 'Shigeru Miyamoto', 'Zelda bygger på hans minnen av att utforska grottor som barn.'],
+    [5, 'Vad heter den tystlåtna fysikern i Half-Life?', 'Gordon Freeman', 'Han slåss med en kofot och säger aldrig ett ord.'],
   ],
   'Mat & trender': [
     [1, 'Vad kallas en måltid som är en blandning av frukost och lunch?', 'Brunch', 'Ordet användes i England redan i slutet av 1800-talet.'],
@@ -708,6 +992,20 @@ const NYA = {
     [4, 'Vad heter den georgiska båtformade brödrätten med ost och ägg?', 'Chatjapuri', 'Man bryter av brödet och doppar i mitten.'],
     [5, 'Vad heter det etiopiska surdegsbrödet som man äter maten med?', 'Injera', 'Det bakas på mjöl av teff.'],
     [2, 'Vad kallas den som äter fisk och skaldjur men inte kött?', 'Pescetarian', 'Ordet är en blandning av italienskans pesce, fisk, och vegetarian.'],
+    // 2.40.0
+    [1, 'Vad kallas kaffe med isbitar i, som har blivit vanligt på sommaren?', 'Iskaffe (iced latte)', 'Det sägs att mer än hälften av Starbucks drycker säljs kalla.'],
+    [1, 'Vilken populär köksmaskin "friterar" maten med varm luft?', 'Airfryer', 'Egentligen är det en liten och snabb varmluftsugn.'],
+    [1, 'Vilken orange drink gör man på prosecco, sodavatten och en italiensk bitter?', 'Aperol spritz', 'Den kommer från norra Italien, där spritz är ett gammalt sätt att späda vin.'],
+    [2, 'Vad smaksätter man "hot honey" med, som hälls på pizza?', 'Chili', 'Det blev trendigt via en pizzeria i Brooklyn.'],
+    [2, 'Vad kallas hamburgare som pressas platt mot ett hett stekbord?', 'Smashburgare', 'Poängen är den krispiga, bruna kanten.'],
+    [3, 'Vilken ost ugnsbakas hel med tomater i TikToks berömda pasta från 2021?', 'Fetaost', 'Receptet kom från Finland, där fetaosten tog slut i affärerna.'],
+    [3, 'Vad kallas havren som får stå i kylen över natten med mjölk?', 'Overnight oats', 'Schweizaren Bircher-Benner gav sina patienter något liknande redan kring år 1900.'],
+    [3, 'Vad är osten burrata fylld med?', 'Grädde och mozzarellatrådar', 'Ordet betyder ungefär "smörad" på italienska.'],
+    [4, 'Vad heter den koreanska rätten med stekta och marinerade grillskivor, på svenska "eldkött"?', 'Bulgogi', 'Köttet skivas tunt och ligger i soja, päron och vitlök.'],
+    [4, 'Vad heter den koreanska, röda och sötstarka chilipastan?', 'Gochujang', 'Den jäses, traditionellt i stora lerkrukor utomhus.'],
+    [4, 'Vad heter den mexikanska köttgrytan vars tacos man doppar i buljongen?', 'Birria', 'I delstaten Jalisco gjordes den från början på get.'],
+    [5, 'Vilken japansk citrusfrukt används ofta i ponzu och desserter?', 'Yuzu', 'I Japan badar man med hela frukter i vattnet vid vintersolståndet.'],
+    [5, 'Vad heter mögelsvampen som behövs för att göra miso, soja och sake?', 'Koji', 'I Japan räknas den som landets nationalsvamp.'],
   ],
   'Musik idag': [
     [1, 'Vilken grupp från Österbotten vann Melodifestivalen 2025 med "Bara bada bastu"?', 'KAJ', 'De tävlade för Sverige men kommer från Vörå i Finland.'],
@@ -739,6 +1037,20 @@ const NYA = {
     [4, 'Vilken norsk sångerska gjorde Runaway?', 'Aurora', 'Hon medverkar också i musiken till filmen Frost 2.'],
     [5, 'Vad heter den spanska artisten bakom albumen Motomami och Lux?', 'Rosalía', 'Hon är utbildad i flamenco.'],
     [5, 'Vilken svensk elektronisk grupp gjorde Runaway (U & I) och Peanut Butter Jelly?', 'Galantis', 'Christian Karlsson i gruppen är också med i Miike Snow.'],
+    // 2.40.0
+    [1, 'Vad brukar publiken byta med varandra på Taylor Swifts konserter?', 'Vänskapsarmband', 'Idén kommer från en textrad i låten You\'re On Your Own, Kid.'],
+    [1, 'Vilken svensk popstjärna sjunger Lush Life?', 'Zara Larsson', 'Hon vann Talang när hon var tio år.'],
+    [1, 'Vem sjunger As It Was och var med i One Direction?', 'Harry Styles', 'Gruppen sattes ihop i brittiska X Factor 2010.'],
+    [2, 'Vilken australisk artist gjorde Dance Monkey?', 'Tones and I', 'Hon spelade på gatan i Byron Bay innan låten blev en världshit.'],
+    [2, 'Vem sjunger Don\'t Start Now och Levitating?', 'Dua Lipa', 'Namnet Dua betyder kärlek på albanska.'],
+    [2, 'Vem gjorde Blinding Lights, en av Spotifys mest spelade låtar någonsin?', 'The Weeknd', 'Svenskarna Max Martin och Oscar Holter var med och skrev den.'],
+    [3, 'Vem sjunger Beautiful Things och gör bakåtvolter på scenen?', 'Benson Boone', 'Han hoppade av American Idol för att satsa på egen hand.'],
+    [3, 'Vilken kanadensisk artist hamnade i bråk med Kendrick Lamar 2024?', 'Drake', 'Kendricks låt Not Like Us fick fem Grammys.'],
+    [3, 'Vilken brittisk artist ligger bakom albumet Brat?', 'Charli XCX', 'Den skarpt gröna färgen på omslaget blev en egen trend 2024.'],
+    [4, 'Vem gjorde countryhiten A Bar Song (Tipsy) 2024?', 'Shaboozey', 'Den låg etta i USA i 19 veckor.'],
+    [4, 'Vilken brittisk sångerska gjorde Messy?', 'Lola Young', 'Hon gick på samma artistskola som Adele och Amy Winehouse.'],
+    [5, 'Vilken norsk dj slog igenom med Firestone?', 'Kygo', 'Artistnamnet är en förkortning av hans riktiga namn, Kyrre Gørvell-Dahll.'],
+    [5, 'Vilken isländsk sångerska spelar cello och gör jazz som Gen Z älskar?', 'Laufey', 'Hennes mamma är violinist i Islands symfoniorkester.'],
   ],
   'Vardagsteknik': [
     [1, 'Vad kallas dammsugaren som kör runt av sig själv?', 'Robotdammsugare', 'Svenska Electrolux Trilobite var en av de första som såldes, 2001.'],
@@ -782,6 +1094,20 @@ const NYA = {
     [1, 'Vad kallas lådan hemma som skickar ut wifi?', 'Router', 'Den gör mest nytta om den står högt och fritt, inte i ett skåp.'],
     [2, 'Vilken bokstav har de mest energisnåla vitvarorna i EU:s märkning?', 'A', 'Förr fanns både A+, A++ och A+++, men 2021 gjordes skalan om.'],
     [3, 'Vad kallas tekniken som gör att hörlurar tystar bullret runt omkring?', 'Brusreducering', 'Hörlurarna spelar upp ett ljud som är spegelvänt mot bullret, så att de tar ut varandra.'],
+    // 2.40.0
+    [1, 'Vad ska man göra med en brandvarnare en gång i månaden?', 'Testa den', 'Själva varnaren bör bytas efter ungefär tio år.'],
+    [1, 'Vad bör man rensa i torktumlaren efter varje gång?', 'Luddfiltret', 'Ett fullt filter drar mer ström och kan i värsta fall börja brinna.'],
+    [1, 'Vad kallas det när man betalar genom att bara hålla fram kortet?', 'Blippa', 'Utan kod går det bara upp till en viss summa.'],
+    [2, 'Vad kallas det vred eller den sensor som håller temperaturen på ett element jämn?', 'Termostat', 'Att skruva den på max gör inte att det blir varmt snabbare.'],
+    [2, 'Vad kallas det när man låter datorn använda mobilens surf?', 'Internetdelning (hotspot)', 'Det drar snabbt ur mobilens batteri.'],
+    [3, 'Vad betyder symbolen med en överkryssad soptunna på en pryl?', 'Den ska lämnas till elavfall', 'Strecket under tunnan betyder att prylen såldes efter augusti 2005.'],
+    [3, 'Vilken enhet anger hur mycket ström en säkring tål?', 'Ampere', 'I vanliga hem är 10 och 16 vanligast.'],
+    [3, 'Vilken sorts ladduttag måste alla nya mobiler i EU ha sedan slutet av 2024?', 'USB-C', 'Regeln tvingade Apple att överge sin egen kontakt.'],
+    [4, 'Vad mäter en hygrometer?', 'Luftfuktighet', 'Inomhus är 30 till 60 procent lagom.'],
+    [4, 'Vad står bokstäverna IP för i märkningen IP68, som visar att en mobil tål vatten?', 'Ingress protection (kapslingsklass)', 'Första siffran gäller damm och den andra vatten.'],
+    [4, 'Vilken standard för smarta hem har ett namn som på engelska betyder "spela roll"?', 'Matter', 'Apple, Google, Amazon och Samsung står bakom den tillsammans.'],
+    [5, 'Vad är förkortningen LCD, som i platta skärmar, en förkortning för?', 'Liquid crystal display', 'Flytande kristaller upptäcktes i morötter 1888.'],
+    [5, 'Vilken vanlig gas från grillen används som köldmedium med namnet R290?', 'Propan (gasol)', 'Den påverkar klimatet mycket mindre än de äldre köldmedierna.'],
   ],
   'Hudvård och smink': [
     [1, 'Vilken grönsak lägger man på ögonen i den klassiska ansiktsbehandlingen?', 'Gurka', 'Det är mest kylan och vattnet som gör nytta mot svullnad.'],
@@ -812,6 +1138,21 @@ const NYA = {
     [5, 'Vad heter hudlagret under överhuden, där hårsäckar och svettkörtlar finns?', 'Läderhuden (dermis)', 'Det är den delen av djurhud som blir läder.'],
     [5, 'Vad heter hudsjukdomen där huden tappar sin färg i fläckar?', 'Vitiligo', 'Modellen Winnie Harlow har gjort den känd.'],
     [5, 'Vad heter cellerna i huden som bildar pigment?', 'Melanocyter', 'Alla människor har ungefär lika många, men de är olika aktiva.'],
+    // 2.40.0
+    [1, 'Vad kallas bomull på pinne, som man inte ska peta i öronen med?', 'Tops (bomullspinne)', 'Plastpinnarna förbjöds i EU 2021, så nu är de av papper.'],
+    [1, 'Vad heter sminket som man ritar en linje med längs ögonlocket?', 'Eyeliner', 'Redan i det gamla Egypten målade både män och kvinnor ögonen med kol.'],
+    [1, 'Vad är det SPF på solkrämen talar om?', 'Solskyddsfaktorn', 'Faktor 30 stoppar ungefär 97 procent av UVB-strålarna.'],
+    [2, 'Vad kallas det när man tar bort hår med varmt vax?', 'Vaxning', 'Håret kommer tillbaka efter ungefär tre till sex veckor.'],
+    [2, 'Vad kallas krämen som man lägger under foundation för att sminket ska sitta?', 'Primer', 'Ordet används också för grundfärg när man målar väggar.'],
+    [3, 'Vilken del av kroppen har tunnast hud?', 'Ögonlocken', 'Huden är bara ungefär en halv millimeter där.'],
+    [3, 'Vad kallas det när huden knottrar sig av kyla?', 'Gåshud', 'Det är små muskler som reser håren, kvar från när vi hade päls.'],
+    [3, 'Vilken syra finns naturligt i huden, binder fukt och säljs i serum?', 'Hyaluronsyra', 'Trots namnet är den mild. Den binder stora mängder vatten.'],
+    [3, 'Vilket protein håller huden fast och säljs ofta som pulver?', 'Kollagen', 'Det är det vanligaste proteinet i hela kroppen.'],
+    [4, 'Vilken syra mot finnar fick man från början ur videbark?', 'Salicylsyra', 'Den är nära släkt med ämnet i aspirin.'],
+    [4, 'Vilken form av A-vitamin används mot rynkor?', 'Retinol', 'Den ska användas på kvällen och avrådes under graviditet.'],
+    [5, 'Vad kallas fettet som hudens egna körtlar tillverkar?', 'Talg (sebum)', 'Det smörjer huden och håret, men för mycket täpper till porerna.'],
+    [5, 'Vad heter den folkliga benämningen på hudförändringen nevus?', 'Födelsemärke (leverfläck)', 'En vuxen har ofta mellan tio och fyrtio stycken.'],
+    [5, 'Vilket B-vitamin i hudvård kallas också vitamin B3?', 'Niacinamid', 'Det används bland annat mot rodnad och stora porer.'],
   ],
   'Melodifestivalen': [
     [1, 'Vilket tv-bolag arrangerar Melodifestivalen?', 'SVT', 'Den första svenska tävlingen hölls 1958.'],
@@ -850,6 +1191,19 @@ const NYA = {
     [4, 'Vilken trio vann 2002 med "Never Let It Go"?', 'Afro-dite', 'Trion bestod av Blossom Tainton, Gladys del Pilar och Kayo.'],
     [5, 'Vilken grupp vann 2001 med "Lyssna till ditt hjärta"?', 'Friends', 'Gruppen sattes ihop i ett tv-program på TV4.'],
     [5, 'Vilken grupp vann 1982 med "Dag efter dag"?', 'Chips', 'Sångerskorna var Kikki Danielsson och Elisabeth Andreassen.'],
+    // 2.40.0
+    [1, 'Vad heter den internationella tävling som vinnaren går vidare till?', 'Eurovision Song Contest', 'Den hölls första gången 1956 i Lugano, med bara sju länder.'],
+    [1, 'Vilken svensk stad stod värd för Eurovision 2024?', 'Malmö', 'Staden var värd även 1992 och 2013.'],
+    [2, 'Vem ledde Eurovision i Stockholm 2016 ihop med Måns Zelmerlöw?', 'Petra Mede', 'Deras nummer Love Love Peace Peace driver med alla Eurovisionklichéer.'],
+    [2, 'Vilken operasångerska vann Melodifestivalen 2009 med La voix?', 'Malena Ernman', 'Hon är mamma till Greta Thunberg.'],
+    [3, 'Vem vann Melodifestivalen 1979 med Satellit?', 'Ted Gärdestad', 'Brodern Kenneth skrev texten. I Eurovision kom den bara på sjuttonde plats.'],
+    [3, 'Vem sjöng Håll om mig och kom tvåa 2005?', 'Nanne Grönvall', 'Hon fick flest röster av tittarna, men juryn ville annorlunda.'],
+    [4, 'Vilken plats fick Abba med Ring Ring i Melodifestivalen 1973?', 'Trea', 'Året efter vann de med Waterloo.'],
+    [4, 'Hur många poäng fick Monica Zetterlund i Eurovision 1963?', 'Noll', 'Låten hette En gång i Stockholm.'],
+    [4, 'Vem vann 2004 med Det gör ont?', 'Lena Philipsson', 'Mikrofonstativet hade en minst lika stor roll som hon själv.'],
+    [4, 'Vem sjöng En dag och kom fyra i Eurovision 1989?', 'Tommy Nilsson', 'Alexander Bard var en av dem som skrev låten.'],
+    [5, 'Vilken senare Mello-general vann själv 1992 med I morgon är en annan dag?', 'Christer Björkman', 'Det gick sämre i Eurovision, där han kom näst sist.'],
+    [5, 'Vilka sjöng Nygammal vals och kom tvåa i Eurovision 1966?', 'Lill Lindfors och Svante Thuresson', 'Låten handlar om en svinaherde och en prinsessa.'],
   ],
   'Båtliv': [
     [1, 'I vilken enhet mäter man en båts fart?', 'Knop', 'Förr mätte man farten med en lina med knutar som löpte ut i vattnet.'],
@@ -885,6 +1239,22 @@ const NYA = {
     [1, 'Vad kallas hamnen där tillfälliga besökare får ligga över natten mot en avgift?', 'Gästhamn', 'I många gästhamnar bokar man numera plats i förväg i en app.'],
     [2, 'Vad heter radioprogrammet i P1 som läser upp vädret till havs?', 'Sjörapporten (Land- och sjöväderrapporten)', 'Rapporten räknar upp havsområden som Skagerrak, Kattegatt och Bottenviken.'],
     [2, 'Vad kallas det när en båt välter så att masten hamnar i vattnet?', 'Kapsejsa (kantra)', 'Rådet är att stanna vid båten så länge den flyter, för den syns bättre än en simmare.'],
+    // 2.40.0
+    [1, 'Vad kastar man i när man vill ligga still i en vik?', 'Ankaret', 'Man brukar släppa ut minst tre till fem gånger så lång lina som djupet.'],
+    [1, 'Vad kallas den främre delen av en båt?', 'Fören', 'Den bakre delen heter akter.'],
+    [2, 'Vad kallas personen som styr en båt med ratt eller rorkult?', 'Rorsman', 'Rorkulten ska föras åt motsatt håll mot dit man vill svänga.'],
+    [2, 'Vad kallas det när båten fastnar på botten?', 'Att den går på grund (grundstötning)', 'Det hände en sovjetisk ubåt utanför Karlskrona 1981.'],
+    [2, 'Vad heter de mjuka skydden som hänger längs båtens sidor vid bryggan?', 'Fendrar', 'Det är god ton att ta in dem när man åker.'],
+    [2, 'Vad kallas en båt med två skrov?', 'Katamaran', 'Ordet kommer från tamil och betyder ungefär hopbundna stockar.'],
+    [3, 'Vad heter knopen som man ofta binder ihop två lika tjocka linor med?', 'Råbandsknop', 'Gör man den åt fel håll blir det en käringknut, som glider upp.'],
+    [3, 'Vad betyder det att reva seglen?', 'Att minska segelytan', 'Man gör det när det blåser för hårt.'],
+    [3, 'Vad heter den klassiska knopen med en ögla som inte glider?', 'Pålstek', 'Många lär sig den med ramsan om ormen som kommer upp ur hålet och går runt trädet.'],
+    [3, 'Vilken färg har lanternan på båtens babordssida?', 'Röd', 'På styrbordssidan är den grön.'],
+    [4, 'Vad kallas avståndet från vattenytan ner till båtens lägsta punkt?', 'Djupgående', 'En vanlig segelbåt på tio meter sticker ungefär 1,8 meter.'],
+    [4, 'Vad kallas den tyngd längst ner på en segelbåt som gör att den inte välter?', 'Köl', 'Den kan vara nästan hälften av hela båtens vikt.'],
+    [4, 'Vilka sjömärken är gula och svarta och visar på vilken sida det är fritt vatten?', 'Kardinalmärken', 'De har två svarta koner i toppen, och namnen följer väderstrecken.'],
+    [5, 'Vilket instrument mäter vinkeln mellan solen och horisonten?', 'Sextant', 'Namnet kommer av att skalan är en sjättedel av en cirkel.'],
+    [5, 'Vad heter seglingspriset som räknas som världens äldsta internationella idrottspokal?', 'America\'s Cup', 'Första tävlingen var 1851. USA förlorade den inte förrän 1983.'],
   ],
   'Beauty': [
     [1, 'Vad använder man en plattång till?', 'Att göra håret rakt', 'Många lockar också håret med den.'],
@@ -918,6 +1288,19 @@ const NYA = {
     [5, 'Vilken grekisk gudinna står för skönhet och kärlek?', 'Afrodite', 'Romarna kallade henne Venus.'],
     [2, 'Vad kallas hårfärgen som är så ljus att den nästan är vit?', 'Platinablont', 'Marilyn Monroe är en av de mest kända med hårfärgen.'],
     [2, 'Vad kallas den klassiska nagelstilen med rosa bas och vita toppar?', 'Fransk manikyr', 'Trots namnet blev stilen populär i USA på 1970-talet.'],
+    // 2.40.0
+    [1, 'Vad heter den varma tången som gör rakt hår lockigt?', 'Locktång', 'Den franske frisören Marcel Grateau gjorde tekniken känd redan på 1870-talet.'],
+    [1, 'Vad kallas ljusare strimmor som man färgar i håret?', 'Slingor', 'Förr drog man ut håret med virknål genom en gummimössa med hål.'],
+    [2, 'Vad sprayar man i håret för att det ska se nytvättat ut utan vatten?', 'Torrschampo', 'Det är mest stärkelse, som suger upp fettet.'],
+    [2, 'Vad kallas en rak frisyr som är klippt jämnt i höjd med hakan?', 'Page (bob)', 'Den blev ett modebrott på 1920-talet.'],
+    [3, 'Vilken amerikansk tv-familj står bakom märket Skims?', 'Kardashian', 'Kim Kardashian bytte namn på det från Kimono efter protester från Japan.'],
+    [3, 'Vilken sångerska ligger bakom sminkmärket Fenty Beauty?', 'Rihanna', 'Det startade 2017 med 40 nyanser av foundation. Fenty är hennes efternamn.'],
+    [3, 'Vilket franskt företag är störst i världen på skönhetsprodukter?', 'L\'Oréal', 'Det äger bland annat Maybelline, Lancôme och Garnier.'],
+    [4, 'Vad kallas det när naglarna förlängs med ett pulver och en vätska som stelnar?', 'Akrylnaglar', 'En tandläkare kom på dem på 50-talet när han hade brutit en nagel.'],
+    [4, 'Vad kallas det när man tar bort hår med en tvinnad tråd?', 'Trådning (threading)', 'Metoden är mycket gammal och kommer från Asien.'],
+    [4, 'Vad kallas slingor som målas för hand, efter det franska ordet för att sopa?', 'Balayage', 'Resultatet ska se ut som om solen har blekt håret.'],
+    [5, 'Vilken kvinna grundade ett skönhetsföretag 1910 med en röd dörr som kännetecken?', 'Elizabeth Arden', 'Hon delade ut rött läppstift till demonstranter för kvinnlig rösträtt.'],
+    [5, 'Vad kallas den kemiska processen när fett och lut blir till tvål?', 'Förtvålning', 'En av biprodukterna är glycerin.'],
   ],
   'Sport & fritid': [
     [1, 'Hur många käglor står uppställda i bowling?', 'Tio', 'Slår man ner alla på första klotet kallas det strike.'],
@@ -956,6 +1339,17 @@ const NYA = {
     [5, 'Vad kallas det i golf när man klarar hålet på tre slag under par?', 'Albatross', 'Det är ännu ovanligare än en hole in one.'],
     [1, 'Vad kallas det när man badar i en isvak?', 'Vinterbad (isvaksbad)', 'Många varvar med bastu, och i Skellefteå tävlar man i vintersim.'],
     [4, 'Vad kallas tre strikar i rad i bowling, efter ett djur?', 'Turkey (kalkon)', 'Förr kunde man vinna en kalkon om man lyckades.'],
+    // 2.40.0
+    [1, 'Vilket handarbete gör man med garn och två stickor?', 'Stickning', 'Lovikkavanten är ett känt svenskt mönster, från Tornedalen.'],
+    [1, 'Vad gör man när man "ploggar"?', 'Plockar skräp medan man joggar', 'Idén är svensk, och ordet har spridit sig över världen.'],
+    [2, 'Vad kallas den japanska konsten att vika papper?', 'Origami', 'Den som viker tusen tranor får enligt sägnen en önskan uppfylld.'],
+    [2, 'Vad heter hobbyn där man letar gömda burkar med hjälp av gps?', 'Geocaching', 'Den första gömdes i Oregon år 2000.'],
+    [3, 'Vad kallas den lilla träkulan i boule?', 'Lillen (grisen)', 'På franska heter den cochonnet, som betyder liten gris.'],
+    [3, 'Vad heter den kända vandringsleden mellan Abisko och Hemavan?', 'Kungsleden', 'Den är över 40 mil lång.'],
+    [4, 'Hur många pjäser har varje spelare när ett parti schack börjar?', '16', 'Hälften av dem är bönder.'],
+    [4, 'Vad heter den allra bästa handen i vanlig poker?', 'Royal straight flush', 'Chansen att få den direkt i given är 1 på 649 740.'],
+    [5, 'I vilken japansk kampsport slåss man med svärd av bambu?', 'Kendo', 'Namnet betyder svärdets väg.'],
+    [5, 'Vilket simsätt börjar man med i individuell medley?', 'Fjärilsim', 'Sedan kommer ryggsim, bröstsim och frisim.'],
   ],
   'Sociala medier': [
     [1, 'Vad kallas en bild man tar av sig själv med mobilen?', 'Selfie', 'Ordet blev årets ord i Oxfords ordbok 2013.'],
@@ -988,6 +1382,18 @@ const NYA = {
     [5, 'Vilket ord blev årets ord i Oxford 2024 och betyder att hjärnan blir slö av skräp på nätet?', 'Brain rot (hjärnröta)', 'Författaren Thoreau använde uttrycket redan 1854.'],
     [5, 'Vad heter mannen som startade Twitter och skrev det första inlägget 2006?', 'Jack Dorsey', 'Det första inlägget såldes senare för miljoner dollar.'],
     [2, 'Vilken videotjänst belönar 100 000 prenumeranter med en silverknapp?', 'YouTube', 'Vid en miljon prenumeranter får man en guldknapp.'],
+    // 2.40.0
+    [1, 'Vad kallas det när man skriver på sin profil vem man är, oftast en eller två rader?', 'Bio', 'På Instagram ryms bara 150 tecken.'],
+    [1, 'Vad kallas de korta videorna på Instagram?', 'Reels', 'De kom 2020, när TikTok hade blivit en svår konkurrent.'],
+    [1, 'Vad kallas tecknet @ i vardagligt svenskt tal?', 'Snabel-a', 'På danska heter det också snabel-a, men på italienska kallas det snigel.'],
+    [2, 'Hur länge ligger en vanlig story kvar på Instagram?', 'Ett dygn (24 timmar)', 'Idén togs rakt av från Snapchat.'],
+    [2, 'Vem köpte Twitter 2022?', 'Elon Musk', 'Han gick in på kontoret med ett handfat i famnen.'],
+    [3, 'Vad kallas den som låtsas vara någon annan på nätet för att lura till sig en relation?', 'Catfish', 'Ordet blev känt genom en dokumentär från 2010.'],
+    [3, 'Vad betyder förkortningen LOL?', 'Laughing out loud (skrattar högt)', 'Ordet togs in i Oxford English Dictionary 2011.'],
+    [4, 'Vad gör man när man "doomscrollar"?', 'Läser dåliga nyheter utan att kunna sluta', 'Ordet slog igenom under pandemin 2020.'],
+    [4, 'Vilket kinesiskt företag skapade TikTok?', 'Bytedance', 'I Kina heter appen Douyin och har andra regler.'],
+    [5, 'Vad hette appen med videor på högst sex sekunder?', 'Vine', 'Twitter köpte den innan den ens hade lanserats och lade sedan ner den.'],
+    [5, 'Vilken app för läppsynk slogs ihop med TikTok 2018?', 'Musical.ly', 'Användarna kallades musers.'],
   ],
   'Bilar': [
     [1, 'Vilket italienskt bilmärke har en svart stegrande häst som märke?', 'Ferrari', 'Hästen satt från början på ett flygplan i första världskriget.'],
@@ -1021,6 +1427,20 @@ const NYA = {
     [3, 'I vilken fransk stad körs ett berömt billopp i 24 timmar?', 'Le Mans', 'Förr sprang förarna över banan till bilarna när starten gick.'],
     [4, 'Vad hette Volvos herrgårdsvagn från 1953, som skulle räcka till både jobb och fritid?', 'Duett', 'Den tillverkades ända till 1969.'],
     [5, 'Vad betyder bokstäverna GT på en bil?', 'Gran turismo', 'Det är italienska och betyder ungefär "stor resa": en snabb bil för långa sträckor.'],
+    // 2.40.0
+    [1, 'Vad heter skylten med bilens bokstäver och siffror?', 'Registreringsskylt (nummerplåt)', 'Sedan 2019 kan det sista tecknet vara en bokstav.'],
+    [1, 'Hur många hörn har en stoppskylt?', 'Åtta', 'Formen gör att den känns igen även bakifrån eller täckt av snö.'],
+    [1, 'Vad kallas en bil som har både bensinmotor och ett batteri man laddar med sladd?', 'Laddhybrid', 'De flesta kommer mellan fem och tio mil på bara el.'],
+    [2, 'Vad kallas det när däcken tappar greppet på grund av vatten på vägen?', 'Vattenplaning', 'Man ska släppa gasen och hålla ratten rakt.'],
+    [2, 'Vilken svensk myndighet har hand om körproven?', 'Trafikverket', 'Körkortet tillverkas däremot på uppdrag av Transportstyrelsen.'],
+    [3, 'Vilken färg har italienska tävlingsbilar traditionellt?', 'Röd', 'Tyska bilar var silverfärgade och brittiska mörkgröna.'],
+    [3, 'Vad står förkortningen SUV för?', 'Sport utility vehicle', 'På svenska kallades de förr stadsjeepar.'],
+    [3, 'Vilket svenskt företag bygger superbilar i Ängelholm?', 'Koenigsegg', 'Fabriken ligger på en nedlagd flygflottilj.'],
+    [4, 'Vilken italiensk formgivare ritade både Golf och DeLorean?', 'Giorgetto Giugiaro', 'Han har också ritat en pastasort, Marille.'],
+    [4, 'Vilket land kommer biltillverkaren Tata från?', 'Indien', 'Företaget äger sedan 2008 Jaguar och Land Rover.'],
+    [4, 'Vilket bilmärke har kylarfiguren Spirit of Ecstasy?', 'Rolls-Royce', 'På nya bilar fälls den ner av sig själv om någon rör vid den.'],
+    [5, 'Vad säger kinesiska BYD att bokstäverna i namnet står för?', 'Build Your Dreams', 'Företaget började med att göra batterier till mobiltelefoner.'],
+    [5, 'Vilken motortyp utan kolvar blev Mazda känt för i sina sportbilar?', 'Wankelmotorn', 'Med den vann Mazda Le Mans 1991.'],
   ],
   'Jul & högtider': [
     [1, 'Vad heter tomtens ren med röd näsa?', 'Rudolf', 'Han hittades på 1939 till en reklambok för ett varuhus.'],
@@ -1060,6 +1480,17 @@ const NYA = {
     [2, 'I vilket landskap är Mårten Gås allra störst?', 'Skåne', 'Mårtensafton firas den 10 november, ofta med gås och svartsoppa.'],
     [2, 'Vilken fiskrätt till jul görs av torkad långa eller sej?', 'Lutfisk', 'Fisken läggs först i lut och sedan i vatten i flera dagar.'],
     [2, 'Vem skrev sagan om Karl-Bertil Jonssons julafton?', 'Tage Danielsson', 'Filmen från 1975 är tecknad av Per Åhlin.'],
+    // 2.40.0
+    [1, 'Vilket datum luras man med att säga "april, april, din dumma sill"?', 'Första april', 'SVT lurade 1962 folk att spänna en nylonstrumpa över tv:n för att få färg.'],
+    [1, 'Vilken krukväxt med stora röda blad säljs inför jul?', 'Julstjärna', 'Det röda är inte blommor utan blad. Växten kommer från Mexiko.'],
+    [2, 'Vad kallas björkkvistar som man pyntar med fjädrar?', 'Påskris', 'Förr daskade man varandra med riset på långfredagen, för att minnas Jesu lidande.'],
+    [2, 'Hur slutar programtiteln "Kalle Anka och hans vänner önskar …"?', 'God jul', 'Det har visats på svensk tv varje julafton sedan 1960.'],
+    [3, 'Vilken dag är det mors dag i Sverige?', 'Sista söndagen i maj', 'Fars dag är andra söndagen i november.'],
+    [3, 'Vad kallas den röda dagen den 6 januari?', 'Trettondedag jul', 'Den firas till minne av de tre vise männen.'],
+    [4, 'Vilket skyddshelgon firar irländarna den 17 mars?', 'Sankt Patrick', 'I Chicago färgar man floden grön.'],
+    [4, 'Vilken kyrklig högtid firas 50 dagar efter påsk?', 'Pingst', 'Annandag pingst var röd dag fram till 2005, då nationaldagen tog över.'],
+    [5, 'Vad heter häxan som kommer med godis till italienska barn i januari?', 'Befana', 'Stygga barn får en kolbit, som numera är gjord av socker.'],
+    [5, 'Vad heter den muslimska offerhögtiden i slutet av vallfärden till Mecka?', 'Id al-adha', 'Den firas till minne av Abraham, som var beredd att offra sin son.'],
   ],
   'Loggor & varumärken': [
     [1, 'Vilket sportmärke har en "swoosh" som logga?', 'Nike', 'Studenten som ritade den fick 35 dollar.'],
@@ -1109,6 +1540,17 @@ const NYA = {
     [5, 'Vad hette Pepsi de första åren?', 'Brad\'s Drink', 'Apotekaren Caleb Bradham blandade drycken i sin butik i North Carolina 1893.'],
     [5, 'Vilket schweiziskt klockmärke har ett timglas med vingar som logga?', 'Longines', 'Loggan registrerades redan 1889 och har knappt ändrats sedan dess.'],
     [5, 'Vilket kanadensiskt friluftsmärke har skelettet av en urfågel som logga?', 'Arc\'teryx', 'Namnet är en förkortning av archaeopteryx, fossilet som visar hur dinosaurier blev fåglar.'],
+    // 2.40.0
+    [1, 'Vilken choklad gör reklam med orden "Have a break"?', 'KitKat', 'I Japan finns den i hundratals smaker, bland annat wasabi och sake.'],
+    [1, 'Vilket mobilmärke hade slagordet Connecting People?', 'Nokia', 'Företaget började som pappersbruk 1865 och har också gjort gummistövlar.'],
+    [2, 'Vilket kaffemärke har George Clooney gjort reklam för i många år?', 'Nespresso', 'Kapseln uppfanns av ingenjören Eric Favre på 1970-talet.'],
+    [2, 'Vilket franskt modehus känns igen på bokstäverna LV?', 'Louis Vuitton', 'Mönstret kom 1896 för att försvåra för förfalskare.'],
+    [3, 'Vilket danskt öl har kallat sig "förmodligen det bästa i världen"?', 'Carlsberg', 'Grundaren döpte bryggeriet efter sin son Carl.'],
+    [3, 'Vilket skönhetsmärke har slagordet "Because I\'m worth it" ("för att du är värd det")?', 'L\'Oréal', 'En 23-årig kvinna på reklambyrån skrev det 1971.'],
+    [4, 'Vilket klockmärke har James Bond burit på film sedan 1995?', 'Omega', 'Samma märke var också med på månen.'],
+    [4, 'Vilket italienskt klädmärke väckte uppseende med reklambilder av Oliviero Toscani?', 'Benetton', 'Familjen har också ägt ett stall i Formel 1.'],
+    [5, 'Vad är Haribo en förkortning av?', 'Hans Riegel, Bonn', 'Grundaren började 1920 med en säck socker och en kopparkittel.'],
+    [5, 'Vilket japanskt företag hette från början Tokyo Tsushin Kogyo?', 'Sony', 'Det nya namnet skulle gå att uttala över hela världen.'],
   ],
   'Resor & semester': [
     [1, 'Vilken ögrupp hör Teneriffa och Gran Canaria till?', 'Kanarieöarna', 'Namnet kommer troligen av latinets ord för hund, inte av kanariefåglar.'],
@@ -1125,6 +1567,17 @@ const NYA = {
     [4, 'Vad heter Amsterdams stora flygplats?', 'Schiphol', 'Den ligger flera meter under havsytan.'],
     [5, 'Vilken ö delas av Haiti och Dominikanska republiken?', 'Hispaniola', 'Columbus kom dit på sin första resa 1492.'],
     [5, 'Vilket land har en grön flagga med en röd cirkel?', 'Bangladesh', 'Cirkeln sitter lite åt vänster så att den ser centrerad ut när flaggan vajar.'],
+    // 2.40.0
+    [1, 'I vilket land ligger badorterna Alanya och Antalya?', 'Turkiet', 'Kusten kallas ibland för den turkiska rivieran.'],
+    [1, 'I vilken stad ligger nöjesparken Tivoli, öppnad 1843?', 'Köpenhamn', 'Walt Disney besökte parken och fick idéer till Disneyland.'],
+    [2, 'I vilket land ligger semesterön Phuket?', 'Thailand', 'Ön är landets största, ungefär som halva Öland.'],
+    [2, 'Vilken stad på Franska rivieran är känd för sin filmfestival?', 'Cannes', 'Högsta priset är en guldpalm.'],
+    [3, 'Vad heter den höga vulkanen på Teneriffa?', 'Teide', 'Med sina 3 715 meter är den Spaniens högsta berg.'],
+    [3, 'Till vilket land hör ön Zanzibar?', 'Tanzania', 'Freddie Mercury föddes på ön.'],
+    [4, 'Vilken portugisisk ö är känd för starkvin och vandring längs vattenkanaler?', 'Madeira', 'Kanalerna heter levador. Cristiano Ronaldo kommer härifrån.'],
+    [4, 'Vad heter järnvägen mellan Moskva och Vladivostok?', 'Transsibiriska järnvägen', 'Resan är över 900 mil och tar ungefär en vecka.'],
+    [5, 'Vad heter valutan i Marocko?', 'Dirham', 'Även Förenade arabemiraten har en valuta som heter så.'],
+    [5, 'Till vilket franskt område hör ön Bora Bora?', 'Franska Polynesien', 'Större delen av ön omges av en lagun med korallrev.'],
   ],
   'Kändisar & kungligt': [
     [1, 'Vad heter kronprinsessan Victorias dotter?', 'Estelle', 'Hon väntas en dag bli Sveriges drottning.'],
@@ -1157,6 +1610,18 @@ const NYA = {
     [5, 'Vad hette prins Bertils fru, som han fick gifta sig med först 1976?', 'Lilian', 'Paret hade då hållit ihop i över 30 år.'],
     [5, 'Vad hette kung Carl Gustafs pappa, som dog i en flygolycka 1947?', 'Gustaf Adolf', 'Olyckan hände på Kastrup, när kungen var nio månader gammal.'],
     [1, 'Vad heter kungens yngsta dotter?', 'Madeleine', 'Hon föddes 1982 på Drottningholms slott.'],
+    // 2.40.0
+    [1, 'Vilken svensk skådespelare är pappa till Alexander, Gustaf och Bill?', 'Stellan Skarsgård', 'Han har åtta barn, och flera av dem är skådespelare.'],
+    [1, 'Vad heter Sveriges drottning?', 'Silvia', 'Hon träffade kungen på OS i München 1972, där hon arbetade som värdinna.'],
+    [2, 'Vad heter prinsessan Estelles lillebror?', 'Oscar', 'Han är hertig av Skåne.'],
+    [2, 'Vilken idrottsman förlovade sig Taylor Swift med 2025?', 'Travis Kelce', 'Han har vunnit Super Bowl tre gånger med Kansas City Chiefs.'],
+    [2, 'Vilken svensk actionskådespelare spelade Ivan Drago i Rocky IV?', 'Dolph Lundgren', 'Han har en examen i kemiteknik och talar flera språk.'],
+    [3, 'Vad heter Danmarks kung sedan 2024?', 'Frederik X', 'Han tog över när hans mamma abdikerade på nyårsdagen i tv.'],
+    [3, 'På vilket slott bor kronprinsessan Victoria med sin familj?', 'Haga slott', 'Kungen och hans fyra systrar växte upp där.'],
+    [4, 'Hur lyder kung Carl XVI Gustafs valspråk?', 'För Sverige – i tiden', 'Hans farfars far Gustaf V hade "Med folket för fosterlandet".'],
+    [4, 'Vilken skådespelare och modell är dotter till Ingrid Bergman?', 'Isabella Rossellini', 'Hon var länge ansikte utåt för Lancôme.'],
+    [5, 'Vad hette drottning Silvia i efternamn innan hon gifte sig?', 'Sommerlath', 'Hon växte delvis upp i São Paulo i Brasilien.'],
+    [5, 'Vilken blomsterö i Bodensjön drevs av Lennart Bernadotte?', 'Mainau', 'Han förlorade sin prinstitel när han gifte sig borgerligt 1932.'],
   ],
   'Hus & hem': [
     [1, 'Vad heter Ikeas mest kända bokhylla?', 'Billy', 'Den har funnits sedan 1979.'],
@@ -1205,6 +1670,17 @@ const NYA = {
     [4, 'Vilken dansk formgivare ritade Y-stolen, med ryggstöd som ett Y?', 'Hans J. Wegner', 'Sitsen flätas för hand av ungefär 120 meter papperssnöre.'],
     [5, 'Vem ritade Ikeas bokhylla Billy?', 'Gillis Lundgren', 'Det sägs också att han kom på de platta paketen, när han skruvade loss benen på ett bord för att få in det i bilen.'],
     [5, 'Vem formgav caféstolen i böjt trä från 1859, som brukar kallas nummer 14?', 'Michael Thonet', 'Den såldes i lösa delar, så att 36 stolar fick plats i en låda på en kubikmeter.'],
+    // 2.40.0
+    [1, 'Vad kallas ett skåp eller litet rum för mjöl, pasta och konserver?', 'Skafferi', 'I äldre lägenheter har det ofta ett litet ventilhål ut.'],
+    [1, 'Vad kallas tyget som man lägger över en bäddad säng?', 'Överkast', 'Ett enkelt knep för att få rummet att se städat ut.'],
+    [2, 'Vad heter den långa järnstången som man bryter loss saker med?', 'Kofot', 'Den böjda änden har en skåra, så den liknar en klöv.'],
+    [2, 'Vad kallas listen längst ner på väggen, mot golvet?', 'Golvlist (golvsockel)', 'Den döljer glipan som golvet behöver för att kunna röra sig.'],
+    [3, 'Vilken krukväxt med styva, spetsiga blad är uppkallad efter en elak släkting?', 'Svärmors tunga', 'Den klarar sig i veckor utan vatten och trivs nästan överallt.'],
+    [3, 'Vad tvättar man penslar med efter att ha målat med oljefärg?', 'Lacknafta (terpentin)', 'Indränkta trasor kan självantända, så lägg dem i vatten.'],
+    [4, 'Vem grundade inredningsbutiken Svenskt Tenn 1924?', 'Estrid Ericson', 'Hon använde ett arv från sin pappa.'],
+    [4, 'Vad kallas en utbyggnad på taket med ett eget litet fönster?', 'Takkupa', 'Den ger mer ståhöjd på vinden och kräver oftast bygglov.'],
+    [5, 'Vem formgav den första stolen som göts i ett enda stycke plast?', 'Verner Panton', 'Den danska stolen ser ut som ett S och började serietillverkas 1967.'],
+    [5, 'Vad kallas hörnfogen där kilformade tappar låser i varandra, ofta på gamla lådor?', 'Laxstjärt (sinkning)', 'Den håller utan spik och finns redan på möbler från det gamla Egypten.'],
   ],
   'Fotboll': [
     [1, 'Vilka tre länder arrangerade fotbolls-VM 2026 tillsammans?', 'USA, Kanada och Mexiko', 'Det var första gången tre länder delade på ett herr-VM. Mexiko blev samtidigt först med att vara värd tre gånger.'],
@@ -1243,6 +1719,17 @@ const NYA = {
     [5, 'Vilken svensk vann skytteligan i italienska Serie A fem gånger?', 'Gunnar Nordahl', 'Han var brandman i Norrköping innan han blev proffs i Milan 1949.'],
     [5, 'Vilket år vann Sverige det första fotbolls-EM:et för damer?', '1984', 'Finalen mot England avgjordes på straffar, och Pia Sundhage satte den sista.'],
     [5, 'Vem gjorde fem mål i en och samma VM-match 1994?', 'Oleg Salenko', 'Ryssland slog Kamerun med 6–1, men åkte ändå ut i gruppspelet.'],
+    // 2.40.0
+    [1, 'Vad kallas det när en spelare råkar göra mål på sitt eget lag?', 'Självmål', 'I VM 2018 gjordes tolv, fler än i något tidigare VM.'],
+    [1, 'I vilken stad spelar AIK, Djurgården och Hammarby?', 'Stockholm', 'Derbyna hör till Nordens mest besökta klubbmatcher.'],
+    [2, 'Från hur många meters avstånd slår man en straffspark?', 'Elva', 'I England säger man tolv yards, vilket är 10,97 meter.'],
+    [2, 'Vilken engelsk klubb har You\'ll Never Walk Alone som hymn?', 'Liverpool', 'Låten kommer från musikalen Carousel.'],
+    [3, 'Vilken svensk var förbundskapten för England 2001 till 2006?', 'Sven-Göran Eriksson', 'Han var den första utländska tränaren i landslagets historia.'],
+    [3, 'Vad står VAR för, när domaren går till en skärm?', 'Video assistant referee (videodomare)', 'De svenska klubbarna röstade länge nej till tekniken.'],
+    [4, 'Vilken tysk klubbs hemmaarena har Europas största ståplatsläktare, den gula väggen?', 'Borussia Dortmund', 'Den rymmer nästan 25 000 personer.'],
+    [4, 'Vem har gjort flest mål för Sveriges damlandslag?', 'Lotta Schelin', 'Det blev 88 mål på 185 landskamper.'],
+    [5, 'Vem fick den allra första Ballon d\'Or 1956?', 'Stanley Matthews', 'Han var 41 år och fortsatte att spela tills han var 50.'],
+    [5, 'Vilka två klubbar möts i derbyt Old Firm?', 'Celtic och Rangers', 'Båda kommer från Glasgow.'],
   ],
   'Böcker': [
     [1, 'Vad kallas personen som skriver en bok?', 'Författare', 'Världens mest översatta deckarförfattare är Agatha Christie.'],
@@ -1287,6 +1774,18 @@ const NYA = {
     [5, 'Vilken kinesisk författare skrev Trekropparsproblemet?', 'Liu Cixin', 'Han jobbade på ett kraftverk när han skrev den.'],
     [5, 'Vilken svensk advokat och författare skrev Störst av allt?', 'Malin Persson Giolito', 'Boken blev Netflix första svenska originalserie.'],
     [1, 'I vilken månad brukar den svenska bokrean starta?', 'Februari', 'Rean är en tradition från 1900-talet och brukar starta i slutet av månaden.'],
+    // 2.40.0
+    [1, 'Vilken barnboksförfattare finns på den svenska tjugolappen?', 'Astrid Lindgren', 'Pippi är också med på sedeln.'],
+    [1, 'I vilken stad hålls Sveriges stora bokmässa varje höst?', 'Göteborg', 'Den började 1985 som en mässa för bibliotekarier.'],
+    [2, 'Vem har skrivit Det, Carrie och The Shining?', 'Stephen King', 'Han kastade början på Carrie i papperskorgen, men hans fru plockade upp den.'],
+    [2, 'Vad heter deckarna om poliserna Martin Beck, skrivna av Maj Sjöwall och Per …?', 'Wahlöö', 'Paret skrev tio böcker, varannat kapitel var.'],
+    [3, 'Vem skrev Flyga drake, om två pojkar i Kabul?', 'Khaled Hosseini', 'Han arbetade som läkare i Kalifornien när han skrev den.'],
+    [3, 'Vem skrev Alkemisten, om en herde som följer sin dröm?', 'Paulo Coelho', 'Den brasilianska originalutgåvan sålde först så dåligt att förlaget gav upp.'],
+    [4, 'Vem skrev Fahrenheit 451, om en framtid där man bränner böcker?', 'Ray Bradbury', 'Han skrev den på en hyrd skrivmaskin i källaren på ett bibliotek.'],
+    [4, 'Vem skrev Återstoden av dagen och Never Let Me Go?', 'Kazuo Ishiguro', 'Han fick Nobelpriset 2017.'],
+    [4, 'Vem skrev Tjänarinnans berättelse?', 'Margaret Atwood', 'Hon bestämde att bara ta med sådant som har hänt någonstans på riktigt.'],
+    [5, 'Vem skrev Hundra år av ensamhet?', 'Gabriel García Márquez', 'Familjen Buendía bor i den påhittade byn Macondo.'],
+    [5, 'Vilken sydkoreansk författare skrev Vegetarianen och fick Nobelpriset 2024?', 'Han Kang', 'Hon var den första asiatiska kvinnan som fick litteraturpriset.'],
   ],
   'Engelska': [
     [1, 'Vad heter "paraply" på engelska?', 'Umbrella', 'Ordet kommer från latinets umbra, skugga. Från början skyddade det mot solen.'],
@@ -1356,6 +1855,145 @@ const NYA = {
     [5, 'Från vilket språk har engelskan fått orden "window", "knife" och "egg"?', 'Fornnordiska (vikingarnas språk)', 'Window kommer av vindauga, vindöga.'],
     [5, 'Vad heter fågeln skata på engelska?', 'Magpie', 'Newcastle United kallas The Magpies för sina svartvita tröjor.'],
     [5, 'Vad betyder det engelska ordet "obnoxious"?', 'Odräglig (vidrig)', 'På 1500-talet betydde ordet att man var utsatt för skada.'],
+    // 2.40.0
+    [1, 'Vad betyder "cheap" på svenska?', 'Billig', 'Det kan också betyda att någon är snål eller att något ser dåligt ut.'],
+    [1, 'Vad heter "regnbåge" på engelska?', 'Rainbow', 'Ordet bow är samma som i pil och båge.'],
+    [2, 'Vilket engelskt ord betyder både "nagel" och "spik"?', 'Nail', '"Hit the nail on the head" är att slå huvudet på spiken.'],
+    [2, 'Vad betyder "awkward"?', 'Pinsam (tafatt)', 'En "awkward silence" är när ingen vet vad man ska säga.'],
+    [3, 'Vad arbetar en "plumber" med?', 'Rör (rörmokare)', 'B:et uttalas inte. Ordet kommer från latinets ord för bly, plumbum.'],
+    [3, 'Vad heter "blixtlås" på amerikansk engelska?', 'Zipper', 'Britterna säger ofta bara zip.'],
+    [4, 'Vad heter "svåger" på engelska?', 'Brother-in-law', 'En svärmor är på samma sätt en mother-in-law.'],
+    [4, 'Vad menar en engelsman med "when pigs fly"?', 'Att det aldrig kommer att hända', 'På svenska kan man säga "när helvetet fryser till is".'],
+    [5, 'Vad betyder uttrycket "spill the beans"?', 'Avslöja en hemlighet', 'Ett annat uttryck för samma sak är "let the cat out of the bag".'],
+    [5, 'Vad betyder det ovanliga ordet "petrichor"?', 'Doften när regn faller på torr mark', 'Ordet hittades på av två australiska forskare 1964.'],
+  ],
+  'Pokémon': [
+    [1, 'I vilket land skapades Pokémon?', 'Japan', 'Resten av världen fick vänta i över två år på de första spelen.'],
+    [1, 'Vad heter den rödvita bollen som man fångar Pokémon med?', 'Pokéboll (Poké Ball)', 'Den finns i många varianter. Med en Master Ball misslyckas man aldrig.'],
+    [1, 'Vilken gul figur är hela Pokémons maskot?', 'Pikachu', 'Namnet bygger på japanska ljudord för gnistor (pika) och ett djur som piper (chu).'],
+    [1, 'Till vilket företags spelkonsoler görs de stora Pokémonspelen?', 'Nintendo', 'Nintendo äger varumärket ihop med Game Freak och Creatures.'],
+    [1, 'Vad med Pokémon på brukar barn samla på och byta i skolan?', 'Kort (samlarkort)', 'Vissa gamla kort säljs i dag för miljoner.'],
+    [1, 'Vad heter pojken med keps som har huvudrollen i den tecknade serien om Pokémon?', 'Ash', 'Han var tio år i över tjugo års tid. Först 2022 blev han världsmästare, och sedan lämnade han serien.'],
+    [1, 'Vad kallas det när en Pokémon förvandlas till en större och starkare form?', 'Att den utvecklas (evolution)', 'Det kan ske när den har tränat tillräckligt, men också med särskilda stenar eller genom byte.'],
+    [1, 'Hur slutar Pokémons engelska slagord "Gotta catch …"?', '"\'em all"', 'På svenska blir det ungefär "måste fånga alla".'],
+    [2, 'Vilka två engelska ord är namnet Pokémon en förkortning av?', 'Pocket Monsters', 'I Japan heter det fortfarande Pocket Monsters på spelens omslag.'],
+    [2, 'Vad heter skurkgänget som Jessie och James tillhör?', 'Team Rocket', 'De har jagat samma Pikachu sedan allra första början och misslyckats varje gång.'],
+    [2, 'Vilka tre typer får man nästan alltid välja mellan när man får sin första Pokémon i spelen?', 'Gräs, eld och vatten', 'De slår varandra som i sten, sax, påse.'],
+    [2, 'Till vilken bärbar spelkonsol gjordes de allra första Pokémonspelen?', 'Game Boy', 'Med en kabel mellan två konsoler kunde man byta Pokémon med varandra.'],
+    [2, 'Vilken rund, rosa Pokémon får alla att somna när den sjunger?', 'Jigglypuff', 'I tv-serien blir den så sur på publiken som somnar att den ritar dem i ansiktet.'],
+    [2, 'Vilken stor och sömnig Pokémon ligger och blockerar vägen i de första spelen?', 'Snorlax', 'Den vaknar bara för att äta, enligt spelet ungefär 400 kilo mat om dagen.'],
+    [2, 'Vilken skådespelare är rösten till en pratande Pikachu i filmen Detective Pikachu?', 'Ryan Reynolds', 'Filmen kom 2019 och var den första spelfilmen med Pokémon.'],
+    [2, 'Vad delar gymledarna i spelen ut till den som besegrar dem?', 'Ett märke (badge)', 'Med åtta märken får man utmana de allra bästa.'],
+    [3, 'Vad utvecklas den nästan värdelösa fisken Magikarp till?', 'Gyarados', 'Idén kommer från en kinesisk legend om en karp som simmar uppför ett vattenfall och blir en drake.'],
+    [3, 'Vilken konstgjord Pokémon skapades i ett laboratorium ur generna från Mew?', 'Mewtwo', 'Den har huvudrollen i den första biofilmen, från 1998.'],
+    [3, 'Vilken Pokémon ser ut som en lila klump och kan förvandla sig till vilken annan som helst?', 'Ditto', 'Förvandlar den sig ur minnet kan detaljerna bli fel.'],
+    [3, 'Vilken brun, rävliknande Pokémon kan utvecklas till åtta olika former?', 'Eevee', 'Vilken det blir beror bland annat på stenar, vänskap och tid på dygnet.'],
+    [3, 'Vad heter professorn som delar ut den första Pokémon i de första spelen?', 'Professor Oak', 'Alla professorer i spelen har namn efter träd eller växter. Oak betyder ek.'],
+    [3, 'Vad hette de två första Pokémonspelen när de kom till Europa?', 'Red och Blue (Röd och Blå)', 'I Japan hette de Röd och Grön.'],
+    [3, 'Vad kallas en Pokémon som har en annan färg än vanligt och är mycket sällsynt?', 'Shiny', 'I de äldre spelen var chansen ungefär 1 på 8 000.'],
+    [3, 'Vad heter uppslagsverket där man samlar fakta om alla Pokémon man har sett?', 'Pokédex', 'I tv-serien är det en liten röd dator som pratar.'],
+    [4, 'Vad heter mannen som kom på Pokémon, inspirerad av att han samlade insekter som barn?', 'Satoshi Tajiri', 'Ash heter Satoshi i den japanska versionen, efter honom.'],
+    [4, 'Vad heter Ash i efternamn i den engelska versionen?', 'Ketchum', 'Det uttalas nästan som "catch \'em", fånga dem.'],
+    [4, 'Vad heter studion som har utvecklat de stora Pokémonspelen sedan starten?', 'Game Freak', 'Den började som en hemmagjord tidning om arkadspel.'],
+    [4, 'Vilken känd youtuber köpte ett Pokémonkort för över fem miljoner dollar?', 'Logan Paul', 'Kortet heter Pikachu Illustrator och var pris i en japansk ritningstävling 1998.'],
+    [4, 'Vilken Pokémon är en orm vars namn blir ett engelskt djur baklänges?', 'Ekans', 'Baklänges blir det snake. Den utvecklas till Arbok, som baklänges blir kobra.'],
+    [4, 'Vad i ett avsnitt av tv-serien fick hundratals barn i Japan att föras till sjukhus 1997?', 'Snabbt blinkande ljus', 'Avsnittet har aldrig visats igen, och serien gjorde uppehåll i fyra månader.'],
+    [4, 'Vilken typ av Pokémon är helt immun mot elattacker i spelen?', 'Mark (ground)', 'Därför tar Pikachus blixtar inte på en Diglett, som bor nere i jorden.'],
+    [4, 'Vilken europeisk huvudstad är förebild för Lumiose City i spelet Pokémon Legends: Z-A?', 'Paris', 'Mitt i staden står ett torn som är mycket likt Eiffeltornet.'],
+    [5, 'Vilken Pokémon har nummer 1 i Pokédexen?', 'Bulbasaur', 'Den bär på en lök som växer ihop med kroppen från födseln.'],
+    [5, 'Vem ritade de flesta av de allra första Pokémon?', 'Ken Sugimori', 'Han hade redan ritat i tidningen Game Freak innan den blev ett spelföretag.'],
+    [5, 'Vilken noshörningsliknande Pokémon sägs vara den allra första som ritades?', 'Rhydon', 'Därför syns den på så många statyer i de första spelen.'],
+    [5, 'Vilken stad i de första spelen har så kuslig musik att det blev en nätmyt om den?', 'Lavender Town', 'Där finns ett torn som är en gravplats för Pokémon.'],
+    [5, 'Vilken flygande Pokémon i de första spelen väcks till liv ur en bit bärnsten?', 'Aerodactyl', 'Idén påminner om Jurassic Park.'],
+    [5, 'Vad heter regionen där de allra första spelen utspelar sig?', 'Kanto', 'Den har fått namn och form efter det riktiga området runt Tokyo.'],
+    [5, 'Vilken europeisk halvö är förebild för regionen Paldea i spelen Scarlet och Violet?', 'Iberiska halvön (Spanien och Portugal)', 'Ett av de stora byggnadsverken liknar Sagrada Família.'],
+  ],
+  'Dinosaurier': [
+    [1, 'Vilken fruktad rovdinosaurie är känd för sina löjligt små armar?', 'Tyrannosaurus rex', 'Armarna var bara ungefär en meter långa, men de hade kraftiga muskler.'],
+    [1, 'Vad slog enligt de flesta forskare ner i jorden när dinosaurierna dog ut?', 'En asteroid', 'Den var omkring en mil bred. Runt tre fjärdedelar av alla arter försvann.'],
+    [1, 'Vilka djur som lever i dag härstammar från dinosaurierna?', 'Fåglarna', 'Forskare räknar dem till och med som dinosaurier, så en kyckling är en liten släkting till T. rex.'],
+    [1, 'Vad kallas förstenade rester av djur och växter?', 'Fossil', 'Oftast är det skelett och skal som bevaras, men ibland även fotspår och avtryck av hud.'],
+    [1, 'Vilken växtätande dinosaurie hade tre horn och en stor krage av ben?', 'Triceratops', 'Skallen kunde bli två och en halv meter lång.'],
+    [1, 'I vilken tecknad serie har stenåldersfamiljen dinosaurien Dino som husdjur?', 'Familjen Flinta', 'I verkligheten skiljer det ungefär 66 miljoner år mellan människan och de sista dinosaurierna.'],
+    [1, 'Levde det människor samtidigt som T. rex?', 'Nej', 'Det skiljer över 60 miljoner år mellan den sista T. rex och de första människorna.'],
+    [1, 'Vem regisserade den första filmen om Jurassic Park?', 'Steven Spielberg', 'Medan han klippte den spelade han redan in Schindler\'s List.'],
+    [2, 'Vad betyder ordet rex i Tyrannosaurus rex?', 'Kung', 'Hela namnet betyder ungefär tyrannödlornas kung.'],
+    [2, 'Dinosauriernas tid delas in i trias, jura och vilken sista period?', 'Krita', 'Den har fått namn efter de tjocka lagren av vit krita från den tiden.'],
+    [2, 'Vilken dinosaurie hade stora benplattor längs ryggen och taggar på svansen?', 'Stegosaurus', 'Den vägde flera ton, men hjärnan var ungefär så stor som en lime.'],
+    [2, 'Vilka smarta rovdinosaurier jagar barnen i köket i den första Jurassic Park?', 'Velociraptorer', 'De riktiga var ungefär så stora som en kalkon.'],
+    [2, 'Var hittar forskarna i Jurassic Park dinosauriernas dna?', 'I myggor fångade i bärnsten', 'På riktigt går det inte: dna bryts ner långt innan det har gått 66 miljoner år.'],
+    [2, 'I vilken film med Ben Stiller vill ett T. rex-skelett leka apport?', 'Natt på museet', 'Museet finns på riktigt och heter American Museum of Natural History i New York.'],
+    [2, 'Vad heter den nervösa leksaksdinosaurien i Toy Story?', 'Rex', 'Han är rädd för att inte vara tillräckligt skrämmande.'],
+    [2, 'Vilken lila dinosaurie sjöng och dansade i ett amerikanskt barnprogram på 90-talet?', 'Barney', 'Programmet var så käckt att vuxna startade klubbar mot det.'],
+    [2, 'För ungefär hur många miljoner år sedan dog de stora dinosaurierna ut?', '66 miljoner', 'De hade då funnits i över 160 miljoner år.'],
+    [3, 'Vad kallas de flygande kräldjuren som levde samtidigt men inte var dinosaurier?', 'Flygödlor (pterosaurier)', 'De största hade ungefär tio meter mellan vingspetsarna, som ett litet flygplan.'],
+    [3, 'Vilken rovdinosaurie med ett stort segel på ryggen var längre än T. rex?', 'Spinosaurus', 'Den levde vid vatten i Nordafrika och åt mycket fisk.'],
+    [3, 'Vilken pansrad dinosaurie hade en benklubba längst ut på svansen?', 'Ankylosaurus', 'Forskare har räknat ut att slaget kunde knäcka ben på en angripare.'],
+    [3, 'Hur många fingrar hade T. rex på varje hand?', 'Två', 'Många andra rovdinosaurier hade tre.'],
+    [3, 'Vilken basketklubb i NBA har en dinosaurie som märke?', 'Toronto Raptors', 'Klubben startade 1995, och namnet valdes när Jurassic Park var som störst.'],
+    [3, 'Vilken skådespelare tränar velociraptorer i Jurassic World?', 'Chris Pratt', 'Hans rollfigur heter Owen Grady, och favoriten bland raptorerna heter Blue.'],
+    [3, 'I vilket svenskt landskap har man hittat flest spår av dinosaurier?', 'Skåne', 'Där finns både fotspår och bitar av skelett, bland annat i trakten av Kristianstad.'],
+    [3, 'Vad heter jättekontinenten som fanns när de första dinosaurierna levde?', 'Pangea', 'Nästan allt land på jorden satt ihop, så de kunde vandra överallt.'],
+    [3, 'Vad var den riktiga velociraptorn täckt av, till skillnad från den på film?', 'Fjädrar', 'Man har hittat fästen för fjädrar på ett ben från framarmen.'],
+    [4, 'Vem skrev boken som filmen Jurassic Park bygger på?', 'Michael Crichton', 'Han var utbildad läkare och skapade också tv-serien Cityakuten.'],
+    [4, 'Vad heter ön där Jurassic Park ligger?', 'Isla Nublar', 'Den är påhittad och ska ligga utanför Costa Rica. Mycket spelades in på Hawaii.'],
+    [4, 'Vad kallas förstenat bajs?', 'Koprolit', 'Där kan man se vad dinosaurierna åt. I bajs från T. rex har man hittat krossade ben.'],
+    [4, 'Vad betyder namnet Triceratops?', 'Ansikte med tre horn', 'Först trodde man att hornen kom från en jättelik bison.'],
+    [4, 'Vilken långhalsad dinosaurie förlorade sitt namn 1903 men fick tillbaka det 2015?', 'Brontosaurus', 'Den ansågs länge vara samma djur som Apatosaurus. Namnet betyder åsködla.'],
+    [4, 'Vilken engelsk kvinna hittade flera av 1800-talets viktigaste fossil vid Lyme Regis?', 'Mary Anning', 'Hon var bara omkring tolv år när hon grävde fram sin första fisködla.'],
+    [4, 'I vilket sydamerikanskt land har man hittat jättarna Argentinosaurus och Patagotitan?', 'Argentina', 'Patagotitan var över 30 meter lång och vägde som ungefär tio elefanter.'],
+    [4, 'Vilken fågelliknande varelse hittades i Tyskland 1861, med både tänder och fjädrar?', 'Archaeopteryx (urfågeln)', 'Fyndet kom två år efter Darwins bok om arternas uppkomst.'],
+    [5, 'Vem hittade på ordet dinosaurie 1842?', 'Richard Owen', 'Han låg också bakom Natural History Museum i London.'],
+    [5, 'Vilket sällsynt grundämne i berggrunden avslöjade att en asteroid hade slagit ner?', 'Iridium', 'Far och son Alvarez upptäckte det i ett tunt lerlager i Italien.'],
+    [5, 'Vad heter den nästan kompletta T. rex som står på Field Museum i Chicago?', 'Sue', 'Den fick namn efter Sue Hendrickson, som hittade den 1990.'],
+    [5, 'Vilken dinosaurie fick 1824 ett vetenskapligt namn, före alla andra?', 'Megalosaurus', 'Namnet betyder stor ödla. Fossilen kom från trakten av Oxford.'],
+    [5, 'Vad kallas taggarna på stegosaurusens svans, efter ett skämt i en serieteckning?', 'Thagomizer', 'Gary Larson hittade på ordet 1982, och forskarna började använda det på allvar.'],
+    [5, 'Vad betyder namnet Velociraptor?', 'Snabb rövare (snabb tjuv)', 'Det mest berömda fyndet, från Mongoliet, dog mitt i en strid med en Protoceratops.'],
+    [5, 'Vad hette stegosaurusen som såldes för rekordsumman 44,6 miljoner dollar 2024?', 'Apex', 'Köparen var en miljardär som lånade ut den till ett museum i New York.'],
+  ],
+  'YouTube': [
+    [1, 'Vad kallas YouTubes korta, stående videor?', 'Shorts', 'De kom 2020 som ett svar på TikTok.'],
+    [1, 'Vad heter den betalda versionen av YouTube, utan reklam?', 'YouTube Premium', 'Den hette YouTube Red när den kom 2015.'],
+    [1, 'Vad kallas det när någon filmar när de packar upp en ny pryl?', 'Unboxing', 'Videor där barn öppnar leksaker hör till de allra mest sedda.'],
+    [1, 'Vad kallas en videodagbok där någon filmar sin vardag?', 'Vlogg', 'Ordet är en blandning av video och blogg.'],
+    [1, 'Vilken låt om en hajfamilj är den mest visade videon på YouTube?', 'Baby Shark', 'Den ligger ute i sydkoreanska Pinkfongs kanal och har över 15 miljarder visningar.'],
+    [1, 'Vad kallas en samling videor på YouTube som spelas i följd?', 'Spellista', 'Den som vill kan göra egna och dela dem med andra.'],
+    [1, 'Vad kallas en video som visar steg för steg hur man gör något?', 'Guide (tutorial)', 'YouTube är ett av de vanligaste ställena att lära sig laga saker hemma.'],
+    [1, 'Vad kallas en person som har som jobb att göra videor på YouTube?', 'Youtuber', 'De flesta tjänar mest på reklam och samarbeten, inte på själva visningarna.'],
+    [2, 'Vad gör lillebror Charlie i ett av YouTubes mest kända klipp från 2007?', 'Biter sin bror i fingret', 'Familjen sålde klippet som en NFT 2021 för över sex miljoner kronor.'],
+    [2, 'Vilken Rick Astley-låt lurar man någon att klicka på när man "rickrollar"?', 'Never Gonna Give You Up', 'Den första april 2008 ledde alla videor på YouTubes startsida dit.'],
+    [2, 'Vilket djurs läte undrade norska Ylvis över i en megahit på YouTube 2013?', 'Rävens', 'Låten var tänkt som ett skämt för att göra reklam för deras tv-program.'],
+    [2, 'Vad kallas videor där någon spelar ett spel och pratar samtidigt?', 'Let\'s play', 'Genren växte fram på ett diskussionsforum, innan den tog över YouTube.'],
+    [2, 'Vad heter Joakim Lundells fru, som han gjorde YouTubevideor ihop med?', 'Jonna', 'Deras kanal Jocke & Jonna blev en av Sveriges största.'],
+    [2, 'Vad gör kändisarna på YouTube i Hot Ones medan de blir intervjuade?', 'Äter starka kycklingvingar', 'Såserna blir starkare för varje fråga, tio stycken i allt.'],
+    [2, 'Vad kallas den lilla bilden som ska locka en att klicka på en video?', 'Miniatyrbild (thumbnail)', 'Stora kanaler testar ofta flera olika bilder på samma video.'],
+    [2, 'Vad heter drycken som youtubarna Logan Paul och KSI lanserade ihop?', 'Prime', 'Den blev så populär att butiker fick ransonera den, trots att de två först var fiender.'],
+    [3, 'Vilken sport möttes youtubarna KSI och Logan Paul i 2018?', 'Boxning', 'Matchen slutade oavgjort. I returen året efter vann KSI.'],
+    [3, 'Vad slutade YouTube visa för tittarna i november 2021?', 'Antalet tummar ner', 'Knappen finns kvar, men bara den som gjort videon ser siffran.'],
+    [3, 'Vilken indisk musikkanal gick om PewDiePie som världens största 2019?', 'T-Series', 'Grundaren sålde fruktjuice innan han började med musikkassetter.'],
+    [3, 'Till vilket land flyttade PewDiePie 2022?', 'Japan', 'Han och Marzia hade drömt om det i många år.'],
+    [3, 'Vilken spansk låt med Luis Fonsi blev YouTubes mest visade video 2017?', 'Despacito', 'Titeln betyder långsamt. Den tog platsen från See You Again.'],
+    [3, 'Vad hette YouTubes årliga återblick, som 2018 blev den mest ogillade videon någonsin?', 'YouTube Rewind', 'Efter kritiken lades den ner.'],
+    [3, 'Vad heter MrBeasts chokladmärke?', 'Feastables', 'När det kom gömde han guldbiljetter i kakorna, som Willy Wonka.'],
+    [3, 'Vad gör den tecknade flickan i Lofi Girls ständiga livesändning?', 'Pluggar', 'Hon sitter vid skrivbordet med hörlurar och en katt i fönstret.'],
+    [3, 'Vilken youtuber ledde Melodifestivalen 2017 ihop med David Lindgren och Hasse Andersson?', 'Clara Henry', 'Hon blev känd med humorvideor och har skrivit en bok om mens.'],
+    [4, 'På vilket betalföretag hade YouTubes tre grundare jobbat tillsammans?', 'PayPal', 'Från samma gäng kom också folk som startade LinkedIn, Yelp och SpaceX.'],
+    [4, 'På vilken högtid registrerades adressen youtube.com 2005?', 'Alla hjärtans dag', 'En av de första idéerna var att sajten skulle användas för dejting.'],
+    [4, 'Från vilket land kommer Hydraulic Press Channel, där allt krossas i en press?', 'Finland', 'Lauri Vuohensilta spelar in i familjens verkstad och blev känd för sin brytning.'],
+    [4, 'På vilken myndighet arbetade Mark Rober innan han byggde ekorrbanor på YouTube?', 'NASA', 'Han var med och konstruerade delar av Mars-bilen Curiosity.'],
+    [4, 'Vad heter Rhett och Links dagliga morgonshow på YouTube?', 'Good Mythical Morning', 'De två har varit bästa vänner sedan första dagen i ettan.'],
+    [4, 'Vilken svensk youtuber skrev boken Ibland mår jag inte så bra?', 'Therése Lindgren', 'Boken handlar om panikångest och kom 2016.'],
+    [4, 'Vad är The Slow Mo Guys kända för att filma?', 'Saker i ultrarapid', 'Gavin Free hade jobbat med höghastighetskameror på bland annat filmen Dredd.'],
+    [4, 'Vad får en kanal på YouTube när den når tio miljoner prenumeranter?', 'En diamantknapp', 'Vid hundra miljoner finns en knapp till, den röda diamanten.'],
+    [4, 'Vad heter tävlingsprogrammet som MrBeast gjorde för Prime Video?', 'Beast Games', 'Tusen personer tävlade om miljoner dollar i första säsongen.'],
+    [4, 'Vad gör man i en mukbang-video?', 'Äter stora mängder mat framför kameran', 'Genren kommer från Sydkorea, och namnet är en blandning av orden för äta och sändning.'],
+    [5, 'Vem var vd för YouTube mellan 2014 och 2023?', 'Susan Wojcicki', 'Google startades i hennes garage 1998.'],
+    [5, 'Hur många tecken är id:t i adressen till en video på YouTube?', 'Elva', 'Det räcker till så många kombinationer att de i praktiken aldrig tar slut.'],
+    [5, 'Vad avslöjades om den populära videobloggaren lonelygirl15 år 2006?', 'Att hon var skådespelare', 'Hon sades vara 16 år och heta Bree. I själva verket var allt skrivet i förväg.'],
+    [5, 'Vad hette Googles egen videotjänst, som inte kunde mäta sig med YouTube?', 'Google Video', 'Till slut köpte Google konkurrenten för 1,65 miljarder dollar.'],
+    [5, 'Från vilket land kommer den tecknade vetenskapskanalen Kurzgesagt?', 'Tyskland', 'Namnet betyder ungefär "kort sagt".'],
+    [5, 'Vilken vetenskapskanal på YouTube startades av Derek Muller och har ett namn som låter som ett grundämne?', 'Veritasium', 'Veritas är latin för sanning.'],
+    [5, 'Vem av grundarna syns i den allra första videon på YouTube?', 'Jawed Karim', 'Han tyckte bara att elefanterna hade väldigt långa snablar.'],
   ],
 };
 
@@ -1752,6 +2390,493 @@ const NYA_BARN = [
   ['Vad heter "åska" på engelska?', 'Thunder', 'Engelska', 5],
   ['Vad heter "grönsaker" på engelska?', 'Vegetables', 'Engelska', 5],
   ['Vad betyder "to win" på engelska?', 'Att vinna', 'Engelska', 5],
+  /* 2.40.0: Pokémon, Dinosaurier och YouTube, och alla kategorier påfyllda */
+  ['Vad kastar man för att fånga en Pokémon, en boll eller en sko?', 'En boll', 'Pokémon', 1],
+  ['Har Pikachu korta eller långa öron?', 'Långa', 'Pokémon', 1],
+  ['Vilka två färger har bollen som man fångar Pokémon i?', 'Rött och vitt', 'Pokémon', 2],
+  ['Vad skjuter Pikachu när den är arg, blixtar eller snöbollar?', 'Blixtar', 'Pokémon', 2],
+  ['Vad har pojken Ash på huvudet?', 'En keps', 'Pokémon', 2],
+  ['Vilken kompis sitter ofta på Ash axel?', 'Pikachu', 'Pokémon', 2],
+  ['Vad brinner det på Charmanders svans?', 'En eld (en låga)', 'Pokémon', 2],
+  ['Vad ser Charmander ut som, en ödla eller en fisk?', 'En ödla', 'Pokémon', 2],
+  ['Vad kallas det när en Pokémon växer och blir en ny, starkare Pokémon?', 'Den utvecklas', 'Pokémon', 3],
+  ['Vilken Pokémon är stor och rund och sover nästan hela tiden?', 'Snorlax', 'Pokémon', 3],
+  ['Vad heter den blå sköldpaddan som man kan välja som sin första Pokémon?', 'Squirtle', 'Pokémon', 3],
+  ['Vilken typ av Pokémon är Charmander: eld, vatten eller gräs?', 'Eld', 'Pokémon', 3],
+  ['Vad heter den gröna Pokémon som har en stor lök på ryggen?', 'Bulbasaur', 'Pokémon', 3],
+  ['Vilken rosa Pokémon sjunger så att alla somnar?', 'Jigglypuff', 'Pokémon', 3],
+  ['Vad heter den orange draken som Charmander blir till slut?', 'Charizard', 'Pokémon', 4],
+  ['Vad heter skurkarna som alltid försöker sno Pikachu?', 'Team Rocket', 'Pokémon', 4],
+  ['Vilken typ är starkast mot eld: gräs eller vatten?', 'Vatten', 'Pokémon', 4],
+  ['Vad blir Pikachu om den får en åsksten?', 'Raichu', 'Pokémon', 4],
+  ['Vilken katt-Pokémon i Team Rocket kan prata?', 'Meowth', 'Pokémon', 4],
+  ['Vad blir den sprattlande fisken Magikarp när den utvecklas?', 'Gyarados', 'Pokémon', 4],
+  ['Vad kallas en Pokémon som har en ovanlig färg och är jättesällsynt?', 'Shiny', 'Pokémon', 5],
+  ['Vilken Pokémon kan utvecklas till bland annat Vaporeon, Jolteon och Flareon?', 'Eevee', 'Pokémon', 5],
+  ['Vilken Pokémon utvecklas till Pikachu?', 'Pichu', 'Pokémon', 5],
+  ['Vad heter professorn som ger Ash hans första Pokémon?', 'Professor Oak', 'Pokémon', 5],
+  ['Vad heter den starka Pokémon som är en klon av Mew?', 'Mewtwo', 'Pokémon', 5],
+  ['Vad vinner man när man besegrar en gymledare?', 'Ett märke', 'Pokémon', 5],
+  ['Från vilket land kommer Pokémon?', 'Japan', 'Pokémon', 5],
+  ['Var en T. rex liten som en mus eller jättestor?', 'Jättestor', 'Dinosaurier', 1],
+  ['Vad kom dinosauriernas bebisar ut ur?', 'Ägg', 'Dinosaurier', 1],
+  ['Vad gör en arg dinosaurie, morrar eller sjunger?', 'Morrar', 'Dinosaurier', 1],
+  ['Finns det några T. rex kvar i dag?', 'Nej', 'Dinosaurier', 1],
+  ['Vad har en Triceratops på huvudet, horn eller hatt?', 'Horn', 'Dinosaurier', 1],
+  ['Vad har en T. rex i munnen som är stora och vassa?', 'Tänder', 'Dinosaurier', 1],
+  ['Hur många horn har en Triceratops?', 'Tre', 'Dinosaurier', 2],
+  ['Vilken stor dinosaurie har jättesmå armar?', 'T. rex', 'Dinosaurier', 2],
+  ['Åt T. rex kött eller gräs?', 'Kött', 'Dinosaurier', 2],
+  ['Vad åt dinosaurien med den långa halsen?', 'Växter (blad)', 'Dinosaurier', 2],
+  ['Vad var längst på en Brachiosaurus, halsen eller tårna?', 'Halsen', 'Dinosaurier', 2],
+  ['Var hittar man gamla ben från dinosaurier?', 'I marken', 'Dinosaurier', 2],
+  ['Vad kallas gamla ben som har blivit till sten?', 'Fossil', 'Dinosaurier', 3],
+  ['Vilken dinosaurie hade stora plattor på ryggen?', 'Stegosaurus', 'Dinosaurier', 3],
+  ['Vad föll ner från rymden när dinosaurierna försvann?', 'En asteroid (stor sten)', 'Dinosaurier', 3],
+  ['Vad kallas ett djur som bara äter växter?', 'Växtätare', 'Dinosaurier', 3],
+  ['Hur många ben gick en T. rex på?', 'Två', 'Dinosaurier', 3],
+  ['Vilka djur som flyger i dag är släkt med dinosaurierna?', 'Fåglar', 'Dinosaurier', 3],
+  ['Vad betyder ordet rex i namnet T. rex?', 'Kung', 'Dinosaurier', 4],
+  ['Vad kallas en forskare som letar efter dinosaurieben?', 'Paleontolog', 'Dinosaurier', 4],
+  ['Vilken dinosaurie hade en tung klubba på svansen?', 'Ankylosaurus', 'Dinosaurier', 4],
+  ['Vilken liten och snabb dinosaurie hade en lång, krökt klo på varje bakfot?', 'Velociraptor', 'Dinosaurier', 4],
+  ['Vad kallas ett djur som bara äter kött?', 'Köttätare (rovdjur)', 'Dinosaurier', 4],
+  ['Var en Pteranodon en dinosaurie eller en flygödla?', 'En flygödla', 'Dinosaurier', 4],
+  ['Vilken dinosaurie hade ett stort segel på ryggen och åt fisk?', 'Spinosaurus', 'Dinosaurier', 5],
+  ['Vilken period levde T. rex i: trias, jura eller krita?', 'Krita', 'Dinosaurier', 5],
+  ['Ungefär hur länge sedan är det som dinosaurierna dog ut?', '66 miljoner år', 'Dinosaurier', 5],
+  ['Vad betyder ordet dinosaurie?', 'Skräcködla (fruktansvärd ödla)', 'Dinosaurier', 5],
+  ['Vad hade velociraptorn på kroppen, som man inte ser i filmerna?', 'Fjädrar', 'Dinosaurier', 5],
+  ['Vad kallas ett djur som äter både kött och växter?', 'Allätare', 'Dinosaurier', 5],
+  ['Vad gör man på YouTube, tittar på filmer eller badar?', 'Tittar på filmer', 'YouTube', 1],
+  ['Vad trycker man på för att videon ska börja?', 'Play', 'YouTube', 1],
+  ['Vem ska man fråga innan man tittar på YouTube?', 'En vuxen', 'YouTube', 1],
+  ['Vad gör man med händerna när man sjunger Baby Shark?', 'Öppnar och stänger dem som en mun', 'YouTube', 1],
+  ['Vad ska man göra om en video är läskig?', 'Stänga av och säga till en vuxen', 'YouTube', 2],
+  ['Vilken form har tecknet för play?', 'En triangel', 'YouTube', 2],
+  ['Vem kommer efter Baby Shark i låten?', 'Mommy Shark (mamma haj)', 'YouTube', 2],
+  ['Vad höjer man om man hör för dåligt?', 'Ljudet (volymen)', 'YouTube', 2],
+  ['Vad trycker man på om man vill att videon ska stanna en stund?', 'Paus', 'YouTube', 2],
+  ['Vad kallas en person som gör videor på YouTube?', 'Youtuber', 'YouTube', 3],
+  ['Vad kallas det när man öppnar ett paket och filmar det?', 'Unboxing', 'YouTube', 3],
+  ['Vad är det som kommer före och mitt i många videor?', 'Reklam', 'YouTube', 3],
+  ['Vad skriver man under en video om man vill säga något?', 'En kommentar', 'YouTube', 3],
+  ['Vad använder man för att filma en video?', 'En kamera (mobilen)', 'YouTube', 3],
+  ['Vad heter YouTubeappen som är gjord för barn?', 'YouTube Kids', 'YouTube', 3],
+  ['Vad gör man om man vill följa en kanal?', 'Prenumererar', 'YouTube', 4],
+  ['Vad kallas de korta videorna på YouTube som man svajpar mellan?', 'Shorts', 'YouTube', 4],
+  ['Vilken youtuber är känd för att ge bort massor av pengar och göra galna utmaningar?', 'MrBeast', 'YouTube', 4],
+  ['Vad kallas det när någon sänder video precis när det händer?', 'Livesändning (att streama live)', 'YouTube', 4],
+  ['Vilket företag äger YouTube?', 'Google', 'YouTube', 4],
+  ['Vilken färg har knappen som man får för 100 000 prenumeranter?', 'Silver', 'YouTube', 4],
+  ['Vad heter den svenska youtubern Felix Kjellberg på YouTube?', 'PewDiePie', 'YouTube', 5],
+  ['Vad kallas det när någon får betalt för att visa en produkt i sin video?', 'Sponsring (reklamsamarbete)', 'YouTube', 5],
+  ['Vad kallas bilden som visas innan man klickar på en video?', 'Miniatyrbild (thumbnail)', 'YouTube', 5],
+  ['Vad kallas det när man filmar sin dag som en dagbok?', 'Vlogg', 'YouTube', 5],
+  ['Vad heter de fem amerikanska kompisarna som är kända för omöjliga trickskott?', 'Dude Perfect', 'YouTube', 5],
+  ['Vad betyder det när en video "går viral"?', 'Att den sprids väldigt snabbt', 'YouTube', 5],
+  ['Vad lurar man någon att titta på när man "rickrollar" dem?', 'En gammal låt med Rick Astley', 'YouTube', 5],
+  ['Vad simmar omkring i låten Baby Shark?', 'Hajar', 'YouTube', 1],
+  ['Vilken färg är korset på Sveriges flagga?', 'Gult', 'Sverige runt', 1],
+  ['Vad får man plocka i den svenska skogen på hösten, svamp eller bananer?', 'Svamp', 'Sverige runt', 1],
+  ['Vad finns det mycket av i Norrland på vintern, som man kan åka skidor på?', 'Snö', 'Sverige runt', 2],
+  ['Vilka stora djur med horn äger samerna?', 'Renar', 'Sverige runt', 2],
+  ['Vad kallas det när solen är uppe hela natten i norra Sverige?', 'Midnattssol', 'Sverige runt', 3],
+  ['Vilket landskap ligger längst ner i Sverige?', 'Skåne', 'Sverige runt', 4],
+  ['Vad heter Sveriges näst största ö?', 'Öland', 'Sverige runt', 5],
+  ['Vilken färg har tröjan på björnen Nalle Puh?', 'Röd', '80-talet', 1],
+  ['Vad jagar gänget i Ghostbusters?', 'Spöken', '80-talet', 2],
+  ['Vad har smurfarna på huvudet?', 'En vit mössa (luva)', '80-talet', 2],
+  ['Vad spelade man musik från innan det fanns mobiler, en rund svart …?', 'Skiva (vinylskiva)', '80-talet', 3],
+  ['Vad heter den lilla utomjordingen som vill ringa hem?', 'E.T.', '80-talet', 4],
+  ['Vad heter bilen som kan resa i tiden i Tillbaka till framtiden?', 'DeLorean', '80-talet', 4],
+  ['Vilket band sjöng The Final Countdown?', 'Europe', '80-talet', 5],
+  ['Vilken sångare var känd för moonwalk och en glittrande handske?', 'Michael Jackson', '80-talet', 5],
+  ['Vad är potatismos gjort av?', 'Potatis', 'Mat & dryck', 2],
+  ['Vilken frukt är grön utanpå och röd med svarta kärnor inuti?', 'Vattenmelon', 'Mat & dryck', 2],
+  ['Vad kommer honung ifrån?', 'Bin', 'Mat & dryck', 3],
+  ['Vad gör man smör av?', 'Grädde (mjölk)', 'Mat & dryck', 3],
+  ['Vilket land kommer pizza från?', 'Italien', 'Mat & dryck', 4],
+  ['Vad heter den gröna såsen av basilika som man har på pasta?', 'Pesto', 'Mat & dryck', 4],
+  ['Vad heter den japanska nudelsoppan som ofta har ett ägg i?', 'Ramen', 'Mat & dryck', 5],
+  ['Vilken krydda smakar starkt och sitter i små röda frukter?', 'Chili', 'Mat & dryck', 5],
+  ['Vilken frukt är lång, gul och böjd?', 'Banan', 'Mat & dryck', 1],
+  ['Vilken orange grönsak tycker kaniner om?', 'Morot', 'Mat & dryck', 1],
+  ['Vad åker man på när man glider nedför en snöig backe på två långa?', 'Skidor', 'Sport', 1],
+  ['Vad har man på sig när man ska simma?', 'Badbyxor eller baddräkt', 'Sport', 1],
+  ['Vad får den som vinner runt halsen?', 'En medalj', 'Sport', 2],
+  ['Vad gör man med bollen i handboll, kastar eller sparkar?', 'Kastar', 'Sport', 2],
+  ['Hur många spelare är det i ett basketlag på planen?', 'Fem', 'Sport', 3],
+  ['Vad kallas det när båda lagen har lika många mål när matchen är slut?', 'Oavgjort', 'Sport', 3],
+  ['I vilket brädspel ska man sätta motståndarens kung matt?', 'Schack', 'Sport', 4],
+  ['Vilken sport tävlar Armand "Mondo" Duplantis i?', 'Stavhopp', 'Sport', 4],
+  ['I vilken sport kan man vinna Wimbledon?', 'Tennis', 'Sport', 5],
+  ['Vad heter de tre grenarna i ett triathlon?', 'Simning, cykling och löpning', 'Sport', 5],
+  ['Vad tycker Nalle Puh är det godaste som finns?', 'Honung', 'Film & TV', 1],
+  ['Vad heter flickan med röda flätor som kan lyfta en häst?', 'Pippi Långstrump', 'Film & TV', 2],
+  ['Vem i Nalle Puh studsar omkring på sin svans?', 'Tiger', 'Film & TV', 2],
+  ['Vad heter Bamses fru?', 'Brummelisa', 'Film & TV', 3],
+  ['Vad heter dvärgen som aldrig pratar i Snövit?', 'Toker', 'Film & TV', 3],
+  ['Vad heter skolan för trollkarlar i Harry Potter?', 'Hogwarts', 'Film & TV', 4],
+  ['Vad heter Batmans medhjälpare?', 'Robin', 'Film & TV', 4],
+  ['Vad heter den gröna, lilla jedimästaren med stora öron?', 'Yoda', 'Film & TV', 5],
+  ['Vad är Stålmannens svaga punkt, ett grönt ämne?', 'Kryptonit', 'Film & TV', 5],
+  ['Vilken färg har Bamses mössa?', 'Blå', 'Film & TV', 1],
+  ['Vad händer med snö när det blir varmt?', 'Den smälter', 'Natur & vetenskap', 1],
+  ['Vad kan man hoppa i på marken när det har regnat?', 'Vattenpölar', 'Natur & vetenskap', 2],
+  ['Vad växer på träden på sommaren och är grönt?', 'Löv', 'Natur & vetenskap', 2],
+  ['Hur många årstider finns det?', 'Fyra', 'Natur & vetenskap', 3],
+  ['Vad kallas det när vatten försvinner upp i luften?', 'Det avdunstar', 'Natur & vetenskap', 3],
+  ['Vad är det som drar ner saker mot marken?', 'Tyngdkraften (gravitationen)', 'Natur & vetenskap', 4],
+  ['Vad kallas ett berg som kan spruta ut lava?', 'Vulkan', 'Natur & vetenskap', 4],
+  ['Vad heter de pyttesmå byggstenarna som allting består av?', 'Atomer', 'Natur & vetenskap', 5],
+  ['Vilken gas andas vi ut och växter tar in?', 'Koldioxid', 'Natur & vetenskap', 5],
+  ['Vad faller ner från molnen och gör dig blöt?', 'Regn', 'Natur & vetenskap', 1],
+  ['Bor kängurun i Sverige eller i Australien?', 'Australien', 'Världen', 1],
+  ['Är det varmt eller kallt på Nordpolen?', 'Kallt', 'Världen', 1],
+  ['Vilken form har jordgloben?', 'Rund', 'Världen', 2],
+  ['I vilket land bor jultomten, enligt finländarna i Rovaniemi?', 'Finland', 'Världen', 3],
+  ['Vad heter Danmarks huvudstad?', 'Köpenhamn', 'Världen', 3],
+  ['Vilket land ser ut som en stövel på kartan?', 'Italien', 'Världen', 4],
+  ['Vilken öken är störst i Afrika?', 'Sahara', 'Världen', 4],
+  ['Hur många världsdelar brukar man räkna med att det finns?', 'Sju', 'Världen', 5],
+  ['Vad heter USA:s huvudstad?', 'Washington D.C.', 'Världen', 5],
+  ['Vilket randigt djur ser ut som en häst och bor i Afrika?', 'Zebran', 'Världen', 2],
+  ['Vad gör Broder Jakob i sången?', 'Sover', 'Musik', 1],
+  ['Vad hänger i kyrktornet och låter ding dong?', 'Klockor', 'Musik', 1],
+  ['Vad är det som snurrar på bussen i barnsången?', 'Hjulen', 'Musik', 2],
+  ['Vad kallas en som spelar trummor?', 'Trummis (trumslagare)', 'Musik', 3],
+  ['Vad kallas prickarna på papper som visar hur musiken ska spelas?', 'Noter', 'Musik', 3],
+  ['Vad kallas texten som man sjunger om flera gånger i en låt?', 'Refräng', 'Musik', 4],
+  ['Vad kallas den som skriver musik?', 'Kompositör', 'Musik', 4],
+  ['Vilket är störst: fiol, cello eller kontrabas?', 'Kontrabas', 'Musik', 5],
+  ['Vad heter rockkungen som sjöng Jailhouse Rock?', 'Elvis Presley', 'Musik', 5],
+  ['Vilket instrument har sex strängar och spelas ofta vid lägerelden?', 'Gitarr', 'Musik', 2],
+  ['Vad bodde de allra första människorna ofta i, grottor eller höghus?', 'Grottor', 'Historia', 1],
+  ['Vad kör en riddare omkring på, en häst eller en moped?', 'En häst', 'Historia', 1],
+  ['Vad slogs riddarna med, svärd eller vattenpistoler?', 'Svärd', 'Historia', 1],
+  ['Vad värmde man sig vid innan det fanns element?', 'En eld (öppen spis)', 'Historia', 2],
+  ['Vad åkte vikingarna i?', 'Båtar (skepp)', 'Historia', 2],
+  ['Vad kallas de egyptiska kungarna som begravdes i pyramider?', 'Faraoner', 'Historia', 3],
+  ['Vad är en inlindad död kropp från Egypten?', 'En mumie', 'Historia', 3],
+  ['Vilket folk byggde Colosseum och slogs med gladiatorer?', 'Romarna', 'Historia', 4],
+  ['Vad hette vikingarnas gud med hammaren?', 'Tor', 'Historia', 4],
+  ['Vilken sjöfarare kom till Amerika 1492?', 'Christofer Columbus', 'Historia', 5],
+  ['Vad hette kungen som flydde på skidor i Dalarna, enligt sägnen?', 'Gustav Vasa', 'Historia', 5],
+  ['Vad är motsatsen till lång?', 'Kort', 'Ord & språk', 1],
+  ['Vad är motsatsen till snabb?', 'Långsam', 'Ord & språk', 1],
+  ['Vad är motsatsen till natt?', 'Dag', 'Ord & språk', 2],
+  ['Vad rimmar på sol och är något man sitter på?', 'Stol', 'Ord & språk', 2],
+  ['Hur många bokstäver finns det i ordet katt?', 'Fyra', 'Ord & språk', 3],
+  ['Vilken är den sista bokstaven i alfabetet?', 'Ö', 'Ord & språk', 3],
+  ['Hur många vokaler finns det i svenska alfabetet?', 'Nio', 'Ord & språk', 4],
+  ['Vad kallas ord som betyder motsatsen till varandra?', 'Motsatsord (antonymer)', 'Ord & språk', 4],
+  ['Vilken ordklass är ordet hund?', 'Substantiv', 'Ord & språk', 5],
+  ['Vad är det för ordklass på ordet och?', 'Konjunktion', 'Ord & språk', 5],
+  ['Vad är inuti en semla, grädde eller sand?', 'Grädde', 'Svenskt påhitt', 1],
+  ['Vad äter man ofta med lingonsylt och mos på IKEA?', 'Köttbullar', 'Svenskt påhitt', 1],
+  ['Vilken svensk hamburgerkedja heter som en pojke?', 'Max', 'Svenskt påhitt', 2],
+  ['Vad kallas det knapriga, platta brödet som man kan bryta av?', 'Knäckebröd', 'Svenskt påhitt', 2],
+  ['Vad heter den gröna tårtan med marsipan och en ros på?', 'Prinsesstårta', 'Svenskt påhitt', 3],
+  ['Vilken kaviar på tub har en blond pojke på?', 'Kalles kaviar', 'Svenskt påhitt', 3],
+  ['Vilken svensk butik säljer bokhyllan Billy?', 'IKEA', 'Svenskt påhitt', 4],
+  ['Vilken läsk köper många svenskar bara till jul?', 'Julmust', 'Svenskt påhitt', 4],
+  ['Vilken svensk låg bakom temperaturskalan med 100 grader?', 'Anders Celsius', 'Svenskt påhitt', 5],
+  ['Vilket bilmärke från Trollhättan tillverkas inte längre?', 'Saab', 'Svenskt påhitt', 5],
+  ['Hur mycket är ett plus ett?', 'Två', 'Blandat', 1],
+  ['Vad kallas det när man gömmer sig och någon letar?', 'Kurragömma', 'Blandat', 2],
+  ['Vilken färg blir det om man blandar rött och vitt?', 'Rosa', 'Blandat', 2],
+  ['Vilken dag kommer efter onsdag?', 'Torsdag', 'Blandat', 3],
+  ['Vilket nummer ringer man om det händer en olycka?', '112', 'Blandat', 4],
+  ['Hur många timmar är det på ett dygn?', '24', 'Blandat', 4],
+  ['Hur många år är ett sekel?', 'Hundra', 'Blandat', 4],
+  ['Vad kallas en figur med åtta hörn?', 'Åttahörning (oktogon)', 'Blandat', 5],
+  ['Hur mycket är hälften av 250?', '125', 'Blandat', 5],
+  ['Hur många hörn har en triangel?', 'Tre', 'Blandat', 3],
+  ['Vad gör Teletubbies när de är glada, kramas eller bråkar?', 'Kramas', '90-talet', 1],
+  ['Vilken färg har Teletubbien Po?', 'Röd', '90-talet', 1],
+  ['Vad heter Simbas pappa?', 'Mufasa', '90-talet', 2],
+  ['Vad heter killen med den flygande mattan och den magiska lampan?', 'Aladdin', '90-talet', 2],
+  ['Vilken blå igelkott springer jättefort i tv-spel?', 'Sonic', '90-talet', 3],
+  ['Vad heter prinsessan som blir kär i Odjuret?', 'Belle', '90-talet', 3],
+  ['Vad heter flickan i Disneyfilmen som låtsas vara man och blir soldat i Kina?', 'Mulan', '90-talet', 4],
+  ['Vilket band med fem tjejer sjöng Wannabe?', 'Spice Girls', '90-talet', 5],
+  ['Vad hette Nintendos grå, bärbara spelkonsol på 90-talet?', 'Game Boy', '90-talet', 5],
+  ['Vilka fyra sköldpaddor äter pizza och slåss som ninjor?', 'Turtles', '90-talet', 4],
+  ['Vilket djur bygger dammar av grenar i vattnet?', 'Bävern', 'Djur', 3],
+  ['Vilket stort kattdjur är orange med svarta ränder?', 'Tigern', 'Djur', 3],
+  ['Vad kallas en grisunge?', 'Kulting', 'Djur', 3],
+  ['Vilket djur byter färg för att smälta in?', 'Kameleonten', 'Djur', 4],
+  ['Vilken fågel kan inte flyga men är störst i världen?', 'Strutsen', 'Djur', 4],
+  ['Hur många ben har en insekt?', 'Sex', 'Djur', 4],
+  ['Vad kallas djur som är vakna på natten?', 'Nattdjur', 'Djur', 5],
+  ['Vilket däggdjur i Australien lägger ägg och har platt svans som en bäver?', 'Näbbdjuret', 'Djur', 5],
+  ['Vad kallas en grupp vargar?', 'Flock', 'Djur', 5],
+  ['Lyser månen på natten eller sover den under jorden?', 'Den lyser på natten', 'Rymden', 1],
+  ['Vilken färg har rymdens himmel, svart eller rosa?', 'Svart', 'Rymden', 1],
+  ['Vad händer med en astronaut som släpper sin penna i rymden, faller den eller svävar den?', 'Den svävar', 'Rymden', 2],
+  ['Vilket är störst, solen eller månen?', 'Solen', 'Rymden', 2],
+  ['Hur lång tid tar det för jorden att snurra ett varv runt sig själv?', 'Ett dygn (24 timmar)', 'Rymden', 3],
+  ['Vad kallas hålen på månen?', 'Kratrar', 'Rymden', 3],
+  ['Vad kallas det när månen ställer sig framför solen så att det blir mörkt?', 'Solförmörkelse', 'Rymden', 4],
+  ['Vad heter den första människan som gick på månen?', 'Neil Armstrong', 'Rymden', 4],
+  ['Vilken stjärna ligger närmast jorden?', 'Solen', 'Rymden', 5],
+  ['Vilken svensk har varit ute i rymden två gånger?', 'Christer Fuglesang', 'Rymden', 5],
+  ['Vilka tre djur vill gå över bron där trollet bor?', 'Bockarna Bruse', 'Böcker', 2],
+  ['Vad heter trollfamiljen med stora nosar som Tove Jansson ritade?', 'Mumintrollen', 'Böcker', 2],
+  ['Vad heter pojken som aldrig vill bli stor och kan flyga?', 'Peter Pan', 'Böcker', 3],
+  ['Vad heter flickan som följer efter en vit kanin ner i ett hål?', 'Alice (i Underlandet)', 'Böcker', 4],
+  ['Vad heter trollkarlen som är rektor på Hogwarts?', 'Dumbledore', 'Böcker', 4],
+  ['Vilken mästerdetektiv bor på Baker Street i London?', 'Sherlock Holmes', 'Böcker', 5],
+  ['Vem skrev Den fula ankungen och Den lilla sjöjungfrun?', 'H.C. Andersen', 'Böcker', 5],
+  ['Vem äter upp mormor i sagan om Rödluvan?', 'Vargen', 'Böcker', 1],
+  ['Vad heter de två barnen som hittar ett hus av pepparkaka?', 'Hans och Greta', 'Böcker', 3],
+  ['Vad sitter längst upp på kroppen?', 'Huvudet', 'Kroppen', 1],
+  ['Vad kommer ur ögonen när man gråter?', 'Tårar', 'Kroppen', 2],
+  ['Vad är rött och kommer ut om man skrapar knäet?', 'Blod', 'Kroppen', 2],
+  ['Vad andas man med, som sitter i bröstet?', 'Lungorna', 'Kroppen', 3],
+  ['Vad heter alla benen i kroppen tillsammans?', 'Skelettet', 'Kroppen', 4],
+  ['Var i kroppen hamnar maten först när man har svalt den?', 'I magsäcken', 'Kroppen', 4],
+  ['Hur många tänder har en vuxen, om visdomständerna räknas med?', '32', 'Kroppen', 5],
+  ['Vad heter den svarta pricken mitt i ögat?', 'Pupillen', 'Kroppen', 5],
+  ['Vad tuggar man med?', 'Tänderna', 'Kroppen', 1],
+  ['Hur många tår har de flesta människor?', 'Tio', 'Kroppen', 3],
+  ['Vad tittar man på barnprogram på?', 'Tv:n', 'Teknik & prylar', 1],
+  ['Vad trycker man på för att lampan ska tändas?', 'Knappen (strömbrytaren)', 'Teknik & prylar', 1],
+  ['Vad använder man för att skriva på en dator?', 'Tangentbordet', 'Teknik & prylar', 2],
+  ['Vad kallas den lilla saken man flyttar pilen med på en dator?', 'Musen', 'Teknik & prylar', 3],
+  ['Vad kallas en maskin som kan göra saker själv och ibland ser ut som en människa?', 'Robot', 'Teknik & prylar', 3],
+  ['Vilket företag gör Iphone?', 'Apple', 'Teknik & prylar', 4],
+  ['Vad kallas glasögonen som man ser en låtsasvärld i?', 'VR-glasögon', 'Teknik & prylar', 4],
+  ['Vad kallas det när man skriver instruktioner till en dator?', 'Programmering (kodning)', 'Teknik & prylar', 5],
+  ['Hur många bitar är en byte?', 'Åtta', 'Teknik & prylar', 5],
+  ['Vad kallas en platt dator som man pekar på?', 'Surfplatta', 'Teknik & prylar', 2],
+  ['Vad gör man på en surfplatta, spelar spel eller diskar?', 'Spelar spel', 'Appar & internet', 1],
+  ['Vad kallas små program som man har på mobilen?', 'Appar', 'Appar & internet', 2],
+  ['Vad gör man när man "svajpar"?', 'Drar fingret över skärmen', 'Appar & internet', 2],
+  ['Vad hjälper kartan i mobilen till med, att hitta vägen eller att laga mat?', 'Att hitta vägen', 'Appar & internet', 2],
+  ['Vilken sökmotor använder nästan alla för att leta på nätet?', 'Google', 'Appar & internet', 3],
+  ['Vad ska man aldrig berätta för någon på nätet, som man loggar in med?', 'Lösenordet', 'Appar & internet', 4],
+  ['Vad kallas oönskade reklammejl?', 'Spam (skräppost)', 'Appar & internet', 5],
+  ['Vad heter appen med ett spöke som logga?', 'Snapchat', 'Appar & internet', 5],
+  ['Vad heter katten som jagar musen Jerry?', 'Tom', 'Streaming & serier', 2],
+  ['Vad heter Svampbobs bästa vän, som är en sjöstjärna?', 'Patrik', 'Streaming & serier', 2],
+  ['Vad heter Blueys mamma?', 'Chilli', 'Streaming & serier', 3],
+  ['Vilken superhjälteflicka i Paris är rödprickig som en nyckelpiga?', 'Ladybug', 'Streaming & serier', 3],
+  ['Vad heter Simpsonpappan som älskar munkar?', 'Homer', 'Streaming & serier', 4],
+  ['Vilken färg har Ninjago-ninjan Kai?', 'Röd', 'Streaming & serier', 4],
+  ['Vad heter flickan med superkrafter i Stranger Things?', 'Eleven (Elva)', 'Streaming & serier', 5],
+  ['Vad heter tv-programmet där lag löser uppgifter på en borg i havet: Fångarna på …?', 'Fortet', 'Streaming & serier', 5],
+  ['Vilken färg har Greta Gris?', 'Rosa', 'Streaming & serier', 1],
+  ['Vad heter polishunden i Paw Patrol?', 'Chase', 'Streaming & serier', 1],
+  ['Vilken färg har fisken Nemo, orange och vit eller blå och svart?', 'Orange och vit', '2000-talet', 1],
+  ['Vad gör Blixten McQueen, kör race eller bakar bullar?', 'Kör race', '2000-talet', 1],
+  ['Vad heter den blå fisken som glömmer allt i Hitta Nemo?', 'Doris', '2000-talet', 2],
+  ['Vilket djur är Shreks kompis som pratar hela tiden?', 'En åsna', '2000-talet', 2],
+  ['Vad heter sengångaren i Ice Age?', 'Sid', '2000-talet', 3],
+  ['Vad heter prinsessan som gifter sig med Shrek?', 'Fiona', '2000-talet', 3],
+  ['Vad heter superhjältefamiljen i röda dräkter i Pixars film?', 'Superhjältarna (Familjen Parr)', '2000-talet', 4],
+  ['Vilken spelkonsol från Nintendo spelade man bowling och tennis på med en kontroll i handen?', 'Wii', '2000-talet', 4],
+  ['Vad heter vampyren som Bella blir kär i i Twilight?', 'Edward', '2000-talet', 5],
+  ['Vad hette Apples lilla musikspelare som kom 2001?', 'Ipod', '2000-talet', 5],
+  ['Vilka krafter har Elsa i Frost, is eller eld?', 'Is', '2010-talet', 1],
+  ['Vad är Olof i Frost gjord av?', 'Snö', '2010-talet', 1],
+  ['Vad heter renen i Frost?', 'Sven', '2010-talet', 2],
+  ['Vad heter skurken som tar hand om tre flickor i Dumma mej?', 'Gru', '2010-talet', 2],
+  ['Vad heter robotdoktorn som är stor, vit och mjuk i Big Hero 6?', 'Baymax', '2010-talet', 3],
+  ['Vilken frukt älskar minionerna?', 'Banan', '2010-talet', 3],
+  ['Vad hette det sega slajmet som alla gjorde själva av lim?', 'Slime (slajm)', '2010-talet', 4],
+  ['Vilken dans från Fortnite fick alla att svänga armarna fram och tillbaka förbi höfterna?', 'Floss (flossing)', '2010-talet', 4],
+  ['Vad heter pojken med gitarren i Pixarfilmen Coco?', 'Miguel', '2010-talet', 5],
+  ['Vad heter den lila skurken i Avengers som samlar på stenar?', 'Thanos', '2010-talet', 5],
+  ['Vad gör man när man spelar kula, rullar eller äter dem?', 'Rullar dem', 'Spel & gaming', 1],
+  ['Vad lägger man ihop bit för bit tills det blir en bild?', 'Pussel', 'Spel & gaming', 1],
+  ['Vilken färg har Marios mössa?', 'Röd', 'Spel & gaming', 2],
+  ['Vad heter dinosaurien som Mario rider på?', 'Yoshi', 'Spel & gaming', 2],
+  ['Vad heter prinsessan som Mario räddar?', 'Peach', 'Spel & gaming', 3],
+  ['Vad gräver man med i Minecraft för att få sten?', 'En hacka', 'Spel & gaming', 3],
+  ['Vad kastar man bakom sig i Mario Kart så att andra halkar?', 'Ett bananskal', 'Spel & gaming', 4],
+  ['I vilket spel har alla gubbar fyrkantiga kroppar och man spelar spel som andra har byggt?', 'Roblox', 'Spel & gaming', 4],
+  ['Vad heter Nintendos konsol som går att spela både i handen och på tv:n?', 'Switch', 'Spel & gaming', 5],
+  ['Vad heter valutan man köper saker för i Roblox?', 'Robux', 'Spel & gaming', 5],
+  ['Vad är det i en hamburgare, kött eller glass?', 'Kött', 'Mat & trender', 1],
+  ['Vad har man i en taco, köttfärs eller choklad?', 'Köttfärs', 'Mat & trender', 2],
+  ['Vad kallas den som inte äter kött?', 'Vegetarian', 'Mat & trender', 3],
+  ['Vilken grön frukt med stor kärna har man på mackan?', 'Avokado', 'Mat & trender', 3],
+  ['Vad kallas maskinen som friterar mat med varm luft?', 'Airfryer', 'Mat & trender', 4],
+  ['Vad kallas ett stort sent mål mat som är både frukost och lunch?', 'Brunch', 'Mat & trender', 4],
+  ['Vad kallas den som inte äter något alls från djur?', 'Vegan', 'Mat & trender', 5],
+  ['Vilken sorts nöt är det i den gröna fyllningen i Dubaichoklad?', 'Pistage', 'Mat & trender', 5],
+  ['Vad doppar man pommes frites i som är rött?', 'Ketchup', 'Mat & trender', 2],
+  ['Vad sjunger man när någon ska sova?', 'En vaggvisa', 'Musik idag', 1],
+  ['Vad kallas det när många lyssnar på en artist som sjunger live?', 'En konsert', 'Musik idag', 2],
+  ['Vad kallas det när man väljer ut låtar och sparar dem i en lista?', 'Spellista', 'Musik idag', 3],
+  ['Vilken film på Netflix handlar om tjejerna i gruppen Huntrix?', 'KPop Demon Hunters', 'Musik idag', 4],
+  ['Vilken svensk artist sjunger Lush Life?', 'Zara Larsson', 'Musik idag', 4],
+  ['Vilken artist gjorde albumet 1989 och åkte på The Eras Tour?', 'Taylor Swift', 'Musik idag', 5],
+  ['Vad kallas popmusik från Sydkorea?', 'K-pop', 'Musik idag', 5],
+  ['Blir ugnen varm eller kall när man sätter på den?', 'Varm', 'Vardagsteknik', 1],
+  ['Vad lägger man smutsig disk i?', 'Diskmaskinen', 'Vardagsteknik', 2],
+  ['Vad trycker man på för att åka upp i ett högt hus?', 'Hissen (hissknappen)', 'Vardagsteknik', 2],
+  ['Vad sätter man i väggen för att få ström?', 'Kontakten (sladden)', 'Vardagsteknik', 3],
+  ['Vad visar en termometer?', 'Hur varmt det är (temperaturen)', 'Vardagsteknik', 3],
+  ['Vad sätter man på taket för att få el från solen?', 'Solceller (solpaneler)', 'Vardagsteknik', 4],
+  ['Vad kallas det när mobilen pratar med hörlurarna utan sladd?', 'Trådlöst (Bluetooth)', 'Vardagsteknik', 4],
+  ['Vad heter Apples röst som svarar på frågor?', 'Siri', 'Vardagsteknik', 5],
+  ['Vad mäts i volt: längd, vikt eller spänning?', 'Spänning', 'Vardagsteknik', 5],
+  ['Vad sköljer man bort tvålen med?', 'Vatten', 'Hudvård och smink', 1],
+  ['Vad borstar man tänderna med?', 'Tandborste', 'Hudvård och smink', 1],
+  ['Vad kallas de små knottrorna på armen när man fryser?', 'Gåshud', 'Hudvård och smink', 3],
+  ['Vad kallas de små röda prickarna som många tonåringar får i ansiktet?', 'Finnar (acne)', 'Hudvård och smink', 4],
+  ['Vad använder man för att ta bort nagellack?', 'Aceton (nagellacksborttagning)', 'Hudvård och smink', 4],
+  ['Vad heter ämnet som ger huden sin färg?', 'Pigment (melanin)', 'Hudvård och smink', 5],
+  ['Vad betyder SPF på solkrämen?', 'Solskyddsfaktor', 'Hudvård och smink', 5],
+  ['Vilket är tunnast: huden på ögonlocken eller huden under fötterna?', 'Huden på ögonlocken', 'Hudvård och smink', 5],
+  ['Vad kallas det när man målar mönster i ansiktet på ett kalas?', 'Ansiktsmålning', 'Hudvård och smink', 4],
+  ['Vad torkar man sig med efter duschen?', 'Handduk', 'Hudvård och smink', 3],
+  ['Vad har man på läpparna när de är målade röda?', 'Läppstift', 'Hudvård och smink', 2],
+  ['Vad gör man i Melodifestivalen, sjunger eller spelar fotboll?', 'Sjunger', 'Melodifestivalen', 1],
+  ['Vad ser man ofta på scenen, glittriga kläder eller pyjamas?', 'Glittriga kläder', 'Melodifestivalen', 1],
+  ['Var tittar man på Melodifestivalen om man inte är där?', 'På tv', 'Melodifestivalen', 2],
+  ['Vad gör man i appen för att ens favorit ska vinna?', 'Röstar', 'Melodifestivalen', 2],
+  ['Vad kallas de som dansar bakom sångaren?', 'Dansare', 'Melodifestivalen', 3],
+  ['Vad får vinnaren i Melodifestivalen ta emot på scenen?', 'En pokal', 'Melodifestivalen', 3],
+  ['Vad kallas personen som berättar vad som händer i programmet?', 'Programledare', 'Melodifestivalen', 3],
+  ['Vilka tre killar sjöng Bara bada bastu?', 'KAJ', 'Melodifestivalen', 4],
+  ['Hur många poäng är det högsta ett land kan ge i Eurovision i en omgång?', 'Tolv', 'Melodifestivalen', 4],
+  ['Vad kallas de som hjälper till att sjunga i bakgrunden?', 'Kör (körsångare)', 'Melodifestivalen', 4],
+  ['Vilken låt vann Loreen Eurovision med 2012?', 'Euphoria', 'Melodifestivalen', 5],
+  ['Vad kallas programmet där några låtar som inte gick direkt till final får en ny chans?', 'Andra chansen (finalkvalet)', 'Melodifestivalen', 5],
+  ['Från vilket land kommer gruppen KAJ?', 'Finland', 'Melodifestivalen', 5],
+  ['Vad kallas en träbro där man knyter fast båten?', 'Brygga', 'Båtliv', 2],
+  ['Vad heter huset med en lampa som blinkar för båtar på natten?', 'En fyr', 'Båtliv', 2],
+  ['Vad kallas den som bestämmer på en båt?', 'Kapten', 'Båtliv', 2],
+  ['Vad vrider man på för att styra en motorbåt?', 'Ratten', 'Båtliv', 3],
+  ['Vad kallas en smal båt som man paddlar i?', 'Kanot (kajak)', 'Båtliv', 3],
+  ['Vad heter den främre delen av en båt?', 'Fören', 'Båtliv', 4],
+  ['Vad kallas motorn som sitter längst bak utanpå båten?', 'Utombordare', 'Båtliv', 4],
+  ['Vad kallas en båt som kör bilar och människor över vatten?', 'Färja', 'Båtliv', 4],
+  ['Vad heter den bakre delen av en båt?', 'Aktern', 'Båtliv', 5],
+  ['Vilken enhet mäter man en båts fart i?', 'Knop', 'Båtliv', 5],
+  ['Vad gör Sjöräddningssällskapet?', 'Räddar människor till sjöss', 'Båtliv', 5],
+  ['Vilken fågel är vit och skriker mycket vid hamnen?', 'Måsen', 'Båtliv', 2],
+  ['Åker en båt på vattnet eller i luften?', 'På vattnet', 'Båtliv', 1],
+  ['Vad har en segelbåt som vinden blåser i?', 'Ett segel', 'Båtliv', 1],
+  ['Vad kallas en båt som åker under vattnet?', 'Ubåt', 'Båtliv', 3],
+  ['Vad har prinsessan Rapunzel som är jättelångt?', 'Håret', 'Beauty', 1],
+  ['Vad tvättar man håret med?', 'Schampo', 'Beauty', 2],
+  ['Hur många delar har en vanlig fläta?', 'Tre', 'Beauty', 2],
+  ['Vad blåser man håret torrt med?', 'Hårtork (hårfön)', 'Beauty', 3],
+  ['Vad kallas håret som hänger ner i pannan och är klippt?', 'Lugg', 'Beauty', 3],
+  ['Vad klipper man naglarna med?', 'Nagelklippare (nagelsax)', 'Beauty', 3],
+  ['Vad gör en locktång?', 'Lockar håret', 'Beauty', 4],
+  ['Vad kallas det när man färgar några strimmor av håret?', 'Slingor', 'Beauty', 4],
+  ['Vad kallas det när man blir fin om händerna och naglarna på salong?', 'Manikyr', 'Beauty', 5],
+  ['Vad använder man efter schampot för att håret ska bli mjukt?', 'Balsam', 'Beauty', 5],
+  ['Vad heter verktyget som man rättar till ögonbrynen med?', 'Pincett', 'Beauty', 5],
+  ['Vad sätter man håret i så att det blir en hästsvans?', 'En hårsnodd (tofs)', 'Beauty', 2],
+  ['Vad heter vätskan som luktar gott och som man sprayar på sig?', 'Parfym', 'Beauty', 4],
+  ['Vad sparkar man framåt på, med två små hjul?', 'Sparkcykel', 'Sport & fritid', 1],
+  ['Vad kastar man till en hund?', 'En boll (pinne)', 'Sport & fritid', 1],
+  ['Vad kallas det när man äter ute på en filt i gräset?', 'Picknick', 'Sport & fritid', 2],
+  ['Vad grillar man på en pinne över elden?', 'Korv', 'Sport & fritid', 3],
+  ['Vad kallas brädan med fyra hjul som man åker på?', 'Skateboard', 'Sport & fritid', 3],
+  ['Vad har man på fötterna om man ska simma fort i sjön och se ut som en groda?', 'Simfötter', 'Sport & fritid', 3],
+  ['Vad kallas klättring inomhus på låga väggar utan rep?', 'Bouldering', 'Sport & fritid', 4],
+  ['Vilket spel spelar man med plastskiva som man kastar i en korg av kedjor?', 'Frisbeegolf (discgolf)', 'Sport & fritid', 4],
+  ['Hur många bönder har varje spelare i schack när spelet börjar?', 'Åtta', 'Sport & fritid', 4],
+  ['Vad kallas konsten att vika papper?', 'Origami', 'Sport & fritid', 5],
+  ['Vad är det högsta man kan slå med två vanliga tärningar?', '12', 'Sport & fritid', 5],
+  ['Vilket är det snabbaste simsättet, bröstsim eller crawl?', 'Crawl', 'Sport & fritid', 5],
+  ['Vad gungar man på i lekparken?', 'En gunga', 'Sport & fritid', 1],
+  ['Vad hoppar man på i trädgården så att man studsar högt?', 'Studsmatta', 'Sport & fritid', 2],
+  ['Vad skickar man när man blir kär i en bild, ett hjärta eller en sten?', 'Ett hjärta', 'Sociala medier', 1],
+  ['Vad gör man innan man lägger upp en bild på en kompis?', 'Frågar kompisen', 'Sociala medier', 2],
+  ['Vad kallas det när man trycker på hjärtat under en bild?', 'Gillar', 'Sociala medier', 3],
+  ['Vad kallas de som följer någon på Instagram eller TikTok?', 'Följare', 'Sociala medier', 3],
+  ['Vad kallas det när man är elak mot någon på nätet?', 'Nätmobbning', 'Sociala medier', 3],
+  ['Vad kallas en rolig bild med text som sprids på nätet?', 'Meme', 'Sociala medier', 4],
+  ['Vad heter appen där man delar foton och som har en kamera som märke?', 'Instagram', 'Sociala medier', 4],
+  ['Vad kallas roliga effekter som ger en hundöron på bilden?', 'Filter', 'Sociala medier', 5],
+  ['Vilket land kommer TikTok ifrån?', 'Kina', 'Sociala medier', 5],
+  ['Vilken bil kommer när det brinner?', 'Brandbilen', 'Bilar', 2],
+  ['Vilken färg i trafikljuset betyder att man får köra?', 'Grönt', 'Bilar', 2],
+  ['Hur gammal måste man vara för att få ta körkort för bil?', '18 år', 'Bilar', 4],
+  ['Vilket bilmärke har Elon Musk blivit känd för?', 'Tesla', 'Bilar', 4],
+  ['Vilket land kommer Volkswagen och BMW från?', 'Tyskland', 'Bilar', 5],
+  ['Vad kallas däcken man måste ha på vintern?', 'Vinterdäck', 'Bilar', 5],
+  ['Hur många hjul har en vanlig bil?', 'Fyra', 'Bilar', 1],
+  ['Vad säger bilen när man trycker mitt på ratten?', 'Tut', 'Bilar', 1],
+  ['Vad kallas bilen som hämtar sopor?', 'Sopbil', 'Bilar', 3],
+  ['Vad ska man ha på rutan när det regnar, som far fram och tillbaka?', 'Vindrutetorkare', 'Bilar', 3],
+  ['Vad har tomten på ryggen?', 'En säck', 'Jul & högtider', 1],
+  ['Vad lägger man under julgranen?', 'Julklappar', 'Jul & högtider', 1],
+  ['Vad äter man som är gult och ser ut som ett S i december?', 'Lussekatt', 'Jul & högtider', 2],
+  ['Vad bygger man ett litet hus av till jul, som man kan äta?', 'Pepparkaka', 'Jul & högtider', 2],
+  ['Vad heter renen med röd näsa?', 'Rudolf', 'Jul & högtider', 3],
+  ['Hur många advent firar man före jul?', 'Fyra', 'Jul & högtider', 3],
+  ['Vad målar och äter man mycket av på påsk?', 'Ägg', 'Jul & högtider', 4],
+  ['I vilken månad är det midsommar?', 'Juni', 'Jul & högtider', 4],
+  ['Vilken stad har en stor julbock av halm som ofta brinner upp?', 'Gävle', 'Jul & högtider', 5],
+  ['Vad heter dagen före första maj, då man tänder stora eldar?', 'Valborg (valborgsmässoafton)', 'Jul & högtider', 5],
+  ['Vilka färger har IKEA, blått och gult eller rosa och lila?', 'Blått och gult', 'Loggor & varumärken', 1],
+  ['Vad kan man köpa på McDonald\'s, hamburgare eller skor?', 'Hamburgare', 'Loggor & varumärken', 1],
+  ['Vilken färg har isglassen Piggelin?', 'Grön', 'Loggor & varumärken', 2],
+  ['Vilket djur hoppar på märket Puma, ett kattdjur eller en häst?', 'Ett kattdjur', 'Loggor & varumärken', 2],
+  ['Vilket märke gör gummibjörnar i en guldpåse?', 'Haribo', 'Loggor & varumärken', 3],
+  ['Vilken läsk är brun och har röd etikett med vit, snirklig text?', 'Coca-Cola', 'Loggor & varumärken', 3],
+  ['Vilken choklad är trekantig och ser ut som små berg?', 'Toblerone', 'Loggor & varumärken', 4],
+  ['Vilket klädmärke har en krokodil som logga?', 'Lacoste', 'Loggor & varumärken', 5],
+  ['Vilken hamburgerkedja har en krona i reklamen?', 'Burger King', 'Loggor & varumärken', 5],
+  ['Vad åker man med upp i himlen när man reser långt?', 'Flygplan', 'Resor & semester', 1],
+  ['Vad slickar man på när det är varmt på stranden?', 'Glass', 'Resor & semester', 1],
+  ['Vad kallas huset där man sover när man är på semester, med reception och nycklar?', 'Hotell', 'Resor & semester', 2],
+  ['Vad kallas stället där flygplanen landar?', 'Flygplats', 'Resor & semester', 3],
+  ['Vad kallas det när man bor i en vagn som bilen drar?', 'Husvagn', 'Resor & semester', 3],
+  ['I vilket land ligger Mallorca?', 'Spanien', 'Resor & semester', 4],
+  ['Vilken stad har Big Ben och röda dubbeldäckare?', 'London', 'Resor & semester', 4],
+  ['I vilket land kan man klättra uppför Kinesiska muren?', 'Kina', 'Resor & semester', 5],
+  ['Vad heter staden i Italien där man åker gondol i stället för bil?', 'Venedig', 'Resor & semester', 5],
+  ['Vad åker på räls från stad till stad?', 'Tåg', 'Resor & semester', 2],
+  ['Vad åker Askungen till balen i, en vagn eller en buss?', 'En vagn', 'Kändisar & kungligt', 1],
+  ['Vad kallas kungens son?', 'Prins', 'Kändisar & kungligt', 1],
+  ['Är Estelle en prins eller en prinsessa?', 'En prinsessa', 'Kändisar & kungligt', 2],
+  ['Vad kallas en person som väldigt många känner igen?', 'Kändis', 'Kändisar & kungligt', 2],
+  ['Vad heter kronprinsessan Victorias son?', 'Oscar', 'Kändisar & kungligt', 3],
+  ['Vad vill man få när man träffar en kändis, som de skriver med en penna?', 'Autograf', 'Kändisar & kungligt', 3],
+  ['Vad heter kronprinsessan Victorias man?', 'Daniel', 'Kändisar & kungligt', 4],
+  ['Vad heter sångerskan Swift i förnamn?', 'Taylor', 'Kändisar & kungligt', 4],
+  ['Vad heter kungens slott i Stockholm där han och drottningen bor?', 'Drottningholm', 'Kändisar & kungligt', 5],
+  ['Vilken sport blev David Beckham känd för?', 'Fotboll', 'Kändisar & kungligt', 5],
+  ['Vad sover man i?', 'Sängen', 'Hus & hem', 1],
+  ['Vad vattnar man med krukan i fönstret?', 'Blommor', 'Hus & hem', 2],
+  ['Vad ställer man sig i för att bli ren, med vatten från taket?', 'Duschen', 'Hus & hem', 2],
+  ['Vad har man under dörren för att torka skorna på?', 'Dörrmatta', 'Hus & hem', 2],
+  ['Vad kallas rummet längst ner i huset, under marken?', 'Källare', 'Hus & hem', 3],
+  ['Vad drar man för fönstret på kvällen?', 'Gardiner (persienner)', 'Hus & hem', 3],
+  ['Vad rullar man på färg med när man målar en vägg?', 'Roller', 'Hus & hem', 4],
+  ['Vad kallas växten med taggar som nästan aldrig behöver vatten?', 'Kaktus', 'Hus & hem', 4],
+  ['Ungefär hur många grader ska det vara i ett kylskåp: 5, 15 eller 25?', '5', 'Hus & hem', 5],
+  ['Vad kallas skåpet med säkringar där man kan stänga av strömmen i huset?', 'Elcentral (proppskåp)', 'Hus & hem', 5],
+  ['Var ska bollen hamna för att det ska bli mål?', 'I målet', 'Fotboll', 1],
+  ['Hur många lag spelar en fotbollsmatch?', 'Två', 'Fotboll', 2],
+  ['Vad har spelarna på ryggen på tröjan?', 'Ett nummer (och namn)', 'Fotboll', 2],
+  ['Hur många halvlekar är det i en fotbollsmatch?', 'Två', 'Fotboll', 3],
+  ['Vad kallas den som bestämmer vilka i laget som ska spela?', 'Tränaren', 'Fotboll', 3],
+  ['Vilken del av kroppen använder man när man nickar bollen?', 'Huvudet', 'Fotboll', 3],
+  ['Hur många minuter är en fotbollsmatch för vuxna?', '90', 'Fotboll', 4],
+  ['Vad kallas laget som spelar match på sin egen arena?', 'Hemmalaget', 'Fotboll', 4],
+  ['Vilken stad kommer klubben AIK från?', 'Stockholm', 'Fotboll', 5],
+  ['Vad betyder "mommy"?', 'Mamma', 'Engelska', 1],
+  ['Vad betyder "baby"?', 'Bebis', 'Engelska', 1],
+  ['Vilken färg är "green" på engelska?', 'Grön', 'Engelska', 2],
+  ['Vad betyder "please"?', 'Snälla (tack)', 'Engelska', 2],
+  ['Vad heter "fågel" på engelska?', 'Bird', 'Engelska', 3],
+  ['Vilken årstid är "winter"?', 'Vinter', 'Engelska', 3],
+  ['Vad betyder "because"?', 'Därför att (för att)', 'Engelska', 4],
+  ['Vad heter "ost" på engelska?', 'Cheese', 'Engelska', 4],
+  ['Vad betyder "neighbour" på svenska?', 'Granne', 'Engelska', 5],
+  ['Vad heter "sköldpadda" på engelska, den som bor på land?', 'Tortoise', 'Engelska', 5],
 ];
 
 const LIKA = [
@@ -1762,7 +2887,7 @@ const LIKA = [
   'b-1nm18u e-h4pri6',  // tiramisu
   'b-jcaodp e-olwk3u',  // huden
   'b-y1xxes e-v30zd4',  // bläckfiskens hjärtan
-  'e-1tszedw e-1jlwg4j',  // norrsken
+  'b-1tpe0tt e-1tszedw e-1jlwg4j',  // norrsken
   'b-1m172a1 e-i4wq7k',  // Astrid Lindgren
   'b-1fofn8m e-1fspw5y e-1dsqs29',  // Waterloo
   'b-1cqezvr e-ksmllp',  // Euphoria
@@ -1809,27 +2934,27 @@ const LIKA = [
   'b-12wgova e-y3xzbw',  // Old Town Road
   'b-1iz5rcx e-1lslpj9 e-1ka9mj2',  // trepunktsbältet
   'e-68s2ym e-8s0cgq e-1458mvt',  // sous vide
-  'e-m87qz0 e-dva7b',  // Waldner
+  'b-zkq28k e-m87qz0 e-dva7b',  // Waldner
   'e-or1rek e-nl2ptz',  // Blekinge
   'e-saqpcc e-1dvj5gl e-ukzon8 e-hdmfav e-osrfmj',  // Bluetooth
   'e-1jtg00h e-vrchs7 e-tfx7hk',  // mascara
-  'e-7c0gmu e-1vc4p6 e-iir6sa',  // SPF
-  'e-1yuqn4h e-ye06tm e-1300cja e-1ykeal6',  // retinol
-  'e-dhuuog e-rcnwnh e-mqr399',  // hyaluronsyra
-  'e-mtrcou e-2r6900',  // L'Oréal
-  'e-ak8crk e-b8hc5',  // niacinamid
+  'b-5u70aa e-7c0gmu e-1vc4p6 e-iir6sa',  // SPF
+  'b-7ff2c9 e-1yuqn4h e-ye06tm e-1300cja e-1ykeal6',  // retinol
+  'b-12ynw3l e-dhuuog e-rcnwnh e-mqr399',  // hyaluronsyra
+  'b-zy1ky9 e-mtrcou e-2r6900',  // L'Oréal
+  'b-4uu55x e-ak8crk e-b8hc5',  // niacinamid
   'e-1gdukni e-1ih5g08',  // salicylsyra
   'e-1rufaoq e-190p1hp',  // Isabella Löwengrip
   'e-qibdzy e-18do1p7 e-utkr8p e-1jcx39a',  // padel
   'e-d18vqo e-1frkf77',  // Henrik Stenson
-  'e-7i2j1q e-qihb6f e-1gutsya',  // Duplantis
+  'b-1go13nc e-7i2j1q e-qihb6f e-1gutsya',  // Duplantis
   'e-u39sxt e-c0zgwm',  // Nadal
   'e-lul7kq e-1eacky0',  // Möregårdh
   'e-oxg9rx e-117u8fl',  // Messi
-  'e-1fov76o e-182fb22 e-oqyo2k e-sqqr2d',  // Tiktok
+  'b-vrmj6n e-1fov76o e-182fb22 e-oqyo2k e-sqqr2d',  // Tiktok
   'e-dzpbjw e-1a9wwkp',  // hashtag
   'e-11hkias e-1w07uk7',  // Pinterest
-  'e-v36yhu e-6xa6tc e-zxmt3l',  // Vine
+  'b-12ax0qv e-v36yhu e-6xa6tc e-zxmt3l',  // Vine
   'e-ct7o3l e-1u3643u',  // Bereal
   'e-e7xlh6 e-a0ptgc e-iyt4wc',  // Clubhouse
   'e-1rshkf7 e-k91rph',  // Airdrop
@@ -1840,49 +2965,49 @@ const LIKA = [
   'e-gq8k3y e-1rpignr',  // Tinder
   'e-1u4jv4j e-1qllapd',  // Telegram
   'e-e2dlrj e-1tyt6qg',  // Klarna
-  'e-3l7f5p e-1g4ep76',  // Open AI, Chat GPT
+  'b-h72yu9 e-3l7f5p e-1g4ep76',  // Open AI, Chat GPT
   'e-122l7gk e-gvl333 e-ljhxvs e-1ju709',  // Tesla
   'e-1ucwkyb e-f0rjno e-aki5d0',  // Audi
   'e-gmhr7n e-slgynv e-11sj13a e-d08ujz',  // Prius
   'e-15co2zd e-3lnuck e-1g7sd1o e-1bpx9vh',  // Polestar
-  'e-azxkbo e-8g4xlc e-b8ed5p e-1czty04',  // Koenigsegg
+  'b-1oqoaml e-azxkbo e-8g4xlc e-b8ed5p e-1czty04',  // Koenigsegg
   'e-g45coy e-mj7ggq e-14keqo1',  // Porsche 911
-  'e-15teo5h e-cgmysk',  // wankelmotorn
+  'b-1rynzv2 e-15teo5h e-cgmysk',  // wankelmotorn
   'e-msnvbu e-j6l2bd',  // Skoda
-  'e-yh18qh e-16hpfqv',  // Delorean, Tillbaka till framtiden
+  'b-10rtsb8 e-yh18qh e-16hpfqv',  // Delorean, Tillbaka till framtiden
   'e-3vb2j1 e-1vidivh',  // Cillian Murphy
   'e-g5ptqg e-k54e9k e-cp1af1 e-6nlq5u e-1mrtn4l e-1j9ohgl e-efe8of',  // Succession, Waystar Royco
   'e-1r1wxvc e-1gh2zb0 e-16p4xqp e-1txvdi4',  // Dark, Winden
-  'e-1ev25yo e-x3a9ne e-mg8y03',  // The Last of Us
-  'e-16k4eeu e-1sanxhb',  // The White Lotus
-  'e-6peid7 e-v4ffum',  // Chernobyl
-  'e-szx686 e-mam6j2',  // Tjänarinnans berättelse
+  'b-esv002 e-1ev25yo e-x3a9ne e-mg8y03',  // The Last of Us
+  'b-cuj6dk e-16k4eeu e-1sanxhb',  // The White Lotus
+  'b-1w4wc5u e-6peid7 e-v4ffum',  // Chernobyl
+  'b-xy6t50 e-szx686 e-mam6j2',  // Tjänarinnans berättelse
   'e-jm5kj4 e-650iey',  // Lejonkungen
   'e-uylf2s e-1nl6lop',  // Bioshock, Rapture
   'e-l3wz8l e-4x1fcc e-deu326',  // Valheim, Iron Gate
-  'e-1k6plhv e-1erjlau',  // It Takes Two
+  'b-mj6sp4 e-1k6plhv e-1erjlau',  // It Takes Two
   'e-4vqh1s e-jilgdx e-15q4mn1',  // Los Santos
   'e-1pubsp e-1jgn0qn',  // Kojima
   'e-iuq3hk e-1gi0jaw',  // Pac-Man
   'e-9e29xr e-p6q1mi e-9zh8qp e-foi0w5',  // matcha
-  'e-1h9bl4g e-vollwt',  // gochujang
-  'e-xy1bam e-1d15d5b',  // Aperol spritz
-  'e-1wvu87j e-11odse',  // burrata
+  'b-1ds8xqg e-1h9bl4g e-vollwt',  // gochujang
+  'b-o4jyic e-xy1bam e-1d15d5b',  // Aperol spritz
+  'b-2tguct e-1wvu87j e-11odse',  // burrata
   'e-wmmlek e-em7fc7 e-afv2e4',  // cappuccino
   'e-dwp0g2 e-mn0qgk',  // miso
-  'e-qt3heh e-pm6jqr',  // USB-C
+  'b-xm4bnu e-qt3heh e-pm6jqr',  // USB-C
   'e-41tcx7 e-vribzl e-1yamvzp',  // NFC
   'e-1nsr5gq e-jxxlwu',  // OLED
-  'e-ys0tlm e-1629c8x e-1ek2czp e-54jxil',  // The Weeknd
+  'b-1l02c81 e-ys0tlm e-1629c8x e-1ek2czp e-54jxil',  // The Weeknd
   'e-h5m4h6 e-139x9sn',  // Ludwig Göransson
-  'e-u6xttj e-1ex65k6 e-tb8cz4',  // Dua Lipa
-  'e-15vh98k e-1se98et',  // Zara Larsson
-  'e-11n8d7a e-wbme55',  // insulin
+  'b-1tt7ed5 e-u6xttj e-1ex65k6 e-tb8cz4',  // Dua Lipa
+  'b-18c5b3p e-15vh98k e-1se98et',  // Zara Larsson
+  'b-68d1lw e-11n8d7a e-wbme55',  // insulin
   'b-2aecz7 e-1yx954t',  // Valve, Steam
   'b-ls7c04 e-scmtae',  // Gröna Lund, Djurgården
   /* Barnfrågor */
   'k-10t8gko e-9v7gu3 e-1pkb4qs',  // rött ljus
-  'e-1x40pet e-3ul8jm',  // bilens hjul
+  'k-1x40pet e-1x40pet e-3ul8jm',  // bilens hjul
   'k-s8e3wu e-e43nwl e-12oljwe',  // dunderhonung
   'k-ia3313 e-zxgvzg',  // Alfons
   'k-1gkl57y e-1k2ex4f',  // Pikachu
@@ -1899,11 +3024,11 @@ const LIKA = [
   'k-p4hueg e-1sz4tx7 e-1uvcl8u',  // hjälm
   'k-e0nmow e-rynhmw',  // fotboll
   'k-d9ut7b e-1ozvdey',  // ta bilder
-  'e-1rvjt27 e-1sxhaso',  // gunga
+  'k-1qpawsv e-1rvjt27 e-1sxhaso',  // gunga
   'k-26mqz9 e-1hlooaz e-18bfu8i',  // flytväst
-  'e-145fo8 e-mi87x6',  // båtar i vattnet
+  'k-1lwqkyg e-145fo8 e-mi87x6 e-1vk4vjq',  // båtar i vattnet
   'k-19d9u39 e-1vro8yc e-1kyqkxb',  // ratten
-  'e-dqh6kv e-1qxygxa',  // tutan
+  'k-reiip0 e-dqh6kv e-1qxygxa',  // tutan
   'k-1u5che e-a3nqmr',  // barn: Skalman
   'k-1y6yh9p e-10nolaj',  // barn: löven på hösten
   'k-1ikk4q e-1an76ng',  // barn: björnen i idet
@@ -1919,6 +3044,114 @@ const LIKA = [
   'k-11mge3d e-1iqqiia',  // barn: kam och borste
   'k-a8zr87 e-1n9syx7',  // barn: den ena avslöjar mascaran
   'k-h92fsm e-11q1jcl',  // barn: Wall-E
+  /* 2.40.0: Markus egna om samma sak. Den inbyggda visas, den egna vilar (Markus 2027-01-01) */
+  'b-99cdei e-5s1tgp',  // Gränna
+  'b-10pghui e-lezcxp',  // Challenger
+  'b-x1odyu e-xk4mc0',  // Spice Girls
+  'b-1w9ypsb e-bq1rt1',  // Eyjafjallajökull
+  'b-k86mzm e-10zig5v',  // Bearnaisesås
+  'b-tmwv3w e-ow8zp5',  // Sarah Sjöström
+  'b-8i8jcn e-13mv5xe',  // Göta kanal
+  'b-ps39sp e-qqpuln',  // Quentin Tarantino
+  'b-16dwffm e-1g0ki6s',  // Alfred Hitchcock
+  'b-1lpdn2o e-12pthqh',  // Diamant
+  'b-1kxppnj e-ap2bgr',  // Higgspartikeln
+  'b-koicpt e-uhe4i3',  // The Rolling Stones
+  'b-17n32h9 e-1tad9z5',  // Pjotr
+  'b-1lymw45 e-4da3fl',  // Napoleon
+  'b-16cehs9 e-4e186n',  // Kleopatra
+  'b-13xxdn2 e-dp3uhw',  // Westfaliska
+  'b-f20wse e-6mfcfy',  // Synonymer
+  'b-v939bd e-n9hhox',  // Eufemism
+  'b-1p2r8rh e-1ieylbm',  // Losec
+  'b-7bhuz0 e-9hs1b2',  // Gideon
+  'b-1m21zmn e-1rj75pc',  // Strutsen
+  'b-zg2b4h e-a99uwj',  // Myrkotten
+  'b-bgds2s e-113seuj',  // Vombaten
+  'b-19r0uk2 e-hkq602',  // Björndjuret
+  'b-16iv6js e-6du6xy',  // SpaceX
+  'b-sf0dh2 e-nskqps',  // ISS
+  'b-1a3sr3 e-1c1pn36',  // Hubble
+  'b-1wqpjzz e-5tug6',  // Artemis
+  'b-19kiga8 e-1ntgu3x',  // Händelsehorisonten
+  'b-1u38ygi e-1iumjpi',  // Ganymedes
+  'b-1kig4ug e-1knrnnv',  // Saliv
+  'b-dplmbc e-1xsld68',  // Kapillärer
+  'b-bjg5nn e-qxepxp',  // Drönare
+  'b-k3tw9d e-1b1wj6q',  // Hemnet
+  'b-z9og3l e-14sb3m6',  // Lunarstorm
+  'b-oa1pb7 e-10ciyln',  // Netscape
+  'b-1n1lkha e-1dw19t0',  // Robinson
+  'b-17ts2xq e-1sxzjo0',  // Severance
+  'b-1q5yk6o e-1fvftio',  // Monopol
+  'b-1ut6svt e-1wson7c',  // Airfryer
+  'b-1jn5g6f e-ttyp43',  // Smashburgare
+  'b-jo38wc e-10fu8pk',  // Birria
+  'b-1260wpc e-1j7k7s9',  // Harry Styles
+  'b-5tgx22 e-1ga4k2e',  // Charli XCX
+  'b-13wehqm e-1bkwxfp',  // Matter
+  'b-38m0gj e-1l92mey',  // Eyeliner
+  'b-bf68du e-8icexk',  // Primer
+  'b-212ex0 e-1fsnlcl',  // Kollagen
+  'b-13si636 e-6mnlbm',  // Malena Ernman
+  'b-1hmpo6r e-1vpfby4',  // Lena Philipsson
+  'b-jreou4 e-1u3t4p1',  // Tommy Nilsson
+  'b-gppknk e-1h67pkz',  // Fören
+  'b-1aerv99 e-17q4yrp',  // Fendrar
+  'b-1klzvdy e-1uekvjy',  // Katamaran
+  'b-13773ch e-1d0no2o',  // Pålstek
+  'b-bi472h e-1ib98ux',  // Röd
+  'b-1tz4zzo e-aqr8f5',  // Kardinalmärken
+  'b-1wrppyw e-1uvs2df',  // Rihanna
+  'b-1euvfb3 e-1nad4l3',  // Balayage
+  'b-ix5ttj e-1ussw7o',  // Geocaching
+  'b-1ta7pat e-ee0c7g',  // Kungsleden
+  'b-1h6jqh e-lcyhwt',  // Reels
+  'b-13sexml e-1awco1s',  // Musical.ly
+  'b-191p9zi e-voj4g5',  // Laddhybrid
+  'b-1nec4a6 e-1rwdj1z',  // Rolls-Royce
+  'b-1y81qp7 e-1y80ulr',  // Dolph Lundgren
+  'b-1h5mdrb e-xnufa9',  // Gazpacho
+  'b-1f1vfoa e-pumtjx',  // Richterskalan
+  'b-ri0eme e-1x3cgns',  // Eukalyptusblad
+  'b-1ecjz5j e-13a7w4i',  // Tallkottkörteln
+  'b-1rsbha8 e-1ihts00',  // James Dyson
+  'b-3b6xya e-q0hzn6',  // Tomb Raider
+  'b-1rn47pn e-19tsmw6',  // Snabel-a
+  'b-xql8r6 e-1m41ozn',  // Ett dygn
+  'b-xkpq69 e-eta7z9',  // Laughing
+  'b-1juaaij e-1siqvhf',  // Äter stora
+  'b-zt9ltu e-10m2q4y',  // Jawed Karim
+  'k-1xs5yv9 e-1xs5yv9',  // Vilken färg har Bamses mössa
+  'k-y4zoky e-y4zoky',  // Hur många hörn har en triangel
+  'k-r0m6hg e-176jioa',  // Vad simmar omkring i låten Baby
+  'k-1kkhut4 e-1kwexnk',  // Vilken frukt är lång
+  'k-1rxvrms e-6n3qr0',  // Vad faller ner från molnen
+  'k-11q563m e-wjtm19',  // Vilket randigt djur
+  'k-12rjg9c e-ewhrrl',  // Vilket instrument har sex
+  'k-1e5g75u e-14irog6',  // Vem äter upp mormor
+  'k-1k099go e-13al227',  // Vad tuggar man med
+  'k-2vsd1h e-14xp9f8',  // Vad kallas en platt dator
+  'k-27nmdy e-si5qb4',  // Vad doppar man pommes
+  'k-11uog4j e-1uyttum',  // Vad kallas det när man målar mönster
+  'k-34owm0 e-16nxymu e-tezjko',  // Vad torkar man sig med efter
+  'k-1kubpey e-zkweis',  // Vad har en segelbåt
+  'k-ipef6q e-jjrka3',  // Vad kallas en båt som åker under
+  'k-1mhs4a7 e-7dd0ov',  // Vad sätter man håret i
+  'k-p24c20 e-1svt8sk',  // Vad heter vätskan som luktar
+  'k-vif3fh e-x2tos0',  // Vad hoppar man på i trädgården
+  'k-1xoi6b2 e-11zf5oi',  // Vad kallas bilen som hämtar sopor
+  'k-dvzrrj e-glkj1v',  // Vad ska man ha på rutan
+  'k-139ocol e-mz6bjn',  // Vad åker på räls
+  'k-bp6kcq e-g9ke2',  // Vilken orange grönsak
+  'k-1hlf9s4 e-en8ete',  // Vilka fyra sköldpaddor
+  'k-1kwr5w3 e-1pebzff',  // Vad heter de två barnen som hittar
+  'k-y4q210 e-1jd3ugf',  // Vilken färg har Greta Gris
+  'k-f227lm e-jhbf5j',  // Vad har man på läpparna
+  'k-1ctsak6 e-1xtuqbd',  // Vad heter polishunden i Paw
+  'k-lum80r e-pk6kkk',  // Hur många tår har de flesta
+  'b-1nj2sog e-1ddp69n',  // Ghost
+  'b-1xtb02x e-1efvjv9',  // Voyager 1
 ];
 
 const BORT = [

@@ -10,11 +10,12 @@ const tomt = new Proxy(function(){}, { get:(t, k) => k === Symbol.toPrimitive ? 
 const ls = {}, spar = { getItem:k => k in ls ? ls[k] : null, setItem:(k, v) => { ls[k] = String(v); }, removeItem:k => { delete ls[k]; } };
 const sand = { document:tomt, localStorage:spar, sessionStorage:spar, navigator:tomt, location:{ href:'', search:'', hash:'', origin:'', host:'', hostname:'', pathname:'/' }, history:tomt, console:{ log(){}, warn(){}, error(){} }, setTimeout:() => 0, setInterval:() => 0, clearTimeout(){}, clearInterval(){}, requestAnimationFrame:() => 0, cancelAnimationFrame(){}, addEventListener(){}, removeEventListener(){}, matchMedia:() => tomt, fetch:() => new Promise(() => {}), crypto:require('crypto').webcrypto, URL, URLSearchParams, AbortController, TextEncoder, TextDecoder, Image:tomt, Audio:tomt };
 sand.window = sand.self = sand.globalThis = sand;
+/* Ingenting ritas: låtsaswebbläsaren klarar inte kartan (2.36.0). */
 const html = fs.readFileSync(path.join(ROT, 'index.html'), 'utf8');
 const kod = [...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].map(m => m[1] ? fs.readFileSync(path.join(ROT, m[1]), 'utf8') : m[2]).join('\n;\n');
 const d = JSON.parse(fs.readFileSync(fil, 'utf8')), raa = d.data || d;
 sand.UT = null; sand.RAA = { spelade:raa.spelade || [], slangda:raa.slangda || [], egna:raa.egna || [] };
-vm.runInNewContext(kod + `
+vm.runInNewContext(kod.replace('function ritaResten(){', 'function ritaResten(){ return;') + `
 ;D.spelade = new Set(RAA.spelade); D.slangda = new Set(RAA.slangda); D.egna = RAA.egna;
 UT = { antal:[D.spelade.size, D.slangda.size, D.egna.length],
   vuxna:kategorier().map(k => ({ t:k.t, alla:k.fr.length, kvar:ospelade(k), niva:[1, 2, 3, 4, 5].map(n => k.fr.filter(f => f.niva === n && !arSpelad(f.id)).length) })),

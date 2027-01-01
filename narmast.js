@@ -155,6 +155,13 @@ const NARMAST = [
   ['Sport', 4, 'Hur många timmar varade världens längsta tennismatch, i Wimbledon 2010?', 11, 'timmar', 'John Isner slog Nicolas Mahut med 70–68 i sista set. Matchen tog tre dagar.'],
   ['Sport', 4, 'Hur många kilometer i timmen kom badmintonbollen upp i vid världens hårdaste smash?', 565, 'km/h', 'Det är snabbare än någon Formel 1-bil har kört i ett lopp. Indiern Satwiksairaj Rankireddy slog smashen 2023.'],
   ['Sport', 3, 'Hur många kilometer i timmen kom Usain Bolt upp i när han sprang som snabbast?', 45, 'km/h', 'Exakt siffra är 44,72. En huskatt är ungefär lika snabb på korta sträckor.'],
+  // 2.40.0
+  ['Pokémon', 3, 'Hur många kilo väger den sömniga Pokémon Snorlax enligt spelen?', 460, 'kilo', 'Det är ungefär lika mycket som en häst.'],
+  ['Pokémon', 3, 'Hur många olika Pokémon fanns det sammanlagt i slutet av 2023?', 1025, 'Pokémon', 'De första spelen hade 151. Sedan dess har det kommit nya i varje generation.'],
+  ['Dinosaurier', 3, 'Ungefär hur många tänder hade en vuxen T. rex?', 60, 'tänder', 'Tappade den en växte det ut en ny.'],
+  ['Dinosaurier', 2, 'Ungefär hur många meter lång var en vuxen T. rex?', 12, 'meter', 'Den var alltså lika lång som en vanlig stadsbuss.'],
+  ['YouTube', 3, 'Ungefär hur många timmar video laddas upp på YouTube varje minut?', 500, 'timmar', 'Det skulle ta en människa 80 år att titta på det som kommer på en dag.'],
+  ['YouTube', 4, 'Hur många miljoner dollar betalade Google för YouTube 2006?', 1650, 'miljoner dollar', 'YouTube var då ett och ett halvt år gammalt och hade ungefär 65 anställda.'],
 ];
 /* Frågorna till Vilket år (2.25.0): alla placerar händelsen på en tidslinje på sin telefon.
      [kategori, nivå 1–5, fråga, årtal, fakta] */
@@ -262,5 +269,6 @@ const VILKETAR = [
   ['Djur', 3, 'Vilket år dog den sista kända dronten ungefär?', 1662, 'Den levde bara på ön Mauritius och kunde inte flyga.'],
   ['Ord & språk', 4, 'Vilket år grundade Gustav III Svenska Akademien?', 1786, 'Mottot är Snille och smak.'],
   ['Vardagsteknik', 4, 'Vilket år kom Sveriges första uttagsautomat?', 1967, 'Den stod i Uppsala.'],
+  ['Pokémon', 3, 'Vilket år släpptes de allra första Pokémonspelen i Japan?', 1996, 'De hette Röd och Grön och hade tagit ungefär sex år att göra.'],
 ];
 if (typeof module !== 'undefined') module.exports = { NARMAST, VILKETAR };
