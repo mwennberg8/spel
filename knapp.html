@@ -265,6 +265,8 @@ function mala(){
 }
 Bild.narKlar(mala);
 let tand = false;
+/* Knapparna är låsta i början av frågan och öppnas när klockan står på lage.las. */
+const lasText = () => `Fundera på svaret. Knappen tänds om ${Math.max(1, Math.ceil((kvarNu() || 0) - lage.las))} s.`;
 const arTand = () => !!(lage && lage.oppen && klocka.nu() >= lage.oppnar);
 function rita(){
   const med = !!(jag && lage);
@@ -290,6 +292,7 @@ function rita(){
     : lage.oppen && tryckt === lage.fran ? ['tryckt', 'Tryckt!', '']
     : lage.forst != null && lage.oppen && !lage.egen ? ['oppen', 'Tryck!', namn(lage.forst) + ' var först. Tryck om du också kan.']
     : lage.forst != null ? ['', 'Vänta', namn(lage.forst) + (lage.egen ? ' tittar på svaret.' : ' svarar.')]
+    : lage.las ? ['', 'Vänta', lasText()]
     : tand ? ['oppen', 'Tryck!', 'Tryck så fort du kan svaret.'] : lage.valjer === jag.i ? ['valjer', 'Din tur att välja!', 'Säg vilken kategori och poäng du vill ha.']
     : ['', 'Vänta', lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga.' : lage.res ? '' : 'Knappen tänds när frågan kommer.'];
   $('byt').textContent = jag.n + ' · byt'; $('spel').className = l[0] + (egen ? ' dom' : '') + (lage.res && !lage.fraga ? ' lugn' : '');
@@ -344,7 +347,7 @@ async function valj(vad){
 }
 for (const i of ['visa', 'ratt', 'fel']) $(i).onclick = () => valj(i);
 /* Knappen tänds på samma klockslag hos alla. */
-function slag(){ if (lage) { if (arTand() !== tand) rita(); if (lage.timer && lage.timer.run) mala(); } requestAnimationFrame(slag); }
+function slag(){ if (lage) { if (arTand() !== tand) rita(); if (jag && lage.las && kontakt === 'ok' && $('under').textContent !== lasText()) $('under').textContent = lasText(); if (lage.timer && lage.timer.run) mala(); } requestAnimationFrame(slag); }
 requestAnimationFrame(slag);
 /* Allt ska synas utan att rulla (Markus 2026-12-31). Ryms det inte krymper text, bilder och knappar tillsammans (--s),
    och sist faller faktaraden bort (.trangt). Prova med tv/test/telefon.js. */

@@ -209,6 +209,7 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 .namn span.med::after{content:'✓';color:var(--good);margin-left:.6rem}
 .adr{text-align:center;font-weight:700;font-size:1.45rem;color:var(--muted);margin-top:.9rem;white-space:nowrap}
 .tryckpa{align-self:flex-start;font-family:var(--f-display);font-size:2.7rem;color:#c23f22;animation:puls 1s ease-in-out infinite alternate;transform-origin:left}
+.tryckpa.vila{color:#4a5a50;animation:none}.tryckpa.vila span{display:inline-block;min-width:1.2em;color:#c23f22}
 @keyframes puls{from{transform:none}to{transform:scale(1.05)}}
 .forst{display:flex;align-items:center;gap:1.4rem;font-family:var(--f-display);font-size:3.4rem;line-height:1.05;color:#256b36}
 .forst .fig{width:7rem;flex:0 0 auto}
@@ -291,7 +292,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.43.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.44.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -330,6 +331,7 @@ function vemHTML(q){
     return `${q.narm.typ === 'ar' ? linjeHTML(q.narm) : ''}<div class="tryckpa">${q.narm.typ === 'ar' ? 'Dra till rätt år på telefonen!' : 'Skriv ditt svar på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
   }
   if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
+  if (q.las) return '<div class="tryckpa vila">Fundera! Knapparna öppnas om <span id="lassek"></span></div>';
   if (q.oppen) return `<div class="tryckpa">${q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
   /* De som har tryckt och väntar, stort så att det stressar den som svarar (Markus 2026-12-25). */
   const kon = (q.ko || []).map((i, n) => `<span class="i-kon"><b>${n + 2}</b>${esc(L.spelare[i].n)}</span>`).join('');
@@ -635,6 +637,7 @@ function ticka(nu){
 /* Kartnålen: barnen har ingen tidsgräns, så när klockan har gått ut kan spelet fortfarande vänta på någon. */
 const vantarBarn = n => !!(n && n.slut && (n.fri || []).some(i => !n.svarat.includes(i)));
 function malaKlocka(){
+  const las = document.getElementById('lassek'); if (las && L.fraga && L.fraga.las) { const n = String(Math.max(1, Math.ceil(klocka.left - L.fraga.las))); if (las.textContent !== n) las.textContent = n; }
   const f = document.getElementById('fyll'), s = document.getElementById('sek'); if (!f) return;
   const brattom = klocka.left <= 5;
   f.style.transform = `scaleX(${klocka.left / klocka.dur})`;
@@ -696,7 +699,7 @@ function skickaKnappar(){
   if (!app || !app.knappar) return;
   const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen), narm = q && q.narm ? Object.assign({}, q.narm, q.narm.typ === 'karta' ? { karta:new URL('karta.js', location.href).href } : null) : null;
   const rutor = L && L.snabb && L.vy === 'plan' && L.rutor || null, nyckel = oppen || egen || narm ? L.nyckel : '';
-  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
+  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, las:!!(q && q.las), slut:L.vy === 'slut',
     start:L.vy === 'start', valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1, rutor,
     fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL(Bild.adr(q.bild.fil, 'bild/'), location.href).href : '' } : null });
   if (json === knappSkickat) return;
