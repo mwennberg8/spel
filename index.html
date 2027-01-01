@@ -1036,8 +1036,8 @@ if (typeof DINOSAURIER !== 'undefined') bildlista('Dinosaurier', 6, DINOSAURIER.
 /* Svaret utan parentes och artikel, för att jämföra. */
 const svarNyckel = a => norm(String(a || '').replace(/\(.*?\)/g, '')).replace(/^(en|ett|the|cirka|ca) /, '');
 /* Svaret på originalspråket (2.46.0, Markus 2027-01-01): är svaret ett översatt namn som står i original.js visas
-   originalet inom parentes. "Eiffeltornet, Paris" slås upp på delen före kommat. */
-const ORIGSVAR = new Map(Object.entries(typeof ORIGINALNAMN === 'undefined' ? {} : ORIGINALNAMN).map(([a, o]) => [svarNyckel(a), o]));
+   originalet inom parentes. Begrepp som används på båda språken får det engelska: "Laxstjärt (sinkning, dovetail)" (2.46.0). "Eiffeltornet, Paris" slås upp på delen före kommat. */
+const ORIGSVAR = new Map(typeof ORIGINALNAMN === 'undefined' ? [] : [...Object.entries(BEGREPP), ...Object.entries(ORIGINALNAMN)].flatMap(([a, o]) => a.split('|').map(x => [svarNyckel(x), o])));
 function originalFor(q, a){
   let o = ORIGSVAR.get(svarNyckel(a)) || ORIGSVAR.get(svarNyckel(String(a || '').split(', ')[0]));
   if (Array.isArray(o)) o = o.find((x, i) => i % 2 === 0 && o[i + 1].test(q));
@@ -1991,7 +1991,7 @@ function byggBarnPrompt(antal, teman, grupp){
     BARNSTIL[grupp - 1],
     'Inget skrämmande, inget våldsamt, inga lurfrågor, inga flervalsfrågor' + (grupp > 2 ? '.' : ' och inga frågor som kräver att barnet kan läsa eller klockan.'),
     'Varje fråga ska ha ett entydigt svar som en vuxen lätt kan bedöma.',
-    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)".',
+    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)". Används ett begrepp i Sverige på både svenska och engelska, skriv båda: "Laxstjärt (dovetail)".',
     'Till varje fråga: en kort och sann fakta som en vuxen kan berätta för barnet (en mening, högst 100 tecken, enkla ord).',
     finns.length ? 'Dessa frågor finns redan och får inte upprepas eller omformuleras:\n- ' + finns.join('\n- ') : '',
     'Svara ENBART med en JSON-lista: [{"kategori":"...","niva":1,"fraga":"...","svar":"...","fakta":"..."}]'
@@ -2013,7 +2013,7 @@ function byggPrompt(kat, antal, mal){
       + 'Ta gärna frågor om populärkultur, musik, film och serier, appar och internet, spel, mat och trender, sport från 2000-talet och framåt, svensk vardag och saker man stöter på i dag – men bara sådant som inte ändras över tid.',
     `Svårighet 1–5: 1 = nästan alla vuxna vet, men aldrig en barnfråga (inte "Vilket djur säger mu?" eller "Vad kallas en båt som drivs av vinden?"), 3 = allmänbildad vet, 5 = svår men rättvis. Gör ${perNiva} frågor per svårighetsnivå${kat && !mal ? '' : ' och kategori'}.`,
     'Varje fråga ska ha ett entydigt, kort och faktamässigt säkert svar (helst 1–4 ord). Ta bara med frågor där du är helt säker på svaret.',
-    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)".',
+    'Är svaret ett översatt namn, till exempel en film, en bok, en figur eller en högtid: skriv svaret på svenska och originalets namn inom parentes, "De dödas dag (Día de los Muertos)". Används ett begrepp i Sverige på både svenska och engelska, skriv båda: "Laxstjärt (dovetail)".',
     'Till varje fråga: en kort, rolig och sann fakta (en mening, högst 120 tecken) som har med svaret att göra och som inte bara upprepar frågan.',
     'Inga flervalsfrågor, inga frågor om saker som kan ha ändrats de senaste åren, och inga frågor som avslöjar svaret.',
     svar.length ? 'Dessa svar finns redan i spelet. Samma ämne eller svar får komma igen bara om frågan handlar om något helt annat. Fråga aldrig om samma faktum med andra ord eller åt andra hållet (finns "Vilket företag gjorde Minecraft?" får du inte fråga "Vilket spel gjorde Mojang?", men gärna om ett monster i spelet): ' + svar.join('; ') : '',

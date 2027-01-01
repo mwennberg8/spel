@@ -12,8 +12,11 @@ kor(async () => {
   await lika('Vilken låt vann Melodifestivalen?', 'Tusen och en natt', 'Tusen och en natt'); await lika('Vilken sprit görs av sockerrör?', 'Rom', 'Rom'); await lika('Vilka hjältar har pyjamas?', 'Pyjamashjältarna', 'Pyjamashjältarna (PJ Masks)');
   await lika('Vad heter Donald Duck på svenska?', 'Kalle Anka', 'Kalle Anka'); await lika('Vilket land?', 'Japan', 'Japan');
   await lika('Vilken högtid?', 'De dödas dag (Día de los Muertos)', 'De dödas dag (Día de los Muertos)');
+  await lika('Vad kallas hörnfogen med kilformade tappar?', 'Laxstjärt (sinkning)', 'Laxstjärt (sinkning, dovetail)'); await lika('Vad visades på bild 2019?', 'Ett svart hål', 'Ett svart hål (black hole)');
+  await lika('Vad får barnen på påskafton?', 'Påskägg', 'Påskägg'); await lika('Vad är det svenska ordet för touchscreen?', 'Pekskärm', 'Pekskärm');
   const t = await e(() => { const fel = []; let n = 0;
-    Object.entries(ORIGINALNAMN).forEach(([a, o]) => { if (Array.isArray(o) ? o.length % 2 || o.some((x, i) => i % 2 ? !(x instanceof RegExp) : !x) : !o) fel.push(a); });
+    const O = new Set(Object.keys(ORIGINALNAMN).map(svarNyckel)); Object.keys(BEGREPP).flatMap(a => a.split('|')).forEach(a => { if (O.has(svarNyckel(a))) fel.push('dubbel: ' + a); });
+    [...Object.entries(ORIGINALNAMN), ...Object.entries(BEGREPP)].forEach(([a, o]) => { if (Array.isArray(o) ? o.length % 2 || o.some((x, i) => i % 2 ? !(x instanceof RegExp) : !x) : !o) fel.push(a); });
     [...allaVuxna(), ...allaBarn()].forEach(f => { const o = medOriginal(f.q, f.a); if (o !== f.a) { n++; if (svarNyckel(o) !== svarNyckel(f.a) || /\).*\(/.test(o)) fel.push(o); } }); return { fel, n }; });
   kolla(!t.fel.length, 'listan är hel och svaret jämförs som förut ' + t.fel.join(' | ')); kolla(t.n > 100, `${t.n} inbyggda frågor får originalet`);
 

@@ -188,3 +188,47 @@ const ORIGINALNAMN = {
   /* Mat och spel */
   'Wienerschnitzel': 'Wiener Schnitzel', 'Hollandaisesås': 'Sauce hollandaise', 'Bearnaisesås': 'Sauce béarnaise', 'Monopol': ['Monopoly', /spel/i], 'Rubiks kub': 'Rubik-kocka', 'Den försvunna diamanten': 'Afrikan tähti',
 };
+
+/* Begrepp som heter något på både svenska och engelska, där båda är rätt och det engelska också används i Sverige
+   (2.46.0, Markus 2027-01-01): "Laxstjärt (sinkning, dovetail)". Samma regler som i ORIGINALNAMN. | skiljer olika former av
+   samma svar. Vardagsord där ingen i Sverige säger det engelska (hund, paraply) ska inte hit. */
+const BEGREPP = {
+  /* Hem, mat och kläder */
+  'Laxstjärt|Laxstjärtsfog|Laxstjärtar|Sinkning': 'dovetail', 'Fiskbensmönster|Fiskben': ['herringbone', /golv|parkett|mönster/i], 'Insexnyckel': 'Allen key', 'Lacknafta': 'white spirit', 'Bäddmadrass': 'topper',
+  'Bubbelte': 'bubble tea', 'Surdeg': 'sourdough', 'Periodisk fasta': 'intermittent fasting', 'Smashburgare': 'smash burger', 'Varmkorv': 'hot dog', 'Snabbmat': 'fast food', 'Airfryer': 'varmluftsfritös',
+  'Munkjacka|Huvtröja': 'hoodie', 'Collegetröja': 'sweatshirt', 'Magväska': 'fanny pack', 'Snusnäsduk': 'bandana',
+
+  /* Teknik och internet */
+  'Tvåfaktorsautentisering|Tvåfaktorsinloggning': 'two-factor authentication, 2FA', 'Smartklocka': 'smartwatch', 'Flygplansläge': 'flight mode', 'Brusreducering': 'noise cancelling', 'Laddbox': 'wallbox',
+  'Röstassistent': 'voice assistant', 'Powerbank': 'nödladdare', 'Pekskärm': 'touchscreen', 'Artificiell intelligens': 'AI', 'Processor|Processorn': 'CPU', 'Surfplatta': 'tablet', 'Webbkamera': 'webcam',
+  'USB-minne': 'USB stick', 'Molnet': ['the cloud', /fil|lagr|spar|bild|internet|data|server/i], 'Drönare': 'drone', 'VR-glasögon': 'VR headset', 'E-bläck': 'e-ink', 'Skrivare': 'printer', 'Webbläsare': 'browser', 'Ladda ner': 'download',
+  'Skräppost': 'spam', 'Nätfiske': 'phishing', 'Utpressningsvirus': 'ransomware', 'Säkerhetskopia|Säkerhetskopiering|Backup': ['backup', /./], 'Brandvägg': 'firewall', 'Öppen källkod': 'open source', 'Skärmdump|Skärmbild': 'screenshot', 'Skärmtid': 'screen time',
+  'Streckkod': 'barcode', 'Bredband': 'broadband', 'Sakernas internet': 'Internet of Things, IoT', 'Maskininlärning': 'machine learning', 'Djupfejk': 'deepfake', 'Språkmodell': 'large language model, LLM',
+  'Förstärkt verklighet': 'augmented reality, AR', 'Virtuell verklighet': 'virtual reality, VR', 'Blockkedja': 'blockchain', 'Ansiktsigenkänning': 'face recognition', 'Mörkt läge': 'dark mode', 'Bärbar dator': 'laptop',
+  'Spellista': 'playlist', 'Följare': 'followers', 'Influerare': 'influencer', 'Livesändning': 'livestream', 'Klickbete': 'clickbait', 'Falska nyheter|Fejknyheter': 'fake news', 'Miniatyrbild': 'thumbnail', 'Hjärnröta': 'brain rot', 'Unboxing': 'uppackning',
+  'Gräsrotsfinansiering': 'crowdfunding', 'Grönmålning': 'greenwashing', 'Delningsekonomi': 'sharing economy', 'Uppstartsbolag': 'startup', 'Riskkapital': 'venture capital', 'Enhörning': ['unicorn', /företag|bolag|miljard/i], 'Utbrändhet': 'burnout',
+
+  /* Bilar och båtar */
+  'Farthållare|Farthållaren': 'cruise control', 'Laddhybrid': 'plug-in hybrid', 'Vattenplaning': 'aquaplaning', 'Krockkudde|Krockkudden': ['airbag', /bil|ratt|krock/i], 'Sport utility vehicle|SUV': 'stadsjeep',
+  'Sittbrunn|Sittbrunnen': 'cockpit', 'Vinsch': 'winch', 'Bogpropeller': 'bow thruster', 'Utombordare': 'outboard', 'Vattenskoter': 'jet ski', 'Elsparkcykel': 'e-scooter',
+
+  /* Sport, spel och fritid */
+  'Hörna': ['corner', /fotboll|mål|boll|flagga/i], 'Straff|Straffspark': ['penalty', /fotboll|mål|boll/i], 'Frispark': 'free kick', 'Självmål': 'own goal', 'Hålla nollan': 'clean sheet', 'Förlängning': ['extra time', /fotboll|match/i],
+  'Offside': 'offsajd', 'Matchboll': 'match point', 'Fjärilsim': 'butterfly', 'Crawl': 'frisim', 'Frisim': 'crawl', 'Stavgång': 'nordic walking', 'Plankan': ['plank', /./], 'Fågelskådning': 'birdwatching', 'Patiens': 'solitaire',
+  'Armhävning|Armhävningar': 'push-ups', 'Knäböj': 'squats', 'Marklyft': 'deadlift', 'Bänkpress': 'bench press', 'Utfall|Utfallssteg': ['lunges', /träning|övning|ben/i], 'Forsränning': 'rafting', 'Skärmflygning': 'paragliding', 'Fallskärmshoppning': 'skydiving',
+  'Pilkastning': 'dart', 'Bangolf': 'minigolf', 'Flipper|Flipperspel': ['pinball', /spel|kula/i], 'Färg': ['flush', /poker/i], 'Stege': ['straight', /poker/i], 'Kåk': ['full house', /poker/i], 'Fyrtal': ['four of a kind', /poker/i],
+  'Handkontroll': 'controller', 'Hacka': ['pickaxe', /minecraft/i], 'Städ': ['anvil', /minecraft/i], 'Påskägg': ['easter egg', /spel|film|göm[dt] (skämt|detalj|meddelande)|dold/i], 'Förstapersonsskjutare': 'FPS', 'Lasersvärd|Ljussabel': 'lightsaber',
+  'Vandrarhem': 'hostel', 'Tågluff|Tågluffa|Tågluffning': 'interrail', 'Allt inkluderat': 'all inclusive',
+
+  /* Musik, film och böcker */
+  'Bergsprängare': 'boombox', 'Walkman': 'freestyle', 'Freestyle': ['Walkman', /kassett|sony|bärbar|musik/i], 'Serieroman': 'graphic novel', 'Uppföljare': 'sequel', 'Eftertexter|Eftertexterna': 'end credits', 'Dokusåpa': 'reality show',
+  'Såpopera|Såpa': ['soap opera', /serie|tv/i], 'Situationskomedi': 'sitcom', 'Sträcktitta|Sträcktittning': 'binge-watching', 'Ståuppkomik': 'stand-up', 'Vänskapsarmband': 'friendship bracelets', 'Texten|Låttext': ['lyrics', /låt|sång|sjung/i],
+
+  /* Skönhet */
+  'Rouge': 'blush', 'Slingor': ['highlights', /hår|blek|färg/i], 'Hårförlängning': 'extensions', 'Hockeyfrilla': 'mullet', 'Balsam': ['conditioner', /hår|schampo/i], 'Fransk manikyr': 'french manicure', 'Cerat|Läppbalsam': 'lip balm', 'Läppglans': 'lip gloss',
+  'Solskyddsfaktor|Solskyddsfaktorn': 'SPF', 'SPF|Sun Protection Factor': 'solskyddsfaktor', 'Pormask|Pormaskar': 'blackheads', 'Nagelkonst': 'nail art', 'Fransslyft|Fransförlängning': ['lash lift', /lyft|böj/i, 'lash extensions', /förläng/i],
+
+  /* Rymden, vetenskap och språk */
+  'Svart hål|Svarta hål': 'black hole', 'Händelsehorisont|Händelsehorisonten': 'event horizon', 'Tyngdlöshet': 'zero gravity', 'Maskhål': 'wormhole', 'Mörk materia': 'dark matter', 'Mörk energi': 'dark energy', 'Rymdfärja|Rymdfärjan': 'space shuttle',
+  'Norrsken|Norrskenet': 'aurora borealis', 'Polarsken': 'aurora', 'Kvantsammanflätning': 'quantum entanglement', 'Teleskopord': 'portmanteau', 'Tungvrickare': 'tongue twister',
+};
