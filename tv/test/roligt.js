@@ -37,7 +37,8 @@ kor(async () => {
   console.log('Bildfråga');
   await h.utanFoton();
   await nollstall({ '0-0':'bild' }, [0, 0, 0, 0]); kolla(!h.lage.forladda.length, 'inga bilder när man turas om'); await tryck('#cell-0-0'); await vy('fraga'); kolla(!h.lage.fraga.bild, 'då är rutan en vanlig fråga');
-  await tf.evaluate(() => { S.variant = 'snabb'; });
+  /* Alla kategorier har inte bilder, så de tre första byts till sådana som har det. */
+  await tf.evaluate(() => { S.variant = 'snabb'; const med = k => !!nastaBild(false, k); for (const c of [0, 1, 2]) if (!med(curRound().cats[c].t)) bytKategori(c, kategorier().map(k => k.t).find(k => med(k) && !S.game.rounds.flat().some(x => x.t === k))); });
   await nollstall({ '0-1':'bild', '1-1':'bild', '2-1':'bild' }, [0, 0, 0, 0]);
   const forst = h.lage.forladda; kolla(forst.length >= 1, 'tv:n laddar bilden i förväg');
   await tryck('#cell-0-1'); await vy('fraga'); kolla(forst.includes(h.lage.fraga.bild.fil) && !('a' in h.lage.fraga), 'bilden kommer utan svar');

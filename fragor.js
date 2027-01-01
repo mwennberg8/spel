@@ -103,7 +103,6 @@ const NYA = {
     // 2.40.0
     [1, 'Vad ringde man ifrån på stan innan alla hade mobil?', 'En telefonkiosk', 'På 90-talet samlade många på telefonkort med olika bilder.'],
     [1, 'Vilken brittisk tjejgrupp slog igenom med Wannabe 1996?', 'Spice Girls', 'De fem kallades Posh, Scary, Sporty, Baby och Ginger.'],
-    [1, 'Vilken tecknad Disneyfilm från 1994 handlar om Simba?', 'Lejonkungen', 'Elton John skrev flera av sångerna.'],
     [2, 'Vad hette den lurviga leksaken med stora öron som pratade sitt eget språk?', 'Furby', 'Amerikanska säkerhetstjänsten NSA förbjöd den, av rädsla för att den skulle spela in samtal.'],
     [2, 'Vilken tv-serie handlade om badvakter i Kalifornien, med Pamela Anderson och David Hasselhoff?', 'Baywatch', 'Serien lades ner efter en säsong, men Hasselhoff var med och räddade den.'],
     [3, 'Vilken sydafrikansk frihetskämpe släpptes 1990 efter 27 år i fängelse?', 'Nelson Mandela', 'Fyra år senare blev han landets president.'],
@@ -2641,6 +2640,7 @@ const NYA_BARN = [
   ['Hur många tänder har en vuxen, om visdomständerna räknas med?', '32', 'Kroppen', 5],
   ['Vad heter den svarta pricken mitt i ögat?', 'Pupillen', 'Kroppen', 5],
   ['Vad tuggar man med?', 'Tänderna', 'Kroppen', 1],
+  ['Hur många tår har de flesta människor?', 'Tio', 'Kroppen', 3],
   ['Vad tittar man på barnprogram på?', 'Tv:n', 'Teknik & prylar', 1],
   ['Vad trycker man på för att lampan ska tändas?', 'Knappen (strömbrytaren)', 'Teknik & prylar', 1],
   ['Vad använder man för att skriva på en dator?', 'Tangentbordet', 'Teknik & prylar', 2],
@@ -2668,6 +2668,7 @@ const NYA_BARN = [
   ['Vad heter flickan med superkrafter i Stranger Things?', 'Eleven (Elva)', 'Streaming & serier', 5],
   ['Vad heter tv-programmet där lag löser uppgifter på en borg i havet: Fångarna på …?', 'Fortet', 'Streaming & serier', 5],
   ['Vilken färg har Greta Gris?', 'Rosa', 'Streaming & serier', 1],
+  ['Vad heter polishunden i Paw Patrol?', 'Chase', 'Streaming & serier', 1],
   ['Vilken färg har fisken Nemo, orange och vit eller blå och svart?', 'Orange och vit', '2000-talet', 1],
   ['Vad gör Blixten McQueen, kör race eller bakar bullar?', 'Kör race', '2000-talet', 1],
   ['Vad heter den blå fisken som glömmer allt i Hitta Nemo?', 'Doris', '2000-talet', 2],
@@ -2981,7 +2982,7 @@ const LIKA = [
   'b-cuj6dk e-16k4eeu e-1sanxhb',  // The White Lotus
   'b-1w4wc5u e-6peid7 e-v4ffum',  // Chernobyl
   'b-xy6t50 e-szx686 e-mam6j2',  // Tjänarinnans berättelse
-  'b-156nbho e-jm5kj4 e-650iey',  // Lejonkungen
+  'e-jm5kj4 e-650iey',  // Lejonkungen
   'e-uylf2s e-1nl6lop',  // Bioshock, Rapture
   'e-l3wz8l e-4x1fcc e-deu326',  // Valheim, Iron Gate
   'b-mj6sp4 e-1k6plhv e-1erjlau',  // It Takes Two
@@ -2993,9 +2994,9 @@ const LIKA = [
   'b-o4jyic e-xy1bam e-1d15d5b',  // Aperol spritz
   'b-2tguct e-1wvu87j e-11odse',  // burrata
   'e-wmmlek e-em7fc7 e-afv2e4',  // cappuccino
-  'b-1qr15xc e-dwp0g2 e-mn0qgk',  // miso
+  'e-dwp0g2 e-mn0qgk',  // miso
   'b-xm4bnu e-qt3heh e-pm6jqr',  // USB-C
-  'b-1aqd9dq e-41tcx7 e-vribzl e-1yamvzp',  // NFC
+  'e-41tcx7 e-vribzl e-1yamvzp',  // NFC
   'e-1nsr5gq e-jxxlwu',  // OLED
   'b-1l02c81 e-ys0tlm e-1629c8x e-1ek2czp e-54jxil',  // The Weeknd
   'e-h5m4h6 e-139x9sn',  // Ludwig Göransson
@@ -3025,7 +3026,7 @@ const LIKA = [
   'k-d9ut7b e-1ozvdey',  // ta bilder
   'k-1qpawsv e-1rvjt27 e-1sxhaso',  // gunga
   'k-26mqz9 e-1hlooaz e-18bfu8i',  // flytväst
-  'k-1lwqkyg e-145fo8 e-mi87x6',  // båtar i vattnet
+  'k-1lwqkyg e-145fo8 e-mi87x6 e-1vk4vjq',  // båtar i vattnet
   'k-19d9u39 e-1vro8yc e-1kyqkxb',  // ratten
   'k-reiip0 e-dqh6kv e-1qxygxa',  // tutan
   'k-1u5che e-a3nqmr',  // barn: Skalman
@@ -3147,6 +3148,10 @@ const LIKA = [
   'k-1kwr5w3 e-1pebzff',  // Vad heter de två barnen som hittar
   'k-y4q210 e-1jd3ugf',  // Vilken färg har Greta Gris
   'k-f227lm e-jhbf5j',  // Vad har man på läpparna
+  'k-1ctsak6 e-1xtuqbd',  // Vad heter polishunden i Paw
+  'k-lum80r e-pk6kkk',  // Hur många tår har de flesta
+  'b-1nj2sog e-1ddp69n',  // Ghost
+  'b-1xtb02x e-1efvjv9',  // Voyager 1
 ];
 
 const BORT = [
