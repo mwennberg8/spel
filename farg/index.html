@@ -247,7 +247,7 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 /* ===================== Lagring ===================== */
 const lsGet = (k, std) => { try { const v = localStorage.getItem(k); return v == null ? std : JSON.parse(v); } catch(e) { return std; } };
@@ -831,5 +831,7 @@ $('fot').textContent = 'Målarboken ' + APP_VERSION;
   navigator.serviceWorker.register('sw.js', { scope:'./', updateViaCache:'none' }).then(r => { try { r.update(); } catch(e) {} }).catch(() => {});
 })();
 </script>
+<!-- Androids tillåtelse för aviseringar delas av alla våra appar. Gör bara något på en telefon som har dem på i Film & Serier (repot film). -->
+<script src="/film/avisvakt.js?app=M%C3%A5larboken" async></script>
 </body>
 </html>
