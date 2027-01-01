@@ -18,6 +18,8 @@ kor(async () => {
   const satt = n => e(n => { const r = regler(); r.las = !!n; r.lassek = n || 8; lsSet('fk-regler', r); }, n);
   await satt(8); await e(() => { VIEW = null; render(); });
 
+  const regel = async () => { await tryck('[data-act=visaregler]'); const t = await tf.innerText('.rules'); await tryck('[data-act=visaregler]'); return /låsta de första/.test(t); };
+  kolla(!await regel(), 'utan barn nämner reglerna inget lås'); await tf.selectOption('#alder1', '6'); kolla(await regel(), 'med barn gör de det');
   await h.utanFoton(); await tryck('[data-act=start]'); await h.vy('plan');
   await e(() => { S.spec = [{}, {}, {}]; S.dbl = [[], [], []]; S.klipprutor = [[], [], []]; render(); window.act = d => { const b = document.createElement('button'); Object.assign(b.dataset, d); document.body.append(b); b.click(); b.remove(); }; });
   const knapp = i => e(i => window.act({ act:'knapp', s:String(i), tv:'1' }), i), snabb = () => e(() => S.open && S.open.snabb), spola = kvar => e(k => { T.left = k; }, kvar);
@@ -53,6 +55,7 @@ kor(async () => {
   /* Dubbel låser först när frågan syns. Gissningar och Turas om har inget lås. */
   await e(() => { S.dbl = S.dbl.map(() => ['1-0']); render(); }); await tryck('#cell-1-0'); await h.vy('dubbel'); await vanta(300); await e(() => window.act({ act:'dblgo' })); await h.vy('fraga'); kolla(await e(() => arLast(S.open) && T.left > 29), 'Dubbel: låst när frågan visas');
   await e(() => { S.open = null; render(); S.variant = 'tur'; render(); }); await tryck('#cell-2-0'); await h.vy('fraga'); kolla(await e(() => !arLast(S.open)) && !/öppnas om/.test(await h.tvText()), 'Turas om påverkas inte');
-  await e(() => { S.open = null; S.variant = 'snabb'; render(); }); await satt(0); await tryck('#cell-3-0'); await h.vy('fraga'); await vanta(80); kolla(h.lage.fraga.oppen && !h.lage.fraga.las, 'avstängt: det går att trycka direkt');
+  await e(() => { S.open = null; S.variant = 'snabb'; S.barn = S.names.map(() => 0); render(); }); await tryck('#cell-4-0'); await h.vy('fraga'); await vanta(80); kolla(h.lage.fraga.oppen && !h.lage.fraga.las && !/öppnas om/i.test(await h.tvText()), 'bara vuxna med: inget lås');
+  await knapp(0); await vanta(50); kolla(await snabb() === 0, 'och det går att trycka direkt'); await e(() => { S.open = null; S.barn[1] = 6; render(); }); await satt(0); await tryck('#cell-3-0'); await h.vy('fraga'); await vanta(80); kolla(h.lage.fraga.oppen && !h.lage.fraga.las, 'avstängt: det går att trycka direkt');
   await h.klar();
 });
