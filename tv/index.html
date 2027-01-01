@@ -291,7 +291,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.40.4';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.41.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -315,7 +315,7 @@ function foljKlipp(){
   const e = ruta.querySelector('.klipp'); if (!e) return;
   e.classList.toggle('gar', gar); e.querySelector('.klipptext').textContent = gar ? 'Lyssna!' : '';
 }
-const fotoHTML = (foto, lic) => foto ? `<p class="foto">${/^(C|$)/.test(lic || '') && foto !== 'Simple Icons' ? 'Foto' : 'Bild'}: ${esc(foto)}, ${esc(lic || 'CC BY 2.0')}</p>` : '';
+const fotoHTML = (foto, lic) => foto ? `<p class="foto">${/^(C|$)/.test(lic || '') && foto !== 'Simple Icons' ? 'Foto' : 'Bild'}: ${esc(foto)}${lic === '©' ? '' : ', ' + esc(lic || 'CC BY 2.0')}</p>` : '';
 /* Listan med placeringar, på ställningen och på grattisskärmen. */
 function listaHTML(o){
   let pos = 0;
@@ -326,7 +326,7 @@ function listaHTML(o){
 function vemHTML(q){
   if (q.narm) {
     const n = q.narm.svarat.length;
-    if (q.narm.typ === 'karta') return `<div class="tryckpa">${q.narm.slut ? 'Tiden är ute!' : 'Sätt ut din nål på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
+    if (q.narm.typ === 'karta') return `<div class="tryckpa">${q.narm.slut ? vantarBarn(q.narm) ? 'Väntar på de sista nålarna!' : 'Tiden är ute!' : 'Sätt ut din nål på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
     return `${q.narm.typ === 'ar' ? linjeHTML(q.narm) : ''}<div class="tryckpa">${q.narm.typ === 'ar' ? 'Dra till rätt år på telefonen!' : 'Skriv ditt svar på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
   }
   if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
@@ -588,7 +588,7 @@ function malaBild(){
   const c = document.getElementById('bildc'); if (!c || !L) return;
   const res = visadVy() === 'resultat', b = res ? L.res.bild : L.fraga && L.fraga.bild; if (!b) return;
   const left = b.poang ? b.left : klocka.left, dur = b.dur || klocka.dur;
-  Bild.rita(c, 'bild/' + b.fil, res || b.skarp || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
+  Bild.rita(c, Bild.adr(b.fil, 'bild/'), res || b.skarp || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
   if (!res && !b.skarp && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
 }
 Bild.narKlar(() => malaBild());
@@ -632,11 +632,13 @@ function ticka(nu){
   if (klocka.left <= 5 && forr !== Math.ceil(klocka.left)) ljud('tick');
   klocka.raf = requestAnimationFrame(ticka);
 }
+/* Kartnålen: barnen har ingen tidsgräns, så när klockan har gått ut kan spelet fortfarande vänta på någon. */
+const vantarBarn = n => !!(n && n.slut && (n.fri || []).some(i => !n.svarat.includes(i)));
 function malaKlocka(){
   const f = document.getElementById('fyll'), s = document.getElementById('sek'); if (!f) return;
   const brattom = klocka.left <= 5;
   f.style.transform = `scaleX(${klocka.left / klocka.dur})`;
-  const t = klocka.left <= 0 ? 'Slut' : String(Math.ceil(klocka.left));
+  const t = klocka.left <= 0 ? L && L.fraga && vantarBarn(L.fraga.narm) ? '' : 'Slut' : String(Math.ceil(klocka.left));
   if (s.textContent !== t) s.textContent = t;
   f.classList.toggle('brattom', brattom); s.classList.toggle('brattom', brattom);
 }
@@ -675,7 +677,7 @@ window.visaLage = function(json, gammalt){
   if (!n || typeof n !== 'object') return;
   if (n.vy === 'vanta') { L = null; resId = null; visat = []; stallKlocka(null); Klipp.folj(null); rita(); skickaKnappar(); return; }      /* telefonen kopplade från */
   nyVersion(n.app);
-  L = n; jul(!!L.jul); (L.forladda || []).forEach(f => Bild.hamta('bild/' + f)); Klipp.laddaAlla(L.klippen || []);
+  L = n; jul(!!L.jul); (L.forladda || []).forEach(f => Bild.hamta(Bild.adr(f, 'bild/'))); Klipp.laddaAlla(L.klippen || []);
   if (L.ljud && L.ljud.id !== ljudId) { ljudId = L.ljud.id; if (!gammalt) ljud(L.ljud.namn); }
   /* Svaret på förra frågan ligger kvar en stund, sedan kommer spelplanen fram av sig själv. */
   if (!L.res) { resId = null; resSlut = 0; }
@@ -696,7 +698,7 @@ function skickaKnappar(){
   const rutor = L && L.snabb && L.vy === 'plan' && L.rutor || null, nyckel = oppen || egen || narm ? L.nyckel : '';
   const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
     start:L.vy === 'start', valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1, rutor,
-    fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL('bild/' + q.bild.fil, location.href).href : '' } : null });
+    fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL(Bild.adr(q.bild.fil, 'bild/'), location.href).href : '' } : null });
   if (json === knappSkickat) return;
   knappSkickat = json; app.knappar(nyckel, json);
 }

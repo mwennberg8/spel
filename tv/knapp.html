@@ -53,7 +53,7 @@ p{color:var(--muted)}
 #dom #ratt{background:var(--good)} #dom #fel{background:var(--coral)}
 #fraga{width:100%;background:#f6efdf;color:var(--mork);border-radius:18px;padding:14px 16px;display:grid;gap:8px;text-align:left;overflow-wrap:anywhere}
 #fraga .meta{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800;color:#7a6440} #poang{white-space:nowrap}
-#fraga b{font-weight:800;font-size:calc(23px*var(--s));line-height:1.22;text-wrap:balance} #fraga b.lang{font-size:max(14px,19px*var(--s))} #foto{display:block;max-width:100%;max-height:calc(27vh*var(--s));margin:0 auto;border-radius:10px} #fraga p{color:#7a6440;font-size:16px;font-weight:600}
+#fraga b{font-weight:800;font-size:calc(23px*var(--s));line-height:1.22;text-wrap:balance} #fraga b.lang{font-size:max(14px,19px*var(--s))} #foto{display:block;background:#fff;max-width:100%;max-height:calc(27vh*var(--s));margin:0 auto;border-radius:10px} #fraga p{color:#7a6440;font-size:16px;font-weight:600}
 .medfraga #knapp{width:calc(min(66vw,38vh,340px)*var(--s));font-size:calc(clamp(24px,8vw,40px)*var(--s))}
 #svar{width:100%;background:#f6efdf;color:var(--mork);border-radius:20px;padding:18px;display:grid;gap:8px;overflow-wrap:anywhere}
 #svar b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.12} #svar p,#svar small{color:#7a6440;font-size:16px;font-weight:600}
@@ -141,9 +141,10 @@ function ritaNarm(){
   if (gissning && gissning.fran !== lage.fran) gissning = null;
   const framme = n.svarat.includes(jag.i), kvar = lage.spelare.map((s, i) => n.svarat.includes(i) ? '' : s.n).filter(Boolean);
   $('narmform').hidden = framme || !!gissning; $('narmenhet').textContent = n.enhet || ''; $('narmtal').placeholder = n.enhet ? '' : 'årtal';
-  ritaAr(n); ritaKarta(n, framme);
+  const fri = (n.fri || []).includes(jag.i), slut = n.slut && !fri;      /* barnen har ingen tidsgräns på kartan */
+  ritaAr(n); ritaKarta(n, framme, slut);
   $('narmmitt').hidden = !framme && !gissning; $('narmmitt').textContent = gissning && !(framme && n.typ === 'karta') ? narmTal(gissning.v) : n.typ === 'karta' ? 'Nålen är satt' : 'Svaret är inne';
-  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : n.slut ? 'Tiden är ute.' : n.typ === 'karta' ? 'När tiden är ute skickas nålen där den står.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
+  $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : slut ? 'Tiden är ute.' : fri ? 'Tryck på Skicka nålen när du är klar.' : n.typ === 'karta' ? 'När tiden är ute skickas nålen där den står.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
   narmSkicka();
 }
 /* Gissningen skickas i steg, se narmTryck() i spelets index.html. */
@@ -168,14 +169,14 @@ function ritaAr(n){
 /* Kartnålen: världskartan (tv/karta.js). Nålen sitter i mitten och kartan flyttas under den. När tiden är
    ute skickas platsen under nålen, även om man inte har tryckt på skicka eller rört kartan. */
 let karta = null;      /* { fran, w } */
-function ritaKarta(n, framme){
+function ritaKarta(n, framme, slut){
   const p = $('kartval'), pa = n.typ === 'karta'; p.hidden = !pa; document.body.classList.toggle('medkarta', pa); document.body.classList.toggle('medfoto', pa && !!lage.fraga.bild);
   if (karta && (!pa || karta.fran !== lage.fran)) { karta.w.stang(); karta.w.el.remove(); karta = null; }
   if (!pa) return;
   if (typeof Karta === 'undefined') { hamtaKarta(n.karta); $('narmskicka').disabled = true; return; }
   if (!karta) { karta = { fran:lage.fran, w:Karta.valj({ start:n.start, farg:Karta.FARG[jag.i % 8], klar:() => { $('narmskicka').disabled = false; } }) }; p.append(karta.w.el); }
   $('narmskicka').disabled = !karta.w.rord; karta.w.rita();
-  if (n.slut && !framme && !gissning && karta.w.v != null) { gissning = { fran:lage.fran, v:karta.w.v }; setTimeout(ritaNarm, 0); }
+  if (slut && !framme && !gissning && karta.w.v != null) { gissning = { fran:lage.fran, v:karta.w.v }; setTimeout(ritaNarm, 0); }
 }
 let kartNar = 0;
 function hamtaKarta(url){
