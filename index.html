@@ -900,7 +900,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.44.0';
+const APP_VERSION = '2.44.1';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2081,9 +2081,9 @@ function ljud(namn){
 }
 /* Knapplåset i Snabbast på knappen (2.44.0, Markus 2027-01-01): de första sekunderna av en fråga får ingen trycka, så att
    alla hinner lösa den. Går efter frågans klocka och står still om den pausas. o.slappt = knapparna har öppnats, och då
-   låses de inte igen på samma fråga. Gäller inte gissningarna, där alla ändå svarar. */
+   låses de inte igen på samma fråga. Gäller bara när minst ett barn är med (2.44.1, Markus), och inte gissningarna, där alla ändå svarar. */
 const MAXLAS = 20, lasSek = () => regler().las ? Math.max(1, Math.min(MAXLAS, +regler().lassek || 8)) : 0;
-const arLast = o => !!o && snabbt() && !!lasSek() && !o.slappt && !o.narm && o.phase === 'q' && !o.tvsvar && o.snabb == null;
+const arLast = o => !!o && snabbt() && medBarn() && !!lasSek() && !o.slappt && !o.narm && o.phase === 'q' && !o.tvsvar && o.snabb == null;
 const lasKvar = () => Math.max(1, Math.ceil(T.left - (QSECS - lasSek())));
 function lasKoll(){
   const o = S.open; if (!arLast(o) || T.dur !== QSECS) return;
@@ -2712,7 +2712,7 @@ function setupHTML(){
     ${minvalHTML()}${natHTML()}
     ${VISAREGLER ? `<ul class="rules">
       ${snabbt() ? `<li>Alla svarar på samma fråga. <b>Den som trycker först på sin knapp får svara</b> och har ${SVARSTID} sekunder på sig. Går tiden ut är det nästa som har tryckt som får svara${regler().minus ? ', och den som inte hann får minuspoäng' : ''}.</li>
-      ${lasSek() ? `<li>Knapparna är låsta de första <b>${lasSek()} sekunderna</b> av varje fråga, så att alla hinner fundera.</li>` : ''}
+      ${lasSek() && medBarn() ? `<li>Knapparna är låsta de första <b>${lasSek()} sekunderna</b> av varje fråga, så att alla hinner fundera.</li>` : ''}
       ${tvLage() || natVill() ? `<li>Säg svaret högt och tryck sedan <b>Visa svaret</b> på din telefon. Det syns bara där. Tryck Rätt eller Fel.</li>
       <li>${felText()} och spärrar knappen för den frågan. Den som tryckte näst snabbast får svara i stället. Har ingen mer tryckt tänds knapparna igen.</li>` : `<li>${felText()} och spärrar knappen för den frågan. De andra får trycka igen.</li>`}
       <li>Rätt svar ger poängen, och den som svarade rätt väljer nästa ruta. Kan ingen svaret går valet vidare till nästa i listan.</li>
@@ -3121,7 +3121,7 @@ function installningarHTML(){
         ['karta','Kartnålen','Bara i Snabbast på knappen. Två rutor per omgång: alla sätter en nål på världskartan, och närmast får poängen.'],
         ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar, eller att inte hinna svara, kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
         <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
-      <div class="instrad"><div><b>Lås knapparna först</b><span>Bara i Snabbast på knappen. Ingen kan trycka de första sekunderna av en fråga, så att alla hinner lösa den.</span></div>
+      <div class="instrad"><div><b>Lås knapparna först</b><span>Bara i Snabbast på knappen och när minst ett barn är med. Ingen kan trycka de första sekunderna av en fråga, så att alla hinner lösa den.</span></div>
         ${regler().las ? `<div class="seg text lasval" role="group" aria-label="Sekunder som knapparna är låsta"><button data-act="lassek" data-v="-1" aria-label="En sekund kortare" ${lasSek() <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${lasSek()} s</b><button data-act="lassek" data-v="1" aria-label="En sekund längre" ${lasSek() >= MAXLAS ? 'disabled' : ''}>+</button></div>` : ''}
         <button class="ghost tog2${regler().las ? ' on' : ''}" data-act="regel" data-k="las" aria-pressed="${regler().las}" aria-label="Lås knapparna först">${regler().las ? 'På' : 'Av'}</button></div>
       <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
