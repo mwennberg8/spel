@@ -896,7 +896,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.40.2';
+const APP_VERSION = '2.40.3';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -934,22 +934,13 @@ const barnTema = k => String(k || '').startsWith(BARNPRE) ? String(k).slice(BARN
 const barnKatFor = tema => tema ? (BARNPRE + tema).slice(0, 40) : BARNKAT;
 const samma = (a, b) => !!a && norm(a) === norm(b);
 /* Barn i Snabbast på knappen (2.40.0, Markus 2027-01-01). Varannan vanlig fråga är en barnfråga, och barnen turas om
-   att få en för sin ålder: o.barnfor är barnets plats. Bara det barnet och yngre barn får trycka, så att varken
-   vuxna eller äldre syskon hinner före. Har knappen varit öppen i 8 sekunder utan att något barn har tryckt släpps
-   även de andras tryck igenom (2.40.1, Markus). Det syns inte på tv:n eller telefonerna. Är det bara barn med är alla frågor barnfrågor. Bilder, ljud och
-   gissningar är för alla. */
-const BARNSVARSTID = 20;      /* barnen får dubbelt så lång tid på sig att svara */
-const BARNFORST = 8;
-const harFortur = (o, i) => o.barnfor == null || arBarn(i) && gruppFor(alder(i)) <= gruppFor(alder(o.barnfor));
-const farTrycka = (o, i) => harFortur(o, i) || !!o.slappt;
-/* De som står som att de väntar på barnen. Har alla barnen svarat fel är det ingen att vänta på. */
-const vilar = o => { const alla = S.names.map((n, i) => i), sp = o.sparr || []; return alla.some(i => harFortur(o, i) && !sp.includes(i)) ? alla.filter(i => !harFortur(o, i) && !sp.includes(i)) : []; };
-/* Har svarat fel eller får inte vara med på den här barnfrågan. */
-const arSparrad = (o, i) => (o.sparr || []).includes(i) || !farTrycka(o, i);
-const farText = o => radaUpp(S.names.map((n, i) => i).filter(i => harFortur(o, i) && !arSparrad(o, i)).map(namnPa)) || '';
+   att få en för sin ålder: o.barnfor är barnets plats. Det syns inte på frågan, och alla får trycka direkt (2.40.3,
+   Markus: de sköter barnens försprång själva). Är det bara barn med är alla frågor barnfrågor. */
+const BARNSVARSTID = 20;      /* barnen får dubbelt så lång tid på sig att svara på en barnfråga */
+const arSparrad = (o, i) => (o.sparr || []).includes(i);
 /* Frågan i en vanlig ruta: en barnfråga när det är ett barns tur, annars rutans egen. */
 function sattBarn(o, tema){
-  delete o.barnfor; delete o.slappt;
+  delete o.barnfor;
   if (!snabbt()) { if (arBarn(ans())) o.barn = valjBarn(null, tema); return; }
   const barn = S.names.map((n, i) => i).filter(arBarn), nr = S.barnNr || 0, alla = barn.length === S.names.length; if (!barn.length) return;
   S.barnNr = nr + 1; if (!alla && nr % 2) return;
@@ -2071,12 +2062,6 @@ function tick(now){
   paintTimer();
   if (T.left <= 0) { T.run = false; foljKlipp(); if (!tvLage()) ljud('tidslut'); paintTimer(); tvSkicka(); natSkicka(); narmTidSlut(); svarstidSlut(); return; }
   T.raf = requestAnimationFrame(tick);
-  slappVuxna();
-}
-/* Barnens försprång är slut: servrarna får veta att allas tryck gäller. Klockan står still medan någon svarar eller vid paus. */
-function slappVuxna(){
-  const o = S.open; if (!o || o.barnfor == null || o.slappt || o.phase !== 'q' || !snabbt() || o.snabb != null || o.tvsvar || T.dur !== QSECS || T.left > QSECS - BARNFORST) return;
-  o.slappt = true; render(true);
 }
 /* Svarstiden är ute i Snabbast på knappen: turen går till nästa som har tryckt (Markus 2026-12-31). Den som inte
    hann får samma avdrag som för ett fel svar (2.38.1, Markus samma kväll). Den som just tryckt på Visa svaret hinner fram, och har den som styr visat svaret för att döma
@@ -2216,7 +2201,6 @@ async function tvVarfor(e){
    på samma sätt som de andras telefoner (tv/knapp.html), så att servern avgör vem som var
    först och ingen får försprång. Trycket kommer sedan tillbaka som act 'knapp' (tvTryck). */
 let KNAPPKOD = null;                   /* kommer från tv-vyn, se villKnapp */
-let MKKAN = false;      /* mitt tryck går igenom, även när knappen ser släckt ut på en barnfråga */
 let MK = null, mkTryckt = 0, mkVarv = 0, mkCtl = null, mkFor = '';
 let UTANKNAPP = false;                 /* namnen på dem som saknar knapp visas */
 const knappViaTv = () => snabbt() && tvLage() && !!tvKnapp && !!KNAPPKOD;
@@ -2248,11 +2232,9 @@ function malaMinKnapp(){
   const jag = minSpelare(), nyckel = tvNyckel(), l = MK && MK.lage, tand = !!(l && l.oppen && l.nyckel === nyckel), plats = (o.ko || []).indexOf(jag);
   const [k, t, u] = o.snabb === jag ? ['forst', (o.sparr || []).length ? 'Din tur!' : 'Du var först!', 'Säg svaret högt'] : (o.sparr || []).includes(jag) ? ['sparr', 'Spärrad', 'Du har redan svarat'] : harSett(jag) ? ['sparr', 'Spärrad', 'Du har sett svaret']
     : plats >= 0 ? ['tryckt', `Du är ${plats + 2}:a`, `Din tur om ${namnPa(plats ? o.ko[plats - 1] : o.snabb)} svarar fel`] : mkTryckt && mkTryckt === o.fran ? ['tryckt', 'Tryckt!', namnPa(jag)]
-    : vilar(o).includes(jag) ? ['', 'Vänta', `Nu får ${farText(o) || 'barnen'} trycka`]
     : tand ? ['oppen', 'Tryck!', o.snabb == null ? namnPa(jag) : `${namnPa(o.snabb)} var först. Kan du också?`] : o.snabb != null ? ['', 'Vänta', o.egen ? `${namnPa(o.snabb)} tittar på svaret` : `${namnPa(o.snabb)} svarar`] : ['', 'Vänta', namnPa(jag)];
   e.className = k; e.style.setProperty('--farg', regler().figurer ? FIGFARGER[figurFor(jag).c] : 'var(--brass)');
-  e.innerHTML = `${esc(t)}<small>${esc(u)}</small>`; MKKAN = k === 'oppen' || tand && k === '' && !arSparrad(o, jag);
-  e.setAttribute('aria-disabled', !MKKAN);
+  e.innerHTML = `${esc(t)}<small>${esc(u)}</small>`; e.setAttribute('aria-disabled', k !== 'oppen');
 }
 const knappUrl = (till, rest) => `http://${till.ip}:${till.port}/knapp?k=${encodeURIComponent(KNAPPKOD)}&${rest}`;
 /* Trycker för spelare i hos tv-appens server. Når det inte fram får man trycka igen. */
@@ -2302,7 +2284,7 @@ async function mkSlinga(mitt, till, jag){
 }
 function tryckMin(){
   const o = S.open, e = document.getElementById('minknapp');
-  if (o && e && MKKAN) tryckHosTv(minSpelare());
+  if (o && e && e.className === 'oppen') tryckHosTv(minSpelare());
 }
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#minknapp')) { e.preventDefault(); tryckMin(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'minknapp' && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tryckMin(); } });
@@ -2385,8 +2367,8 @@ function natLageData(){
   const ut = { spelare:S.names.map((n, i) => ({ n:namnPa(i), p:S.scores[i] || 0, farg:regler().figurer ? FIGFARGER[figurFor(i).c] : '' })), nyckel:l.nyckel, vy:l.vy,
     /* Servern tar bara emot tryck när oppen är sant, och aldrig från dem i sparr. När svaret visas
        betyder platserna rätt och fel, så då står de spärrade bara i ute. */
-    oppen:!!(f && (f.oppen || f.koa || f.egen || f.narm && !o.ingen)), forst:f && f.forst != null ? f.forst : null, sparr:f && !f.egen && (f.sparr || []).concat(!f.slappt && f.vila || []) || [], ute:f && (f.sparr || []).concat(!f.slappt && f.vila || []) || [], vila:f && f.vila || [], far:f && f.far || '', ko:f && f.ko || [], egen:!!(f && f.egen), svar:f && f.svar || null, fran:f && f.fran || 0, valjer:l.vy === 'plan' && !l.plan.klar ? ans() : -1, timer:l.timer, forladda:l.forladda };
-  if (f) ut.fraga = { kat:(f.barn ? 'Barnfråga · ' : '') + f.kat, poang:f.poang, dubbel:f.dubbel, q:f.q || '', klipp:!!f.klipp, bild:f.bild ? { fil:f.bild.fil, skarp:!!f.bild.skarp, varde:f.bild.varde, poang:f.bild.poang, left:f.bild.left, dur:f.bild.dur } : null };
+    oppen:!!(f && (f.oppen || f.koa || f.egen || f.narm && !o.ingen)), forst:f && f.forst != null ? f.forst : null, sparr:f && !f.egen && f.sparr || [], ute:f && f.sparr || [], ko:f && f.ko || [], egen:!!(f && f.egen), svar:f && f.svar || null, fran:f && f.fran || 0, valjer:l.vy === 'plan' && !l.plan.klar ? ans() : -1, timer:l.timer, forladda:l.forladda };
+  if (f) ut.fraga = { kat:f.kat, poang:f.poang, dubbel:f.dubbel, q:f.q || '', klipp:!!f.klipp, bild:f.bild ? { fil:f.bild.fil, skarp:!!f.bild.skarp, varde:f.bild.varde, poang:f.bild.poang, left:f.bild.left, dur:f.bild.dur } : null };
   if (f && f.narm && !o.ingen) {
     ut.fraga.narm = f.narm;
     /* Servern godtar bara platser som finns bland spelarna, och här är platsen en siffra 0–7. */
@@ -2491,7 +2473,7 @@ function knappTryck(t){
   VIEW = null; BYTKAT = null; KATVAL = SPELVAL = null; tryck({ dataset:Object.assign({ tv:'1' }, nu) });
 }
 /* Ny fråga i rutan: ingen har tryckt än, och äldre tryck gäller inte. */
-function nollaTryck(o){ ['av', 'snabb', 'sparr', 'ko', 'egen', 'at', 'sfran', 'settFor', 'slappt'].forEach(k => delete o[k]); o.fran = Date.now(); }
+function nollaTryck(o){ ['av', 'snabb', 'sparr', 'ko', 'egen', 'at', 'sfran', 'settFor'].forEach(k => delete o[k]); o.fran = Date.now(); }
 /* Den som svarar har spelet på sin telefon och visar och dömer svaret där. */
 function domerSjalv(o){
   const i = o.snabb; if (i == null || (o.at || []).includes(i)) return false;
@@ -2544,7 +2526,7 @@ function tvLageData(){
   l.snabb = snabbt(); l.villKnapp = snabbt() && !KNAPPKOD; l.knappQr = snabbt() && KNAPPQR;
   /* På startsidan kan det finnas fler namn än det fanns spelare senast, och de saknar poäng än. */
   l.spelare = S.names.map((n,i) => ({ n:n || 'Spelare ' + (i + 1), p:S.scores[i] || 0, ratt:(S.rf[i] || [0])[0], fig:visaFigurer() ? figurFor(i) : null,
-    roll: !bord ? '' : o && o.narm ? (i in o.narm.svar ? 'inne' : '') : vantar ? ((o.sparr || []).includes(i) ? 'sparr' : vilar(o).includes(i) ? 'vila' : '') : i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : snabbt() ? (o && (o.sparr || []).includes(i) ? 'sparr' : o && (o.ko || []).includes(i) ? 'ko' : o && o.phase === 'q' && vilar(o).includes(i) ? 'vila' : '') : i === S.turn ? 'fragar' : '', joker: bord && jokerPa() ? jokerKvar(i) : null }));
+    roll: !bord ? '' : o && o.narm ? (i in o.narm.svar ? 'inne' : '') : vantar ? ((o.sparr || []).includes(i) ? 'sparr' : '') : i === (o && o.phase === 'stold' ? tjuv() : ans()) ? 'svarar' : snabbt() ? (o && (o.sparr || []).includes(i) ? 'sparr' : o && (o.ko || []).includes(i) ? 'ko' : '') : i === S.turn ? 'fragar' : '', joker: bord && jokerPa() ? jokerKvar(i) : null }));
   const klockan = () => ({ dur:T.dur, left:Math.round(T.left * 10) / 10, run:T.run });
   if (S.screen === 'setup') l.vy = 'start';
   else if (bord) {
@@ -2558,13 +2540,11 @@ function tvLageData(){
            svar skickas bara då, och bara den telefonen visar det. */
         const svarar = o.snabb != null && o.phase === 'q' && !o.tvsvar, egen = svarar && !!o.egen;
         Object.assign(l.fraga, { oppen:vantar, forst:o.snabb == null ? null : o.snabb, sparr:o.sparr || [], ko:o.snabb != null && o.ko || [], koa:svarar && !egen, egen, fran:o.fran || 1, av:o.av || {} });
-        /* vila: de som väntar på barnen på en barnfråga. far: barnen som får trycka. slappt: även de andras tryck gäller. */
-        if (o.barnfor != null && o.phase === 'q' && !o.tvsvar && !o.ingen) Object.assign(l.fraga, { vila:vilar(o), far:farText(o), slappt:!!o.slappt });
         if (egen) l.fraga.svar = { a, fakta:faktaFor(id), plus:pts, minus:avdrag(o) };
       }
       if (o.narm) l.fraga.narm = { typ:o.narm.typ, fran:o.narm.fran, till:o.narm.till, enhet:o.narm.enhet, start:o.narm.start, slut:!!o.narm.slut, svarat:o.narm.ord.slice(), las:NARMLAS && { i:NARMLAS.i, n:NARMLAS.tal.length } };
       if (o.phase === 'over') { l.over = { typ:o.over.typ, belopp:o.over.belopp, fraga:OVERTEXT[o.over.typ](S.names[ans()], o.over.belopp), text:o.over.text || '', rop:o.over.rop || [], val:o.over.text ? [] : overVal(o) }; l.fraga.poang = val(o.r); }
-      else if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn && !o.bild && !o.klipp, ledtrad:o.ledtrad || '' });
+      else if (o.phase !== 'dbl') Object.assign(l.fraga, { q, barn:!!o.barn && !snabbt() && !o.bild && !o.klipp, ledtrad:o.ledtrad || '' });
       if (o.phase === 'stold') Object.assign(l.fraga, { tjuv:S.names[tjuv()], halva:halva(pts) });
       const stannad = o.bild && o.bild.poang && !snabbt();
       if (o.bild) l.fraga.bild = { fil:o.bild.fil, varde:val(o.r), poang:o.bild.poang || 0, left:o.bild.left || 0, dur:QSECS, foto:o.tvsvar ? o.bild.foto : '', lic:o.bild.lic || '' };
@@ -2655,7 +2635,7 @@ let ORDNA = false;           /* pilarna för spelarnas ordning visas i stället 
 let VISAREGLER = false;      /* reglerna på startsidan är dolda tills man vill se dem */
 function setupHTML(){
   const barnMed = S.names.some((n, i) => arBarn(i)), sista = S.names.length - 1;
-  const intro = snabbt() ? (barnMed ? `${S.names.every((n, i) => arBarn(i)) ? 'Alla frågor är barnfrågor' : 'Varannan fråga är en barnfråga'}. Då får bara barnen trycka.` : '')
+  const intro = snabbt() ? (barnMed ? `${S.names.every((n, i) => arBarn(i)) ? 'Alla frågor är barnfrågor' : 'Varannan fråga är en barnfråga'}.` : '')
     : (tvLage() ? 'Skriv in er i den ordning ni ska svara.' : 'Skriv in er i den ordning ni sitter. Den som står efter dig svarar på dina frågor.') + ' Välj ålder för barn, så får de frågor som passar.';
   return `<div class="setup"><section class="panel spelarna">
     <h2>Vilka är med och spelar?</h2>
@@ -2701,7 +2681,7 @@ function setupHTML(){
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
       ${narmPa('karta') ? '<li><b>Kartnålen:</b> två rutor per omgång frågar efter en plats. Alla flyttar världskartan på sin telefon så att nålen i mitten hamnar rätt, och närmast får poängen. När tiden är ute skickas nålen där den står. Tv:n visar allas nålar och hur långt ifrån de hamnade.</li>' : ''}
-      ${snabbt() && barnMed ? `<li><b>Barn:</b> ${S.names.every((n, i) => arBarn(i)) ? 'alla vanliga frågor är barnfrågor' : 'varannan vanlig fråga är en barnfråga'}, och barnen turas om att få en för sin ålder. Då får det barnet och yngre barn trycka först. Har inget barn tryckt efter ${BARNFORST} sekunder får alla trycka. Barnen har ${BARNSVARSTID} sekunder på sig att svara och får aldrig minuspoäng på sina frågor. Bilder, ljud och gissningar är för alla.</li>` : ''}
+      ${snabbt() && barnMed ? `<li><b>Barn:</b> ${S.names.every((n, i) => arBarn(i)) ? 'alla vanliga frågor är barnfrågor' : 'varannan vanlig fråga är en barnfråga'}, och barnen turas om att få en för sin ålder. Det syns inte på frågan, och alla får trycka. Barnen har ${BARNSVARSTID} sekunder på sig att svara och får aldrig minuspoäng på sina frågor. Bilder, ljud och gissningar är för alla.</li>` : ''}
       ${!snabbt() && barnMed ? (() => { const bn = S.names.filter((n,i) => arBarn(i) && !ararNamn(n));
         return `<li><b>Barn:</b> när det är ${bn.length ? esc(genitiv(bn.join(' och '))) : 'ett barns'} tur kommer en fråga som passar åldern i stället, helst i rutans kategori och värd lika mycket som rutan.</li>`; })() : ''}
       <li>Tryckte någon fel? <b>Ångra</b> uppe bland knapparna tar tillbaka senaste trycket.</li>
@@ -2903,8 +2883,8 @@ function modalHTML(){
   const o = S.open; if (!o) return '';
   const R = curRound(), cat = R.cats[o.c], [q,a,id] = fragaI(o), v = val(o.r), dbl = isDbl(o.c,o.r), who = esc(S.names[ans()]), asker = esc(S.names[S.turn]), pts = poangI(o);
   const pHTML = o.bild ? `<span class="bildp">${pts}</span>` : pts;
-  const meta = `<div class="qmeta"><span>${o.barn && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(o.barnfor == null ? ans() : o.barnfor)} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(katText(o))}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
-    <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : o.barnfor != null && farText(o) ? `Nu får ${esc(farText(o))} trycka` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
+  const meta = `<div class="qmeta"><span>${o.barn && !snabbt() && !o.bild && !o.klipp ? `<span class="btag stor">Barnfråga ${alder(ans())} år</span>${samma(o.barn.tema, cat.t) ? ' · ' + esc(cat.t) : ''}` : esc(katText(o))}</span><span>${dbl ? 'Dubbel · ' : ''}${pHTML} poäng</span></div>
+    <p class="who">${snabbt() ? (o.snabb != null ? `${who} var först` : o.phase === 'over' ? `${who} valde rutan` : 'Först på knappen svarar') : tvLage() ? `${who} svarar` : `${asker} läser upp för ${who}`}</p>
     ${o.ledtrad ? `<p class="jokerinfo">Joker: ${who} får hälften av bokstäverna</p>${ledtradHTML(o.ledtrad)}` : ''}`;
   let body, fot = '', mer = '';
   if (o.narm) return narmHTML(o);
@@ -2932,7 +2912,7 @@ function modalHTML(){
     const svaret = svarHTML(q, a, id) + (visas ? fotoHTML(visas) : '');
     const barahar = tvLage() ? `<div class="barahar"><p class="who">${o.tvsvar ? 'Visas på tv:n' : 'Syns bara här'}</p>${svaret}</div>` : '';
     if (o.phase === 'q' && snabbt()) {
-      const kvar = S.names.map((n, i) => i).filter(i => !arSparrad(o, i)).sort((a, b) => harFortur(o, b) - harFortur(o, a));      /* de som släpps in efter barnen läggs sist, så att namnen inte flyttar sig under fingret */
+      const kvar = S.names.map((n, i) => i).filter(i => !arSparrad(o, i));
       const sjalv = domerSjalv(o) && !o.sett, ko = o.snabb != null && o.ko || [];
       body += o.tvsvar || o.snabb != null && o.egen ? '' : timerHTML();
       if (o.sett) body += barahar || svaret;
@@ -2941,7 +2921,7 @@ function modalHTML(){
       if (sjalv) body += `<div><button class="plain" data-act="reveal">${armBtn('reveal', 'Visa svaret här i stället', 'Är svaret sagt högt? Tryck igen')}</button></div>`;
       else if (o.snabb != null) body += o.sett ? doma() : `<div class="row">${visa}</div>`;
       else {
-        const nat = natLage(), via = knappViaTv(), jag = via ? minSpelare() : null, oppen = !via && !(nat && kvar.every(natMed)) || UTANKNAPP || via && jag == null || via && o.barnfor != null && kvar.some(i => i !== jag && !tvHort.has(i));      /* små barn har sällan en egen telefon */
+        const nat = natLage(), via = knappViaTv(), jag = via ? minSpelare() : null, oppen = !via && !(nat && kvar.every(natMed)) || UTANKNAPP || via && jag == null || via && kvar.some(i => arBarn(i) && i !== jag && !tvHort.has(i));      /* små barn har sällan en egen telefon */
         /* Utan tv vet servern vilka som har en telefon, så här syns bara de andra. */
         const namn = kvar.filter(i => i !== jag && (!nat || UTANKNAPP || !natMed(i)));
         body += `<div class="row"><button class="pbtn alt${confirmArm === 'ingen' ? ' saker' : ''}" data-act="ingen">${armBtn('ingen', 'Ingen vet – visa svaret', 'Säker? Tryck igen')}</button>${o.sett ? '' : '<button class="pbtn alt" data-act="nyfraga">Redan fått – ny fråga</button>'}</div>`;
@@ -3589,11 +3569,11 @@ function tryck(el){
       if (S.open.barn) {
         const o = S.open, b = valjBarn(null, curRound().cats[o.c].t, o.barnfor);
         if (!b) { toast('Det finns inga fler barnfrågor. Skapa fler i Frågebanken.'); return; }
-        snap('Ny barnfråga i stället för: ' + o.barn.q);
+        snap((snabbt() ? 'Ny fråga' : 'Ny barnfråga') + ' i stället för: ' + o.barn.q);
         markeraSpelad(o.barn.id); S.barnAnv = (S.barnAnv || []).concat(o.barn.id);
         o.barn = b; o.phase = 'q'; o.sett = o.tvsvar = false; o.ledtrad = ''; nyTimer = true;
         if (snabbt()) { delete o.kvar; nollaTryck(o); }
-        toast('Ny barnfråga'); break;
+        toast(snabbt() ? 'Ny fråga' : 'Ny barnfråga'); break;
       }
       const o = S.open, kat = curRound().cats[o.c], gammal = kat.q[o.r];
       const f = ersattning(kat.t, o.r + 1, idnISpelet());

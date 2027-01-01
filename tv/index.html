@@ -200,7 +200,7 @@ body{height:100vh;overflow:hidden;color:var(--ink);font-family:var(--f-body);lin
 #ruta.byte .stallning .plats{animation:in .45s ease-out both;animation-delay:calc(var(--n) * .16s)}
 
 /* Snabbast på knappen */
-.stol.sparr{opacity:.55}.stol.vila{opacity:.35}.stol.sparr .lbl{color:var(--coral)}
+.stol.sparr{opacity:.55}.stol.sparr .lbl{color:var(--coral)}
 .anslut{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 25rem;gap:4rem;align-items:center}
 .anslut .qr{width:25rem;height:25rem}
 .anslut .panel{gap:1.6rem}.anslut .panel h1{font-size:4rem}.anslut .panel p{font-size:2.1rem}
@@ -291,7 +291,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.40.2';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.40.3';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -330,7 +330,7 @@ function vemHTML(q){
     return `${q.narm.typ === 'ar' ? linjeHTML(q.narm) : ''}<div class="tryckpa">${q.narm.typ === 'ar' ? 'Dra till rätt år på telefonen!' : 'Skriv ditt svar på telefonen!'}</div><div class="kon lugn"><span class="konlbl">${n ? `${n} av ${L.spelare.length} har svarat:` : 'Den som är närmast får poängen.'}</span>${q.narm.svarat.map(i => `<span class="i-kon">${esc(L.spelare[i].n)}</span>`).join('')}</div>`;
   }
   if (!L.snabb) return `<p class="vem"><b>${esc(q.svarar)}</b> svarar</p>`;
-  if (q.oppen) return `<div class="tryckpa">${q.far ? `${q.sparr.length ? 'Fel svar! ' : ''}Nu får ${esc(q.far)} trycka!` : q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
+  if (q.oppen) return `<div class="tryckpa">${q.sparr.length ? 'Fel svar! Vem kan i stället?' : 'Tryck om du kan!'}</div>`;
   /* De som har tryckt och väntar, stort så att det stressar den som svarar (Markus 2026-12-25). */
   const kon = (q.ko || []).map((i, n) => `<span class="i-kon"><b>${n + 2}</b>${esc(L.spelare[i].n)}</span>`).join('');
   return `<div class="forst">${figHTML(L.spelare[q.forst], 'glad')}<div>${q.egen ? `${esc(q.svarar)} kollar svaret` : q.sparr.length ? `Fel svar! Nu ${esc(q.svarar)}` : `${esc(q.svarar)} var först!`}</div></div>${kon ? `<div class="kon"><span class="konlbl">Redo att ta över:</span>${kon}</div>` : ''}`;
@@ -694,9 +694,9 @@ function skickaKnappar(){
   if (!app || !app.knappar) return;
   const q = L && L.snabb && L.vy === 'fraga' ? L.fraga : null, oppen = !!(q && (q.oppen || q.koa)), egen = !!(q && q.egen), narm = q && q.narm ? Object.assign({}, q.narm, q.narm.typ === 'karta' ? { karta:new URL('karta.js', location.href).href } : null) : null;
   const rutor = L && L.snabb && L.vy === 'plan' && L.rutor || null, nyckel = oppen || egen || narm ? L.nyckel : '';
-  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr.concat(!q.slappt && q.vila || []) : [], vila:q && q.vila || [], far:q && q.far || '', ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
+  const json = JSON.stringify(!L || !L.snabb ? null : { spelare:L.spelare.map(s => ({ n:s.n, farg:s.fig ? FIGFARGER[s.fig.c] : '' })), oppen, nyckel, forst:q && q.forst != null ? q.forst : null, sparr:q ? q.sparr : [], ko:q && q.ko || [], egen, svar:egen ? q.svar : null, fran:q && q.fran || 0, slut:L.vy === 'slut',
     start:L.vy === 'start', valjer:L.vy === 'plan' && !L.plan.klar ? L.spelare.findIndex(s => s.roll === 'svarar') : -1, rutor,
-    fraga:q && q.q ? { kat:(q.barn ? 'Barnfråga · ' : '') + q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL('bild/' + q.bild.fil, location.href).href : '' } : null });
+    fraga:q && q.q ? { kat:q.kat, poang:q.bild && !q.bild.skarp ? 0 : q.poang, dubbel:!!q.dubbel, q:q.q, narm, se:q.bild ? 'bild' : q.klipp ? 'klipp' : '', bild:q.bild && q.bild.skarp ? new URL('bild/' + q.bild.fil, location.href).href : '' } : null });
   if (json === knappSkickat) return;
   knappSkickat = json; app.knappar(nyckel, json);
 }
