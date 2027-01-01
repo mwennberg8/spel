@@ -269,6 +269,6 @@ const VILKETAR = [
   ['Djur', 3, 'Vilket år dog den sista kända dronten ungefär?', 1662, 'Den levde bara på ön Mauritius och kunde inte flyga.'],
   ['Ord & språk', 4, 'Vilket år grundade Gustav III Svenska Akademien?', 1786, 'Mottot är Snille och smak.'],
   ['Vardagsteknik', 4, 'Vilket år kom Sveriges första uttagsautomat?', 1967, 'Den stod i Uppsala.'],
-  ['Pokémon', 3, 'Vilket år släpptes de allra första Pokémonspelen i Japan?', 1996, 'De hette Röd och Grön och gjordes av ett tjugotal personer.'],
+  ['Pokémon', 3, 'Vilket år släpptes de allra första Pokémonspelen i Japan?', 1996, 'De hette Röd och Grön och hade tagit ungefär sex år att göra.'],
 ];
 if (typeof module !== 'undefined') module.exports = { NARMAST, VILKETAR };
