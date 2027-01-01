@@ -17,7 +17,7 @@ kor(async () => {
   await e(() => { S.spec = [{}, {}, {}]; S.dbl = [[], [], []]; S.klipprutor = [[], [], []]; S.turn = 2; render(); });
   await e(() => { window.act = d => { const b = document.createElement('button'); Object.assign(b.dataset, d); document.body.append(b); b.click(); b.remove(); }; });
   const t = (act, o) => e(([act, o]) => window.act(Object.assign({ act }, o)), [act, o || {}]), knapp = i => t('knapp', { s:String(i), tv:'1' });
-  const lage = () => e(() => { const o = S.open; return o && { snabb:o.snabb, ko:o.ko || [], sparr:o.sparr || [], barn:o.barn && o.barn.q, niva:o.barn && allaBarn().find(f => f.id === o.barn.id).niva, barnfor:o.barnfor, av:avdrag(o) }; });
+  const lage = () => e(() => { const o = S.open; return o && { snabb:o.snabb, ko:o.ko || [], sparr:o.sparr || [], barn:o.barn && o.barn.id, niva:o.barn && allaBarn().find(f => f.id === o.barn.id).niva, barnfor:o.barnfor, av:avdrag(o) }; });
   const oppna = async cell => { await e(() => { TVRES = null; render(); }); await tryck('#cell-' + cell); await h.vy('fraga'); await vanta(80); return lage(); };
   const stang = async () => { await t('ingen', { tv:'1' }); await tills(() => e(() => !S.open), 'stängs'); };
 

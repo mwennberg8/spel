@@ -425,6 +425,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/bild/spelare.js"></script>
 <script src="tv/bild/platser.js"></script>
 <script src="tv/bild/loggor.js"></script>
+<script src="tv/bild/flaggor.js"></script>
 <script src="narmast.js"></script>
 <script src="kartnal.js"></script>
 <script src="tv/karta.js"></script>
@@ -1006,6 +1007,14 @@ if (typeof PLATSER !== 'undefined') PLATSER.forEach(([nyckel, kat, q, a, niva, b
   INBYGGDA.push({ id, kat, niva, q, a, fakta });
   if (barn) BARNINB.push({ id, kat:barnKatFor(kat), tema:kat, niva:barn, q, a, fakta });
 });
+/* Flaggor (2.40.0). FLAGGID: bildfilen -> frågans id, för att en del flaggor också kommer som suddig bildfråga. */
+const FLAGGID = new Map();
+if (typeof FLAGGOR !== 'undefined') FLAGGOR.forEach(([nyckel, a, niva, barn, fakta]) => {
+  const id = 'b-' + hash('flagga ' + nyckel), fil = 'fl-' + nyckel + '.webp', q = 'Vilket lands flagga är det här?';
+  FRAGEFOTO.set(id, { fil, foto:'flag-icons', lic:'MIT', sida:'https://github.com/lipis/flag-icons' }); FLAGGID.set(fil, id);
+  INBYGGDA.push({ id, kat:'Flaggor', niva, q, a, fakta });
+  if (barn) BARNINB.push({ id, kat:barnKatFor('Flaggor'), tema:'Flaggor', niva:barn, q, a, fakta });
+});
 /* Svaret utan parentes och artikel, för att jämföra. */
 const svarNyckel = a => norm(String(a || '').replace(/\(.*?\)/g, '')).replace(/^(en|ett|the|cirka|ca) /, '');
 /* Loggor (2.35.0, Markus 2026-12-30). I LOGGOR syns loggan, en bit av den eller loggan utan namn från början,
@@ -1471,9 +1480,10 @@ let NASTA = {};      /* nästa bild per kategori, vald i förväg så att den hi
 /* Null när kategorin inte har någon bild kvar som inte nyss har visats. */
 function nastaBild(barn, kat){
   const k = (barn ? 'barn/' : '') + norm(kat), sett = settBild();
-  if (NASTA[k] && !sett.has(NASTA[k][0])) return NASTA[k];
+  const flagga = b => { const id = FLAGGID.get(b[0]); return !!id && (D.spelade.has(id) || !!S.game && idnISpelet().has(id)); };      /* landet har varit eller ligger i spelet som vanlig fråga */
+  if (NASTA[k] && !sett.has(NASTA[k][0]) && !flagga(NASTA[k])) return NASTA[k];
   const tagna = new Set(Object.entries(NASTA).filter(([n, b]) => n !== k && b).map(([, b]) => b[0]));      /* samma bild ligger inte och väntar i två kategorier */
-  const fria = katBilder(kat).filter(b => (!barn || b[3]) && !sett.has(b[0]));
+  const fria = katBilder(kat).filter(b => (!barn || b[3]) && !sett.has(b[0]) && !flagga(b));
   return NASTA[k] = shuffle(fria.filter(b => !tagna.has(b[0])))[0] || fria[0] || null;
 }
 function tagBild(barn, kat){
@@ -1482,7 +1492,7 @@ function tagBild(barn, kat){
   Bild.glom(bildUrl(fil));
   return { fil, a, foto, sida, lic:lic || '', id:'p-' + fil, q:BILDFRAGA[typ] };
 }
-function markeraBild(b){ lsSet('fk-bilder', (lsGet('fk-bilder', []) || []).filter(x => x !== b.fil).concat(b.fil)); minnsMedia(b.fil); }
+function markeraBild(b){ lsSet('fk-bilder', (lsGet('fk-bilder', []) || []).filter(x => x !== b.fil).concat(b.fil)); minnsMedia(b.fil); if (FLAGGID.has(b.fil)) markeraSpelad(FLAGGID.get(b.fil)); }
 const bildPoang = o => o.bild.poang || Bild.poang(val(o.r), T.left, QSECS);
 /* Bilden och poängen stannar när någon svarar. */
 function frysBild(o){ if (o && o.bild && !o.bild.poang) { o.bild.poang = bildPoang(o); o.bild.left = T.left; } }
