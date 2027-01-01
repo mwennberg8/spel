@@ -41,7 +41,7 @@ kor(async () => {
   console.log('Telefonerna i Snabbast på knappen');
   await spel('snabb'); await tryck('[data-act=start]'); await h.vy('plan'); const G = [];
   for (const n of ['Lisa', 'Olle']) { const s = await (await h.b.newContext({ viewport:{ width:360, height:640 }, isMobile:true, hasTouch:true })).newPage(); s.setDefaultTimeout(6000); await s.goto(`http://127.0.0.1:${PORT}/?k=KN4P`); await s.locator('#namn button', { hasText:n }).click(); G.push(s); }
-  await e(() => { S.scores = [100, 200, 300]; commit(); }); await tryck('[data-act=spelval]'); kolla(await tf.locator('#splalder').count() === 0, 'ingen ålder när alla får samma fråga');
+  await e(() => { S.scores = [100, 200, 300]; commit(); }); await tryck('[data-act=spelval]'); kolla(await tf.locator('#splalder').count() === 1, 'åldern går att välja även här');
   await bort(0); await lagg('Nils'); await tills(async () => (await Promise.all(G.map(s => s.evaluate(() => jag && jag.i)))).join() === '0,1', 'platserna på telefonerna', 9000);
   kolla((await G[0].innerText('#byt')).startsWith('Lisa') && (await G[1].innerText('#byt')).startsWith('Olle'), 'telefonerna följer med sin spelare när platserna ändras');
   const ny = await (await h.b.newContext({ viewport:{ width:360, height:640 } })).newPage(); await ny.goto(`http://127.0.0.1:${PORT}/?k=KN4P`); await ny.locator('#namn button', { hasText:'Nils' }).click(); kolla(await ny.evaluate(() => jag.i) === 2, 'den nya spelaren kan välja sitt namn på sin telefon');
