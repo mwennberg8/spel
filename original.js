@@ -73,7 +73,7 @@ const ORIGINALNAMN = {
   'Lejonkungen': 'The Lion King', 'Skönheten och odjuret': 'Beauty and the Beast', 'Djungelboken': 'The Jungle Book', 'Lady och Lufsen': 'Lady and the Tramp',
   'Madagaskar': ['Madagascar', /film|dreamworks/i], 'Olof': ['Olaf', /frost|snögubbe|film/i], 'Kristoffer': ['Kristoff', /frost|film/i], 'Slå dig fri': 'Let It Go',
   'Prinsessan och grodan': 'The Princess and the Frog', 'Pongo och de 101 dalmatinerna': 'One Hundred and One Dalmatians', 'Ringaren i Notre-Dame': 'Notre-Dame de Paris',
-  'Brandman Sam': 'Fireman Sam', 'Byggare Bob': 'Bob the Builder', 'Greta Gris': 'Peppa Pig', 'Svampbob Fyrkant': 'SpongeBob SquarePants', 'Svampbob': 'SpongeBob',
+  'Pyjamashjältarna': 'PJ Masks', 'Brandman Sam': 'Fireman Sam', 'Byggare Bob': 'Bob the Builder', 'Greta Gris': 'Peppa Pig', 'Svampbob Fyrkant': 'SpongeBob SquarePants', 'Svampbob': 'SpongeBob',
   'Patrik': ['Patrick Star', /svampbob/i], 'Bläckvard': 'Squidward', 'Herr Krabba': 'Mr. Krabs', 'Familjen Flinta': 'The Flintstones',
   'Simpsons': 'The Simpsons', 'Turtles': 'Teenage Mutant Ninja Turtles', 'Thomas och vännerna': 'Thomas & Friends',
 
@@ -135,7 +135,7 @@ const ORIGINALNAMN = {
   'Skriet från vildmarken': 'The Call of the Wild', 'Unga kvinnor': 'Little Women', 'Anne på Grönkulla': 'Anne of Green Gables', 'Det susar i säven': 'The Wind in the Willows',
   'Sagan om Pelle Kanin': 'The Tale of Peter Rabbit', 'Pelle Kanin': 'Peter Rabbit', 'Till vildingarnas land': 'Where the Wild Things Are',
   'Den oändliga historien': 'Die unendliche Geschichte', 'Momo eller kampen om tiden': 'Momo', 'Emil och detektiverna': 'Emil und die Detektive', 'Anne Franks dagbok': 'Het Achterhuis',
-  'Pinocchios äventyr': 'Le avventure di Pinocchio', 'Tusen och en natt': 'Alf layla wa-layla', 'Häxorna': ['The Witches', /dahl/i], 'Den fantastiska räven': 'Fantastic Mr Fox',
+  'Pinocchios äventyr': 'Le avventure di Pinocchio', 'Tusen och en natt': ['Alf layla wa-layla', /saga|sagor|bok|scheherazade|aladdin/i], 'Häxorna': ['The Witches', /dahl/i], 'Den fantastiska räven': 'Fantastic Mr Fox',
   'James och jättepersikan': 'James and the Giant Peach', 'Danny – bäst i världen': 'Danny, the Champion of the World', 'Percy Jackson och Olympens gudar': 'Percy Jackson & the Olympians',
   'Gruffalon': 'The Gruffalo', 'Stolthet & fördom': 'Pride & Prejudice', 'Förnuft och känsla': 'Sense and Sensibility', 'Fattar eld': ['Catching Fire', /hunger|katniss|collins/i],
   'Revolt': ['Mockingjay', /hunger|katniss|collins/i], 'Ringarnas herre': 'The Lord of the Rings', 'Odysséen': 'Odysseia', 'Iliaden': 'Ilias', 'Fursten': ['Il Principe', /machiavelli/i],
@@ -149,7 +149,7 @@ const ORIGINALNAMN = {
   '\'Allå, \'allå, \'emliga armén': '’Allo ’Allo!', 'Krutgubbar': 'Dad’s Army', 'Helt hysteriskt': 'Absolutely Fabulous', 'Skenet bedrar': 'Keeping Up Appearances',
   'Herrskap och tjänstefolk': 'Upstairs, Downstairs', 'Familjen Macahan': 'How the West Was Won', 'Lilla huset på prärien': 'Little House on the Prairie',
   'Huset på prärien': 'Little House on the Prairie', 'På heder och samvete': ['A Few Good Men', /film|cruise|nicholson/i, 'JAG', /serie/i], 'Pantertanter': 'The Golden Girls', 'Brottet': ['Forbrydelsen', /dansk|sarah lund|serie/i],
-  'Örnen': ['Ørnen', /dansk|serie/i], 'Livvakterna': ['Livvagterne', /dansk|serie/i], 'Arvingarna': ['Arvingerne', /dansk|serie/i], 'De fantastiska fyra': 'Fantastic Four',
+  'Örnen': ['Ørnen', /dansk|serie/i], 'Livvakterna': ['Livvagterne', /dansk|serie/i], 'Arvingarna': ['Arvingerne', /\bdansk|serie/i], 'De fantastiska fyra': 'Fantastic Four',
   'Fantastiska fyran': 'Fantastic Four', 'Räddningspatrullen': 'Rescue Rangers', 'Katten Gustaf': 'Garfield', 'Gustaf': ['Garfield', /katt|lasagne/i], 'Rosa Pantern': 'The Pink Panther',
   'Tom och Jerry': 'Tom and Jerry', 'Mupparna': 'The Muppets', 'Mupparnas julsaga': 'The Muppet Christmas Carol', 'Kermit': ['Kermit the Frog', /groda|mupp/i], 'Fraggel Rock': 'Fraggle Rock',
   'Fragglarna': 'Fraggle Rock', 'Kakmonstret': 'Cookie Monster', 'Sesam': ['Sesame Street', /serie|program|mupp/i],
@@ -169,21 +169,21 @@ const ORIGINALNAMN = {
   'Eiffeltornet': 'La tour Eiffel', 'Frihetsgudinnan': 'The Statue of Liberty', 'Vita huset': 'The White House', 'Triumfbågen': 'Arc de Triomphe', 'Louvren': 'Le Louvre', 'Colosseum': 'Colosseo',
   'Lutande tornet i Pisa': 'Torre di Pisa', 'Lutande tornet': 'Torre di Pisa', 'Kinesiska muren': 'Wanli Changcheng', 'Förbjudna staden': 'Zijincheng', 'Himmelska fridens torg': 'Tiananmen', 'Röda torget': 'Krasnaja plosjtjad',
   'Petersplatsen': 'Piazza San Pietro', 'Peterskyrkan': 'Basilica di San Pietro', 'Markusplatsen': 'Piazza San Marco', 'Suckarnas bro': 'Ponte dei Sospiri', 'Spanska trappan': 'Scalinata di Trinità dei Monti', 'Karlsbron': 'Karlův most',
-  'Berlinmuren': 'Berliner Mauer', 'Taffelberget': 'Table Mountain', 'Niagarafallen': 'Niagara Falls', 'Victoriafallen': 'Victoria Falls', 'Klippiga bergen': 'Rocky Mountains', 'Anderna': 'Los Andes', 'Påskön': 'Rapa Nui',
+  'Berlinmuren': 'Berliner Mauer', 'Taffelberget': 'Table Mountain', 'Niagarafallen': 'Niagara Falls', 'Victoriafallen': 'Victoria Falls', 'Klippiga bergen': 'Rocky Mountains', 'Anderna': 'Los Andes', 'Titicacasjön': 'Lago Titicaca', 'Påskön': 'Rapa Nui',
   'Vesuvius': 'Vesuvio', 'Kap Horn': 'Cabo de Hornos', 'Godahoppsudden': 'Cape of Good Hope', 'Themsen': 'Thames', 'Rhen': 'Rhein', 'Bodensjön': 'Bodensee', 'Gardasjön': 'Lago di Garda', 'Comosjön': 'Lago di Como', 'Genèvesjön': 'Lac Léman',
   'Kanarieöarna': 'Islas Canarias', 'Balearerna': 'Illes Balears', 'Azorerna': 'Açores', 'Kreta': 'Kriti', 'Rhodos': 'Rodos', 'Korfu': 'Kerkyra', 'Sicilien': 'Sicilia', 'Sardinien': 'Sardegna', 'Korsika': 'Corse',
   'Transsibiriska järnvägen': 'Transsibirskaja magistral', 'Eurotunneln': 'The Channel Tunnel',
 
   /* Städer */
-  'Venedig': 'Venezia', 'Rom': ['Roma', /stad|ital|colosseum|påve|romar|ligger|fontän/i], 'Neapel': 'Napoli', 'Genua': ['Genova', /stad|ital|möte/i], 'Turin': 'Torino', 'Florens': 'Firenze', 'Köpenhamn': 'København', 'Helsingör': 'Helsingør', 'Peking': 'Beijing',
+  'Venedig': 'Venezia', 'Rom': ['Roma', /stad|italien|colosseum|påve|romar|fontän/i], 'Neapel': 'Napoli', 'Genua': ['Genova', /stad|ital|möte/i], 'Turin': 'Torino', 'Florens': 'Firenze', 'Köpenhamn': 'København', 'Helsingör': 'Helsingør', 'Peking': 'Beijing',
   'Bryssel': 'Bruxelles', 'Lissabon': 'Lisboa', 'Prag': 'Praha', 'Bukarest': 'București', 'Belgrad': 'Beograd', 'Aten': 'Athina', 'Kapstaden': 'Cape Town', 'Kairo': 'al-Qahira', 'Havanna': 'La Habana', 'Mexico City': 'Ciudad de México',
 
   /* Historia, samhälle och rymd */
   'Christofer Columbus': 'Cristoforo Colombo', 'Columbus': ['Cristoforo Colombo', /amerika|sjöfar|upptäck/i], 'Djingis khan': 'Chinggis Khaan', 'Henrik VIII': 'Henry VIII', 'Ludvig XIV': 'Louis XIV', 'Ludvig XVI': 'Louis XVI', 'Solkungen': 'Le Roi Soleil',
-  'Edvard VIII': 'Edward VIII', 'Viktoria': ['Victoria', /brit|engelsk/i], 'Johannes Paulus II': 'Jan Paweł II', 'Franciskus': ['Francisco', /påve/i], 'Kalla kriget': 'The Cold War', 'Falklandskriget': 'The Falklands War', 'Järnridån': 'The Iron Curtain', 'Järnladyn': 'The Iron Lady',
+  'Edvard VIII': 'Edward VIII', 'Viktoria': ['Victoria', /brit|engelsk/i], 'Johannes Paulus II': 'Jan Paweł II', 'Franciskus': ['Francisco', /påve/i], 'Kalla kriget': 'The Cold War', 'Falklandskriget': 'The Falklands War', 'Manhattanprojektet': 'The Manhattan Project', 'Järnridån': 'The Iron Curtain', 'Järnladyn': 'The Iron Lady',
   'Franska revolutionen': 'La Révolution française', 'Westfaliska freden': 'Westfälischer Friede', 'Solidaritet': 'Solidarność', 'Gula västarna': 'Gilets jaunes', 'Panamadokumenten': 'Panama Papers', 'Millenniebuggen': 'The millennium bug',
   'Rosettastenen': 'The Rosetta Stone', 'Röda Korset': 'Croix-Rouge', 'Läkare utan gränser': 'Médecins sans frontières', 'Förenta nationerna': 'United Nations', 'Rädda Barnen': 'Save the Children', 'Frälsningsarmén': 'The Salvation Army',
-  'Världsnaturfonden': 'World Wide Fund for Nature', 'Moores lag': 'Moore’s law', 'Halleys komet': 'Halley’s Comet', 'Stora röda fläcken': 'The Great Red Spot',
+  'Världsnaturfonden': 'World Wide Fund for Nature', 'För dig-sidan': 'For You', 'Moores lag': 'Moore’s law', 'Halleys komet': 'Halley’s Comet', 'Stora röda fläcken': 'The Great Red Spot',
 
   /* Mat och spel */
   'Wienerschnitzel': 'Wiener Schnitzel', 'Hollandaisesås': 'Sauce hollandaise', 'Bearnaisesås': 'Sauce béarnaise', 'Monopol': ['Monopoly', /spel/i], 'Rubiks kub': 'Rubik-kocka', 'Den försvunna diamanten': 'Afrikan tähti',

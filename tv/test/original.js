@@ -9,6 +9,7 @@ kor(async () => {
   await lika('Vad heter tornet på bilden?', 'Eiffeltornet, Paris', 'Eiffeltornet, Paris (La tour Eiffel)');
   await lika('Vad heter Disneyfilmen om Elsa?', 'Frost', 'Frost (Frozen)'); await lika('Vad syns på gräset en kall morgon?', 'Frost', 'Frost');
   await lika('Vem studsar i Nalle Puh?', 'Tiger', 'Tiger (Tigger)'); await lika('Vilket kattdjur är störst?', 'Tiger', 'Tiger');
+  await lika('Vilken låt vann Melodifestivalen?', 'Tusen och en natt', 'Tusen och en natt'); await lika('Vilken sprit görs av sockerrör?', 'Rom', 'Rom'); await lika('Vilka hjältar har pyjamas?', 'Pyjamashjältarna', 'Pyjamashjältarna (PJ Masks)');
   await lika('Vad heter Donald Duck på svenska?', 'Kalle Anka', 'Kalle Anka'); await lika('Vilket land?', 'Japan', 'Japan');
   await lika('Vilken högtid?', 'De dödas dag (Día de los Muertos)', 'De dödas dag (Día de los Muertos)');
   const t = await e(() => { const fel = []; let n = 0;
