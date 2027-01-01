@@ -121,6 +121,7 @@ const spara = () => { try { jag ? localStorage.setItem('fk-knapp-nat', JSON.stri
    plats, och när spelet ger mig ordet (las) antalet siffror minus ett och siffrorna i åttabas.
    Nyckeln byts efter varje tryck, så varje nyckel får ett tryck. Se narmTryck() i spelets index.html. */
 let gissning = null;      /* { fran, v } */
+let varde = false;        /* servern kan föra vidare hela gissningen i ett tryck */
 let narmNyckel = '', narmNar = 0;
 const narmNu = () => jag && lage && !lage.res && lage.fraga && lage.fraga.narm || null;
 const narmTal = v => (n => n.typ === 'karta' ? 'Nålen är på väg' : n.enhet ? v.toLocaleString('sv-SE') + ' ' + n.enhet : String(v))(narmNu());
@@ -134,12 +135,16 @@ function ritaNarm(){
   $('narmtext').textContent = framme ? 'Väntar på ' + (kvar.length > 1 ? kvar.slice(0, -1).join(', ') + ' och ' + kvar[kvar.length - 1] : kvar[0] || 'resultatet') + '.' : gissning ? 'Skickar …' : n.slut ? 'Tiden är ute.' : n.typ === 'karta' ? 'När tiden är ute skickas nålen där den står.' : 'Närmast får poängen. Ingen annan ser ditt svar.';
   narmSkicka();
 }
+/* Gissningen skickas i steg, se narmTryck() i spelets index.html. Kan servern ta emot hela talet går det i ett enda. */
+const FYROR = [...Array(256).keys()].filter(m => [0,1,2,3,4,5,6,7].filter(b => m >> b & 1).length === 4);
 async function narmSkicka(){
-  const n = kontakt === 'ok' ? narmNu() : null; if (!n || !gissning || n.svarat.includes(jag.i) || n.las && n.las.i !== jag.i) return;
+  const n = kontakt === 'ok' ? narmNu() : null; if (!n || !gissning || n.svarat.includes(jag.i) || !varde && n.las && n.las.i !== jag.i) return;
   if (narmNyckel === lage.nyckel && Date.now() - narmNar < 1200) return;
   narmNyckel = lage.nyckel; narmNar = Date.now();
-  const o = gissning.v.toString(8), s = n.las ? [o.length - 1, ...o].map(Number)[n.las.n] : jag.i;
-  if (s != null) try { await Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${s}&nyckel=${encodeURIComponent(lage.nyckel)}&t=${klocka.nu()}`, { method:'POST' }, 4000); } catch(e) {}
+  const tryck = (s, nyckel, v = '') => Nat.hamta(`${BAS}/knapp/tryck?rum=${RUM}&s=${s}&nyckel=${encodeURIComponent(nyckel)}&t=${klocka.nu()}${v}`, { method:'POST' }, 4000).catch(() => {});
+  if (varde) { tryck(jag.i, lage.fran, '&v=' + gissning.v); return; }
+  if (!n.las) { tryck(jag.i, lage.nyckel); return; }
+  const m = FYROR[Math.floor(gissning.v / 70 ** n.las.n) % 70]; for (let b = 0; b < 8; b++) if (m >> b & 1) tryck(b, lage.nyckel);
 }
 /* Vilket år: tidslinjen sitter där talet annars skrivs. Året räknas först när man har rört linjen. */
 let ar = null;      /* { fran, v } */
@@ -396,7 +401,7 @@ async function lyssna(){
       if (mitt !== varv) return;
       miss = 0;
       const ny = j.n !== nr || kontakt !== 'ok' || !j.lage !== !lage;
-      nr = j.n; kontakt = 'ok';
+      nr = j.n; kontakt = 'ok'; varde = !!j.varde;
       if (ny) {
         lage = j.lage; if (lage) lage.spelare = lage.spelare.filter(s => s.n);      /* utfyllnad under Närmast vinner och när någon väljer ruta */
         hittaMig();

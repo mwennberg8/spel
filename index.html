@@ -895,7 +895,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.38.2';
+const APP_VERSION = '2.39.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1340,28 +1340,40 @@ function narmLas(t){ const s = String(t || '').replace(/\D/g, ''); return s && s
 const narmBort = (n, v) => n.typ === 'karta' ? Karta.km(Karta.pos(v), { lat:n.plats[0], lon:n.plats[1] }) : Math.abs(v - n.a);
 const narmVisa = (n, v) => n.typ === 'karta' ? Karta.kmText(narmBort(n, v)) : narmTal(v, n.enhet);
 const foreSpelare = i => (i + S.names.length - 1) % S.names.length;
-/* Servrarna (tv-appen och minidatorn) kan bara föra vidare en plats 0–7 och lägets nyckel. En
-   gissning skickas därför i flera tryck, en telefon i taget: först trycker telefonen på sin egen
-   plats och får ordet (NARMLAS), sedan kommer antalet siffror minus ett och siffrorna i åttabas.
-   Nyckeln byts efter varje tryck. Tystnar telefonen går ordet vidare efter några sekunder. */
-let NARMLAS = null, NARMNR = 0, narmVakt = 0, narmSist = 0, NARMANDRA = false;
-function narmSteg(las){
-  NARMLAS = las; NARMNR++; narmSist = Date.now(); clearTimeout(narmVakt);
-  if (las) narmVakt = setTimeout(() => { if (NARMLAS === las) narmSteg(null); }, 5000);
-  tvSkicka(); natSkicka();
+/* En gissning på väg hit. Minidatorns server från 1.2.0 för vidare hela talet i ett tryck (t.v), och då kan alla skicka
+   samtidigt. Tv-appen och en äldre minidator kan bara föra vidare en plats 0–7 och lägets nyckel. Där skickar en telefon i
+   taget: den trycker på sin egen plats och får ordet (NARMLAS). Sedan trycker den på fyra av de åtta platserna i samma läge,
+   i fyra omgångar. Fyra av åtta går att välja på 70 sätt (FYROR), så det blir talet i bas 70, och omgången är komplett när
+   fyra tryck har kommit. Nyckeln byts efter varje omgång. Tystnar telefonen går ordet vidare. */
+const FYROR = [...Array(256).keys()].filter(m => [0,1,2,3,4,5,6,7].filter(b => m >> b & 1).length === 4);
+let NARMLAS = null, NARMNR = 0, narmVakt = 0, narmSist = 0, NARMANDRA = false, natVarde = false;
+const tvHort = new Set();      /* platser som har tryckt från en egen telefon vid tv:n */
+function narmOrd(las){
+  NARMLAS = las && Object.assign({ nyckel:'', fick:new Set() }, las); NARMNR++; narmSist = Date.now(); clearTimeout(narmVakt); const min = NARMLAS;
+  if (min) narmVakt = setTimeout(() => { if (NARMLAS !== min) return; const n = S.open && S.open.narm; if (n && n.slut) (n.tyst = n.tyst || []).push(min.i); narmSteg(narmNasta()); }, min.tal.length || !min.bjuden ? 4000 : 1600);
 }
+function narmSteg(las){ narmOrd(las); tvSkicka(); natSkicka(); }
+/* När tiden är ute får telefonerna ordet i tur och ordning, utan att be om det. */
+const narmVantar = () => { const o = S.open, n = o && o.narm; return !n || !n.slut || o.ingen ? [] : S.names.map((x, i) => i).filter(i => !(i in n.svar) && !(n.tyst || []).includes(i) && (natLage() ? natMed(i) : tvHort.has(i) && !(knappViaTv() && i === minSpelare()))); };
+function narmNasta(){ const l = natLage() && natVarde ? [] : narmVantar(); return l.length ? { i:l[0], tal:[], bjuden:true } : null; }
 function narmTryck(t){
-  const o = S.open, i = t.s; if (o.phase !== 'q' || o.ingen || t.nyckel !== tvNyckel() || !(i >= 0 && i < 8)) return;
-  if (!NARMLAS) { if (i < S.names.length && !(i in o.narm.svar)) narmSteg({ i, tal:[] }); return; }
-  const tal = NARMLAS.tal.concat(i), vem = NARMLAS.i;
-  if (tal.length < tal[0] + 2) return narmSteg({ i:vem, tal });
-  narmSteg(null); narmSvar(vem, parseInt(tal.slice(1).join(''), 8));
+  const o = S.open, i = t.s; if (o.phase !== 'q' || o.ingen || !(i >= 0 && i < 8)) return;
+  if (t.v != null) { if (String(t.nyckel) === String(o.fran) && i < S.names.length) { narmSist = Date.now(); narmSvar(i, +t.v); } return; }
+  if (t.nyckel !== tvNyckel()) return;
+  if (!NARMLAS) { if (i < S.names.length && !(i in o.narm.svar)) { tvHort.add(i); narmSteg({ i, tal:[] }); } return; }
+  const las = NARMLAS; if (las.nyckel !== t.nyckel) { las.nyckel = t.nyckel; las.fick = new Set(); }
+  las.fick.add(i); if (las.fick.size < 4) return;
+  const tal = las.tal.concat(FYROR.indexOf([...las.fick].reduce((m, b) => m | 1 << b, 0)));
+  if (tal.length < 4) return narmSteg({ i:las.i, tal });
+  /* Nästa får ordet i samma utskick som svaret. */
+  narmOrd(null); if (!narmSvar(las.i, tal.reduceRight((a, x) => a * 70 + x, 0))) narmSteg(narmNasta());
 }
 function narmSvar(i, v){
-  const o = S.open; if (!o || !o.narm || o.ingen || o.phase !== 'q' || i in o.narm.svar || !(o.narm.typ === 'karta' ? Karta.giltig(v) : v >= 0 && v <= 9999999)) return;
+  const o = S.open; if (!o || !o.narm || o.ingen || o.phase !== 'q' || i in o.narm.svar || !(o.narm.typ === 'karta' ? Karta.giltig(v) : v >= 0 && v <= 9999999)) return false;
   o.narm.svar[i] = v; o.narm.ord.push(i); ljud('tick');
-  if (o.narm.ord.length >= S.names.length) return narmKlar();
-  commit();
+  if (o.narm.ord.length >= S.names.length) { narmKlar(); return true; }
+  if (!NARMLAS) { const n = narmNasta(); if (n) narmOrd(n); }
+  commit(); return true;
 }
 function narmKlar(){
   const o = S.open, n = o.narm, pts = poangI(o), fore = S.scores.slice();
@@ -1384,9 +1396,15 @@ function narmTidSlut(){
   const o = S.open; if (!o || !o.narm || o.narm.typ !== 'karta' || o.ingen || o.phase !== 'q' || o.narm.slut) return;
   const k = KARTVAL, min = k && (k.w.rord || knappViaTv() && k.i === minSpelare() || !NARMANDRA && !document.querySelector('#modal .kartvem'));
   o.narm.slut = true; narmSist = Date.now(); const start = narmSist;
-  if (min && k.id === o.narm.id && k.w.v != null && !(k.i in o.narm.svar)) narmSvar(k.i, k.w.v); else commit();
-  const koll = () => { if (S.open !== o || o.ingen || o.phase !== 'q') return; const nu = Date.now(); if (nu - start < 40000 && (NARMLAS || nu - narmSist < (natLage() ? 4000 : 2500))) { setTimeout(koll, 300); return; } narmKlar(); };
-  setTimeout(koll, 300);
+  if (!(min && k.id === o.narm.id && k.w.v != null && narmSvar(k.i, k.w.v))) { if (!NARMLAS) { const n = narmNasta(); if (n) narmOrd(n); } commit(); }
+  /* Klart när alla som har en telefon är inne. Är det oklart vilka som har en (tv) räcker det att det är tyst en stund, och
+     svarar en telefon inte alls väntar vi lite längre på den. */
+  const koll = () => {
+    if (S.open !== o || o.ingen || o.phase !== 'q') return;
+    const nu = Date.now(), tyst = nu - narmSist, kvar = narmVantar().length;
+    if (nu - start < 40000 && (NARMLAS || tyst < (kvar ? 3000 : natLage() ? 0 : 2000))) { setTimeout(koll, 100); return; } narmKlar();
+  };
+  setTimeout(koll, 100);
 }
 /* Kartan där någon sätter sin nål här i spelet. Den flyttas med när rutan ritas om, så att zoomen och nålen är kvar. */
 let KARTVAL = null, KARTVEM = -1;      /* { id, i, w } */
@@ -2300,7 +2318,7 @@ async function natSlinga(mitt){
       natCtl = new AbortController();
       const r = await Nat.hamta(natUrl('fjarr', `&efter=${n}&med=${NAT.med.join('.')}`), { avbryt:natCtl.signal }, 26000);
       if (mitt !== natVarv) return;
-      miss = 0; n = r.n;
+      miss = 0; n = r.n; natVarde = !!r.varde;
       const nytt = NAT.st !== 'ok' || String(r.med) !== String(NAT.med);
       NAT.med = r.med; if (NAT.st !== 'ok') { NAT.st = 'ok'; NAT.fel = ''; tvVaken(); }
       if (nytt) render(true);
@@ -2426,6 +2444,7 @@ function knappTryck(t){
   const nu = o.snabb != null && o.egen && tid >= o.egen ? (t.s === 0 || t.s === 1 ? { act:'dres', v:String(t.s), egen:'1' } : null)
     : o.snabb != null && t.s === o.snabb ? (!o.egen && tid >= (o.sfran || 0) ? { act:'egensvar' } : null) : { act:'knapp', s:t.s };
   if (!nu) return;
+  if (!natLage()) tvHort.add(t.s);
   VIEW = null; BYTKAT = null; KATVAL = SPELVAL = null; tryck({ dataset:Object.assign({ tv:'1' }, nu) });
 }
 /* Ny fråga i rutan: ingen har tryckt än, och äldre tryck gäller inte. */

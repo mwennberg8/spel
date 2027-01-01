@@ -84,7 +84,7 @@ kor(async () => {
   await oppna('Kalmar slott'); await vanta(300); kolla(await tv.locator('#bildc').count() === 1 && /Var i Sverige är bilden tagen/.test(await h.tvText()), 'bilden visas på tv:n'); await h.ryms('bildfrågan'); await h.bild(tv, 'karta-6-bild'); await h.bild(G[0], 'karta-6-telefon', 1200); await h.bild(G[2], 'karta-6-liten');
   for (const s of G) kolla(await s.evaluate(() => { const k = document.getElementById('narmskicka'); return document.documentElement.scrollWidth <= innerWidth && k.getBoundingClientRect().bottom <= innerHeight + 1; }), 'med bild ryms kartan och knappen utan att rulla');
   await lagg(G[0], 57.7, 11.97); const orord = await nal(G[2]); await lagg(G[1], 56.16, 15.59); await skicka(G[1]); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 1), 'Sara');
-  await tf.evaluate(() => { T.left = .2; }); await tills(async () => /Tiden är ute/.test(await h.tvText()), 'tiden'); await h.vy('plan');
+  await tf.evaluate(() => { T.left = .2; }); const t0 = Date.now() + 200; await tills(async () => /Tiden är ute/.test(await h.tvText()), 'tiden'); await h.vy('plan'); console.log(`  två nålar till kom fram på ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const l = await tf.evaluate(() => TVRES.narm.map(x => [x.n, x.km, x.t])), av = n => l.find(x => x[0] === n) || []; kolla(l.length === 3 && l[0][0] === 'Sara' && av('Markus')[1] > 200 && av('Lisa')[2] === Karta.kod(orord.lat, orord.lon), 'när tiden är ute skickas nålen där den står, även från den som inte har rört kartan, och resultatet visas av sig själv'); await vanta(1300); await h.bild(tv, 'karta-7-sverige'); await h.ryms('Sverige');
 
   console.log('Den som saknar telefon');
