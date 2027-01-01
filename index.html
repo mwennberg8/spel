@@ -1406,7 +1406,6 @@ const narmTal = (v, enhet) => enhet ? v.toLocaleString('sv-SE') + ' ' + enhet : 
 function narmLas(t){ const s = String(t || '').replace(/\D/g, ''); return s && s.length <= 7 ? +s : null; }
 /* Hur långt ifrån en gissning är, och hur den skrivs i resultatet. */
 const narmBort = (n, v) => n.typ === 'karta' ? Karta.km(Karta.pos(v), { lat:n.plats[0], lon:n.plats[1] }) : Math.abs(v - n.a);
-const narmVisa = (n, v) => n.typ === 'karta' ? Karta.kmText(narmBort(n, v)) : narmTal(v, n.enhet);
 const foreSpelare = i => (i + S.names.length - 1) % S.names.length;
 /* En gissning på väg hit. Minidatorns server från 1.2.0 för vidare hela talet i ett tryck (t.v), och då kan alla skicka
    samtidigt. Tv-appen och en äldre minidator kan bara föra vidare en plats 0–7 och lägets nyckel. Där skickar en telefon i
@@ -1452,7 +1451,8 @@ function narmKlar(){
   const bort = i => narmBort(n, n.svar[i]), bast = Math.min(...n.ord.map(bort)), vann = n.ord.filter(i => bort(i) === bast);
   snap(`Närmast: ${radaUpp(vann.map(i => S.names[i]))}`);
   vann.forEach(i => { S.scores[i] += pts; S.rf[i][0]++; });
-  n.lista = n.ord.slice().sort((x, y) => bort(x) - bort(y)).map(i => Object.assign({ n:S.names[i], v:narmVisa(n, n.svar[i]), t:n.svar[i], vann:vann.includes(i), p:vann.includes(i) ? pts : 0 }, n.typ === 'karta' ? { i, km:Math.round(bort(i)) } : null));      /* p: poängen den spelaren fick */
+  const ordning = n.ord.slice().sort((x, y) => bort(x) - bort(y)), langt = n.typ === 'karta' ? Karta.kmTexter(ordning.map(bort)) : null;
+  n.lista = ordning.map((i, nr) => Object.assign({ n:S.names[i], v:langt ? langt[nr] : narmTal(n.svar[i], n.enhet), t:n.svar[i], vann:vann.includes(i), p:vann.includes(i) ? pts : 0 }, n.typ === 'karta' ? { i, km:Math.round(bort(i) * 100) / 100 } : null));      /* p: poängen den spelaren fick */
   n.vinnare = vann[0]; n.rubrik = `${bast >= (n.typ === 'karta' ? 10 : 1) ? 'Närmast' : 'Prick rätt'}: ${radaUpp(vann.map(i => S.names[i]))}! +${pts}${vann.length > 1 ? ' var' : ''}`;
   const rop = ropa(fore, vann[0], true);
   markeraOppen(o); ljud(rop.some(x => x.includes('ledningen')) ? 'ledning' : 'ratt'); ropUtanTv(rop);
@@ -1495,7 +1495,7 @@ function fastKarta(){
   if (!KARTVAL) { KARTVAL = { id:n.id, i, w:Karta.valj({ start:n.start, farg:Karta.FARG[i % 8], klar:knapp }) }; KARTVAL.w.slapp = () => setTimeout(() => render(true), 0); }
   p.append(KARTVAL.w.el); KARTVAL.w.rita(); knapp();
 }
-const kartRes = n => ({ plats:n.plats, namn:n.a, nalar:(n.lista || []).map(x => ({ n:x.n, v:x.t, i:x.i, km:x.km })) });
+const kartRes = n => ({ plats:n.plats, namn:n.a, nalar:(n.lista || []).map(x => ({ n:x.n, v:x.t, i:x.i, km:x.km, s:x.v })) });
 /* Sant medan någon skriver en gissning här. Då ritas kortet inte om, bara raden om vilka som svarat. */
 function narmSkriver(){
   const e = document.activeElement, o = S.open;

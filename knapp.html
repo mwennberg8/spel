@@ -229,7 +229,7 @@ function ritaKort(){
     ut.push(el('p', '', r.rubrik)); if (r.q) ut.push(el('p', 'fraga lang', r.q));
     if (bildUrl(r.bild) && !r.karta) ut.push(bildEl());
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
-    if (r.karta && lage.narmlista && lage.narmlista.length) { const d = el('div', 'kartres'), c = el('canvas'); d.append(c); ut.push(d); const x = { plats:r.karta.plats, namn:r.karta.namn, nalar:lage.narmlista.map(y => ({ n:y.n, v:y.t, i:y.i, km:y.km })) }; requestAnimationFrame(() => Karta.resultat(c, x)); }
+    if (r.karta && lage.narmlista && lage.narmlista.length) { const d = el('div', 'kartres'), c = el('canvas'); d.append(c); ut.push(d); const x = { plats:r.karta.plats, namn:r.karta.namn, nalar:lage.narmlista.map(y => ({ n:y.n, v:y.t, i:y.i, km:y.km, s:y.v })) }; requestAnimationFrame(() => Karta.resultat(c, x)); }
     if (lage.narmlista) { const l = el('ol', 'narmlista' + (lage.narmlista.length > 4 ? ' manga' : '')); lage.narmlista.forEach(x => { const li = el('li', x.vann ? 'vann' : ''); const s = el('span', '', x.n); if (x.p) s.append(' ', el('em', '', '+' + x.p)); li.append(s, el('b', '', x.v)); l.append(li); }); ut.push(l); }
     if (r.fakta) ut.push(el('p', 'fakta', r.fakta));
     if (r.foto && !r.karta) { const s = el('p', '', (/^(C|$)/.test(r.lic || '') ? 'Foto: ' : 'Bild: ') + r.foto + ', ' + (r.lic || 'CC BY 2.0')); s.style.fontSize = '13px'; ut.push(s); }

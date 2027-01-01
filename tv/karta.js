@@ -27,7 +27,12 @@ const Karta = (() => {
     return 12742 * Math.asin(Math.min(1, Math.sqrt(s)));
   }
   /* Nålen är inte exaktare än så här, och en karta på en telefon är det inte heller. */
-  const kmText = d => d < 10 ? 'under 10 km' : (Math.round(d / 10) * 10).toLocaleString('sv-SE') + ' km';
+  /* Avstånden som text, ett för varje spelare. Under 100 km med en decimal, annars avrundat till tiotal. Skulle två olika
+     avstånd se likadana ut visas de noggrannare, så att det syns vem som var närmast (2.46.0, Markus 2027-01-01). */
+  function kmTexter(l){
+    const visa = (d, s) => (Math.round(d * 10 ** s) / 10 ** s).toLocaleString('sv-SE', { minimumFractionDigits:Math.max(0, s), maximumFractionDigits:Math.max(0, s) }) + ' km';
+    return l.map(d => { let s = d < 99.95 ? 1 : -1; while (s < 2 && l.some(x => Math.abs(x - d) > 1e-6 && visa(x, s) === visa(d, s))) s++; return visa(d, s); });
+  }
 
   /* ----- Kartan ----- */
   let KARTA = null, laddar = null;
@@ -159,7 +164,7 @@ const Karta = (() => {
         tagna.push(k); g.fillStyle = bak; g.beginPath(); if (g.roundRect) g.roundRect(k[0], k[1], b, hh, st * .4); else g.rect(k[0], k[1], b, hh); g.fill(); g.fillStyle = fram; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, k[0] + st * .45, k[1] + hh * .53);
       };
       skylt(r.namn, rx - t * .7, ry - t * .7, rx + t * .7, ry + t * .7, '#132e29', '#f0c75e', t * 1.05, true);
-      p.slice().sort((a, b) => a.d.km - b.d.km).forEach(q => { const x = X(q.x), y = Y(q.y); skylt(`${q.d.n.length > 12 ? q.d.n.slice(0, 11) + '…' : q.d.n} ${kmText(q.d.km)}`, x - t * .8, y - t * 2.4, x + t * .8, y, FARG[q.d.i % 8], '#fff', t * .82); });
+      p.slice().sort((a, b) => a.d.km - b.d.km).forEach(q => { const x = X(q.x), y = Y(q.y); skylt(`${q.d.n.length > 12 ? q.d.n.slice(0, 11) + '…' : q.d.n} ${q.d.s || kmTexter([q.d.km])[0]}`, x - t * .8, y - t * 2.4, x + t * .8, y, FARG[q.d.i % 8], '#fff', t * .82); });
     };
     m(); if (!KARTA) narKlar(m);
   }
@@ -167,5 +172,5 @@ const Karta = (() => {
     if (sistBild && sistBild.nyckel === nyckel) { const { d } = yta(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sistBild.c, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); return; }
     ritaKarta(c, v); if (!KARTA) return; const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); sistBild = { nyckel, c:k };
   }
-  return { kod, pos, giltig, km, kmText, data, ladda, valj, tom, resultat, FARG };
+  return { kod, pos, giltig, km, kmTexter, data, ladda, valj, tom, resultat, FARG };
 })();

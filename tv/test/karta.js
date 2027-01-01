@@ -94,6 +94,12 @@ kor(async () => {
   await tf.evaluate(() => { const o = S.open; S.open = JSON.parse(JSON.stringify(o)); commit(); }); await lagg(G[2], 51.2, -1.8); await skicka(G[2]); await h.vy('plan'); kolla(await tf.evaluate(() => TVRES.narm.length === 3 && TVRES.narm[0].n === 'Lisa'), 'och visar resultatet när barnet har skickat, även om spelet har laddats om');
   await oppna('Machu Picchu'); await tf.evaluate(() => { T.left = .2; }); await tills(() => tf.evaluate(() => S.open.narm.ord.length === 2), 'de vuxnas nålar'); await h.tryck('[data-act=narmklar]'); await vanta(450); await h.tryck('[data-act=narmklar]'); await h.vy('plan'); kolla(await tf.evaluate(() => TVRES.narm.length === 2), 'Visa resultatet går att trycka på utan att vänta'); await tf.evaluate(() => { S.barn = [0, 0, 0]; commit(); });
 
+  console.log('Avstånden');
+  const txt = l => tf.evaluate(l => Karta.kmTexter(l).map(t => t.replace(/\s/g, ' ')).join(', '), l);
+  for (const [l, v] of [[[3.14, 12, 46.66, 412, 5234], '3,1 km, 12,0 km, 46,7 km, 410 km, 5 230 km'], [[412, 408.3, 900], '412 km, 408 km, 900 km'], [[412.2, 411.9], '412,2 km, 411,9 km'], [[7.42, 7.44], '7,42 km, 7,44 km'], [[250, 250], '250 km, 250 km']]) { const r = await txt(l); kolla(r === v, 'avstånden ' + r); }
+  await oppna('Pompeji'); await tf.evaluate(() => { narmSvar(0, Karta.kod(48.0, 11)); narmSvar(1, Karta.kod(48.05, 11)); narmSvar(2, Karta.kod(60, 20)); }); await h.vy('plan'); await vanta(1500);
+  const par = await tf.evaluate(() => TVRES.narm.map(x => [x.v, x.vann])); kolla(par[0][0] !== par[1][0] && par[0][1] && !par[1][1], `den som vann har ett annat avstånd än tvåan: ${par[0][0]} mot ${par[1][0]}`); kolla((await h.tvText()).includes(par[0][0]), 'tv:n visar det också'); await h.bild(tv, 'karta-7b-nara'); await h.ryms('nära avstånd');
+
   console.log('Den som saknar telefon');
   await oppna('Pompeji'); await tf.evaluate(() => { KNAPPKOD = 'KN4P'; tvKnapp = true; NARMANDRA = false; render(); }); await h.tryck('[data-act=narmandra]'); await tf.locator('.kartvem button', { hasText:'Lisa' }).click();
   await dra(tf, '[data-kartval="2"] canvas', -40, 20); await tills(() => tf.locator('[data-act=kartsvar]').isEnabled(), 'nålen i spelet'); const mitt = await tf.evaluate(() => KARTVAL.w.v);
@@ -102,7 +108,7 @@ kor(async () => {
 
   console.log('Åtta spelare');
   const manga = async (plats, namn, p) => { await tf.evaluate(([plats, namn, p]) => { const r = TVRES; r.id = 'x' + Math.random(); r.karta = { plats, namn }; r.a = namn; const N = ['Alexandra-Maria', 'Bertil', 'Cecilia', 'David', 'Elisabeth', 'Fredrik', 'Gunilla', 'Henrik'];
-    r.narm = p.map(([a, b], i) => { const v = Karta.kod(a, b), km = Math.round(Karta.km(Karta.pos(v), { lat:plats[0], lon:plats[1] })); return { n:N[i], i, t:v, km, v:Karta.kmText(km), p:i === 1 ? 500 : 0, vann:i === 1 }; }).sort((a, b) => a.km - b.km); r.q = KARTFRAGOR.map(f => f.q).sort((a, b) => b.length - a.length)[0]; r.fakta = KARTFRAGOR.map(f => f.fakta).sort((a, b) => b.length - a.length)[0]; r.rop = ['Markus tar ledningen!', 'Tre rätt i rad!']; render(); }, [plats, namn, p]); await vanta(1500); };
+    r.narm = p.map(([a, b], i) => { const v = Karta.kod(a, b), km = Math.round(Karta.km(Karta.pos(v), { lat:plats[0], lon:plats[1] })); return { n:N[i], i, t:v, km, p:i === 1 ? 500 : 0, vann:i === 1 }; }).sort((a, b) => a.km - b.km); Karta.kmTexter(r.narm.map(x => x.km)).forEach((t, i) => { r.narm[i].v = t; }); r.q = KARTFRAGOR.map(f => f.q).sort((a, b) => b.length - a.length)[0]; r.fakta = KARTFRAGOR.map(f => f.fakta).sort((a, b) => b.length - a.length)[0]; r.rop = ['Markus tar ledningen!', 'Tre rätt i rad!']; render(); }, [plats, namn, p]); await vanta(1500); };
   await manga([48.86, 2.29], 'Eiffeltornet, Paris', [[48.5, 3], [50.8, 4.3], [51.5, -.1], [45.7, 4.8], [52.4, 4.9], [47, 8], [43.3, 5.4], [46.2, 6.1]]); await h.bild(tv, 'karta-9-manga'); await h.ryms('åtta nålar tätt ihop');
   await manga([-36.85, 174.76], 'Auckland, Nya Zeeland', [[-33.9, 151.2], [64, -150], [59.3, 18], [-15, -60], [35, 139], [40, -100], [-30, 25], [1.3, 103.8]]); await h.bild(tv, 'karta-10-varlden'); await h.ryms('åtta nålar runt hela världen');
 
