@@ -25,7 +25,7 @@ const path = require('path'), assert = require('assert');
   assert.ok((await text()).toLowerCase().includes('vinner med 50 poäng')); await hort('vinst');
   await p.evaluate(() => { S.screen = 'final-q'; S.t = Date.now(); localStorage.setItem('fragekampen-v3', JSON.stringify(S)); }); await p.reload();
   assert.equal(await p.evaluate(() => S.screen), 'end'); await p.evaluate(() => { window.spelat = []; Ljud.spela = n => spelat.push(n); });
-  await t('#ikoner [data-v=installningar]'); await t('[data-act=ljud]'); await p.evaluate(() => ljud('ratt')); await hort(); await t('[data-act=ljud]'); await hort('ratt'); await t('[data-act=view][data-v=""]');
+  await t('#ikoner [data-v=installningar]'); await t('#ins-ljud'); await t('[data-act=ljud]'); await p.evaluate(() => ljud('ratt')); await hort(); await t('[data-act=ljud]'); await hort('ratt'); await t('[data-act=view][data-v=""]');
   await t('#ikoner [data-v=tv]'); assert.ok((await text()).includes('mwennberg8.github.io/spel/tv.apk'));
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.waitForTimeout(5500);

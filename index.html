@@ -257,6 +257,12 @@ td.lag{color:var(--coral);font-weight:800}
 .tog2{min-width:64px}
 .tog2.on{background:var(--brass);color:var(--card-ink);border-color:var(--brass)}
 .instlista{display:flex;flex-direction:column;gap:10px}
+.insdelar{display:flex;flex-direction:column;gap:10px}.insdel{border:1px solid var(--line);border-radius:14px;overflow:hidden}.insdel h3{margin:0}
+.insdel h3 button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:var(--felt);border:0;border-radius:0;color:var(--ink);text-align:left;font-family:var(--f-body);font-size:18px;font-weight:800;letter-spacing:0;text-transform:none;cursor:pointer}
+.insdel h3 span{min-width:0}.insdel h3 small{display:block;font-size:14px;font-weight:500;color:var(--muted)}.insdel h3 button:focus-visible{outline-offset:-3px}
+.insdel h3 i{flex:none;width:10px;height:10px;margin:0 4px 4px 0;border-right:3px solid var(--brass);border-bottom:3px solid var(--brass);transform:rotate(45deg)}.insdel.oppen h3 i{transform:rotate(-135deg);margin:4px 4px 0 0}
+.insdel .instrad > div:first-child{flex-basis:150px}.instrad > .seg{flex:none;flex-direction:row;gap:0}.insdel .instlista{gap:0;border-top:1px solid var(--line)}.insdel .instrad{background:transparent;border:0;border-radius:0;padding:14px 16px}.insdel .instrad + .instrad{border-top:1px solid var(--line)}
+.instrad.nyckel{flex-direction:column;align-items:stretch}.instrad.nyckel > div,.instrad.nyckel > .field{flex:none}.instrad.nyckel > .row{flex-direction:row;gap:10px}
 .instrad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .instrad > div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
 .instrad span{color:var(--muted);font-size:14px}
@@ -900,7 +906,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.44.1';
+const APP_VERSION = '2.45.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -2369,7 +2375,7 @@ function natKoll(){
 function natStopp(){ natVarv++; if (natCtl) natCtl.abort(); NAT = { st:'av', fel:'', med:[] }; natSist = null; natIgen = false; }
 async function natUppgifter(){
   if (NATK && Nat.tolka(NATK.bas) && NATK.nyckel) return;
-  if (!credOk()) throw felMed('konf', 'Anslut Homey under Inställningar, så hittar spelet servern som kopplar ihop telefonerna.');
+  if (!credOk()) throw felMed('konf', 'Anslut Homey under Inställningar, Avancerat, så hittar spelet servern som kopplar ihop telefonerna.');
   let alla;
   try { alla = Object.values(await homey('GET', '/api/manager/logic/variable/', null, false) || {}); } catch(e) { throw felMed('homey', 'Homey svarar inte, så spelet hittar inte servern som kopplar ihop telefonerna.'); }
   const v = n => { const x = alla.find(y => y && y.name === n); return String(x && x.value || '').trim(); }, bas = Nat.tolka(v('farg_utskrift_url')), nyckel = v('farg_utskrift_nyckel');
@@ -3054,7 +3060,7 @@ function bankHTML(){
           <small>${(() => { const l = lagaKategorier(); return l.length ? 'Just nu: ' + l.slice(0, 6).map(k => `${esc(k.t)} (${ospelade(k)})`).join(', ') + (l.length > 6 ? ' …' : '') : 'Alla kategorier har minst 10 ospelade just nu.'; })()}</small></label>
         <div class="row"><button class="cta" data-act="gen" ${GEN.kor?'disabled':''}>${GEN.kor?'Skapar…':'Skapa frågor'}</button></div>
         ${GEN.text ? `<p class="note ${GEN.fel?'warn':GEN.ok?'good':''}" role="status">${esc(GEN.text)}</p>` : ''}
-        <p class="note">Gemini skriver frågorna och en kort fakta till varje. Nyckeln hämtas från Logic-variabeln <b>gemini_api_key</b> i Homey${harEgenNyckel ? ', med din egen nyckel som reserv' : ''}. Egen nyckel ställs in under ⚙ Inställningar. En ny kategori behöver minst 5 frågor för att hamna på spelplanen.</p>
+        <p class="note">Gemini skriver frågorna och en kort fakta till varje. Nyckeln hämtas från Logic-variabeln <b>gemini_api_key</b> i Homey${harEgenNyckel ? ', med din egen nyckel som reserv' : ''}. Egen nyckel ställs in under ⚙ Inställningar, Avancerat. En ny kategori behöver minst 5 frågor för att hamna på spelplanen.</p>
       </div>
       <div class="panel" style="padding:16px;gap:12px">
         <h3>Kategorier</h3>
@@ -3096,45 +3102,51 @@ function julTema(){
     return `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${st.toFixed(0)}px;animation-duration:${tid.toFixed(1)}s;animation-delay:-${(Math.random() * tid).toFixed(1)}s;--dx:${(Math.random() * 60 - 30).toFixed(0)}px">❄</i>`;
   }).join('') : '';
 }
+/* Inställningarna ligger i avsnitt som fälls ut (2.45.0, Markus 2027-01-01). Alla är stängda från början, och raden
+   säger vad som gäller nu. INSOPPNA är de som är öppna, tills sidan laddas om. */
+const INSOPPNA = new Set();
+const insVaxel = (k, t, om, pa = regler()[k], act = 'regel', extra = '') => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>${extra}
+        <button class="ghost tog2${pa ? ' on' : ''}" data-act="${act}" data-k="${k}" aria-pressed="${!!pa}" aria-label="${t}">${pa ? 'På' : 'Av'}</button></div>`;
+const insKnapp = (t, om, knapp) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>${knapp}</div>`;
+function insDel(id, namn, lage, rader){
+  const pa = INSOPPNA.has(id);
+  return `<section class="insdel${pa ? ' oppen' : ''}"><h3><button data-act="insdel" data-k="${id}" id="ins-${id}" aria-expanded="${pa}"><span>${namn}<small>${lage}</small></span><i aria-hidden="true"></i></button></h3>${pa ? `<div class="instlista">${rader()}</div>` : ''}</section>`;
+}
 function installningarHTML(){
-  const egen = lsGet('fk-gemini', '');
-  const kanJustera = S.screen === 'board';
+  const egen = lsGet('fk-gemini', ''), r = regler(), kanJustera = S.screen === 'board';
+  const typer = ['bild', 'klipp', 'narmast', 'vilketar', 'karta', 'over'], antal = typer.filter(k => r[k]).length;
+  const bara = 'Bara i Snabbast på knappen.';
   return `<section class="panel"><h2>Inställningar</h2>
-    <div class="instlista">
-      <div class="instrad"><div><b>Frågebanken</b><span>${ospeladeTotalt()} av ${pool().length} frågor är ospelade. Skapa nya frågor och ta bort kategorier.</span></div>
-        <button class="ghost" data-act="view" data-v="bank">Öppna</button></div>
-      <div class="instrad"><div><b>Justera poäng</b><span>${kanJustera ? 'Visar plus och minus vid varje spelare.' : 'Går när ett spel är igång på spelplanen.'}</span></div>
-        <button class="ghost" data-act="adjust" ${kanJustera ? '' : 'disabled'}>${S.adjust ? 'Klar med poängen' : 'Justera poäng'}</button></div>
-      <div class="instrad"><div><b>Statistik</b><span>Spel, vinster, snittpoäng och träffsäkerhet per spelare.</span></div>
-        <button class="ghost" data-act="view" data-v="stats">Visa statistik</button></div>
-      <div class="instrad"><div><b>Stöld</b><span>Svarar någon fel får nästa runt bordet försöka för halva poängen. Kräver minst tre spelare och är av när något barn är med.</span></div>
-        <button class="ghost tog2${regler().stold ? ' on' : ''}" data-act="regel" data-k="stold" aria-pressed="${regler().stold}">${regler().stold ? 'På' : 'Av'}</button></div>
-      <div class="instrad"><div><b>Joker</b><span>Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.</span></div>
-        <button class="ghost tog2${regler().joker ? ' on' : ''}" data-act="regel" data-k="joker" aria-pressed="${regler().joker}">${regler().joker ? 'På' : 'Av'}</button></div>
-      ${[['figurer','Egna figurer','Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.'],
-        ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
-        ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
-        ['klipp','Ljudfrågor',`Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`],
-        ['bild','Bildfrågor','Bara i Snabbast på knappen. Tre rutor i varje omgång, fem när barn är med, visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
-        ['narmast','Närmast vinner','Bara i Snabbast på knappen. Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.'],
-        ['vilketar','Vilket år','Bara i Snabbast på knappen. Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.'],
-        ['karta','Kartnålen','Bara i Snabbast på knappen. Två rutor per omgång: alla sätter en nål på världskartan, och närmast får poängen.'],
-        ['minus','Minuspoäng','Bara i Snabbast på knappen. Fel svar, eller att inte hinna svara, kostar halva frågans poäng.']].map(([k, t, om]) => `<div class="instrad"><div><b>${t}</b><span>${om}</span></div>
-        <button class="ghost tog2${regler()[k] ? ' on' : ''}" data-act="regel" data-k="${k}" aria-pressed="${regler()[k]}" aria-label="${t}">${regler()[k] ? 'På' : 'Av'}</button></div>`).join('')}
-      <div class="instrad"><div><b>Lås knapparna först</b><span>Bara i Snabbast på knappen och när minst ett barn är med. Ingen kan trycka de första sekunderna av en fråga, så att alla hinner lösa den.</span></div>
-        ${regler().las ? `<div class="seg text lasval" role="group" aria-label="Sekunder som knapparna är låsta"><button data-act="lassek" data-v="-1" aria-label="En sekund kortare" ${lasSek() <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${lasSek()} s</b><button data-act="lassek" data-v="1" aria-label="En sekund längre" ${lasSek() >= MAXLAS ? 'disabled' : ''}>+</button></div>` : ''}
-        <button class="ghost tog2${regler().las ? ' on' : ''}" data-act="regel" data-k="las" aria-pressed="${regler().las}" aria-label="Lås knapparna först">${regler().las ? 'På' : 'Av'}</button></div>
-      <div class="instrad"><div><b>Ljud</b><span>Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.</span></div>
-        <button class="ghost tog2${ljudPa() ? ' on' : ''}" data-act="ljud" aria-pressed="${ljudPa()}">${ljudPa() ? 'På' : 'Av'}</button></div>
-      <div class="instrad"><div><b>Jultema</b><span>Snö, ljusslinga och julfärger. Auto slår på det 20–25 december.${julAktiv() ? ' Visas nu.' : ''}</span></div>
-        <div class="seg" role="group" aria-label="Jultema">${[['auto','Auto'],['pa','På'],['av','Av']].map(([v,t]) => `<button class="${julVal()===v?'on':''}" data-act="jultema" data-v="${v}" aria-pressed="${julVal()===v}">${t}</button>`).join('')}</div></div>
-      <div class="instrad"><div><b>Homey</b><span>${esc(fotSpar())}</span></div>
-        <button class="ghost" data-act="view" data-v="homey">Anslutning</button></div>
+    <div class="insdelar">
+    ${insDel('fragor', 'Frågor och poäng', `${ospeladeTotalt()} ospelade frågor`, () =>
+      insKnapp('Frågebanken', `${ospeladeTotalt()} av ${pool().length} frågor är ospelade. Skapa nya frågor och ta bort kategorier.`, '<button class="ghost" data-act="view" data-v="bank">Öppna</button>')
+      + insKnapp('Statistik', 'Spel, vinster, snittpoäng och träffsäkerhet per spelare.', '<button class="ghost" data-act="view" data-v="stats">Visa statistik</button>')
+      + insKnapp('Justera poäng', kanJustera ? 'Visar plus och minus vid varje spelare.' : 'Går när ett spel är igång på spelplanen.', `<button class="ghost" data-act="adjust" ${kanJustera ? '' : 'disabled'}>${S.adjust ? 'Klar med poängen' : 'Justera poäng'}</button>`))}
+    ${insDel('typer', 'Frågetyper och rutor', antal === typer.length ? 'Alla på' : antal ? `${antal} av ${typer.length} på` : 'Alla av', () =>
+      insVaxel('bild', 'Bildfrågor', `${bara} Tre rutor i varje omgång, fem när barn är med, visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.`)
+      + insVaxel('klipp', 'Ljudfrågor', `Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`)
+      + insVaxel('narmast', 'Närmast vinner', `${bara} Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.`)
+      + insVaxel('vilketar', 'Vilket år', `${bara} Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.`)
+      + insVaxel('karta', 'Kartnålen', `${bara} Två rutor per omgång: alla sätter en nål på världskartan, och närmast får poängen.`)
+      + insVaxel('over', 'Överraskningsrutor', 'Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'))}
+    ${insDel('snabb', 'Snabbast på knappen', `${r.minus ? 'Minuspoäng på' : 'Inga minuspoäng'}, ${lasSek() ? `lås ${lasSek()} s med barn` : 'inget lås'}`, () =>
+      insVaxel('minus', 'Minuspoäng', 'Fel svar, eller att inte hinna svara, kostar halva frågans poäng.')
+      + insVaxel('las', 'Lås knapparna först', 'Gäller när minst ett barn är med. Ingen kan trycka de första sekunderna av en fråga, så att alla hinner lösa den.', r.las, 'regel',
+        r.las ? `<div class="seg text lasval" role="group" aria-label="Sekunder som knapparna är låsta"><button data-act="lassek" data-v="-1" aria-label="En sekund kortare" ${lasSek() <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${lasSek()} s</b><button data-act="lassek" data-v="1" aria-label="En sekund längre" ${lasSek() >= MAXLAS ? 'disabled' : ''}>+</button></div>` : ''))}
+    ${insDel('tur', 'Turas om', `Stöld ${r.stold ? 'på' : 'av'}, joker ${r.joker ? 'på' : 'av'}`, () =>
+      insVaxel('stold', 'Stöld', 'Svarar någon fel får nästa runt bordet försöka för halva poängen. Kräver minst tre spelare och är av när något barn är med.')
+      + insVaxel('joker', 'Joker', 'Varje spelare har en joker per spel: byt fråga eller få hälften av bokstäverna i svaret.'))}
+    ${insDel('ljud', 'Ljud och utseende', `Ljud ${ljudPa() ? 'på' : 'av'}${julAktiv() ? ', jultema visas' : ''}`, () =>
+      insVaxel('ljud', 'Ljud', 'Ljudeffekter för rätt, fel, dubbel, stöld, klockan och vinnaren. Hörs från tv:n när den är kopplad.', ljudPa(), 'ljud')
+      + insVaxel('drama', 'Mer drama om poängen', 'Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.')
+      + insVaxel('figurer', 'Egna figurer', 'Varje spelare får en figur. Välj figur och färg vid namnet innan spelet startar.')
+      + insKnapp('Jultema', `Snö, ljusslinga och julfärger. Auto slår på det 20–25 december.${julAktiv() ? ' Visas nu.' : ''}`, `<div class="seg" role="group" aria-label="Jultema">${[['auto','Auto'],['pa','På'],['av','Av']].map(([v,t]) => `<button class="${julVal()===v?'on':''}" data-act="jultema" data-v="${v}" aria-pressed="${julVal()===v}">${t}</button>`).join('')}</div>`))}
+    ${insDel('avancerat', 'Avancerat', { ok:'Ansluten till Homey', wait:'Homey svarar inte', err:'Homey-fel' }[HSTAT] || 'Homey är inte anslutet', () =>
+      insKnapp('Homey', esc(fotSpar()), '<button class="ghost" data-act="view" data-v="homey">Anslutning</button>')
+      + `<div class="instrad nyckel"><div><b>Gemini-nyckel</b><span>Används för att skapa frågor i Frågebanken. Nyckeln hämtas i första hand från Logic-variabeln <b>gemini_api_key</b> i Homey. En egen nyckel här används bara som reserv. ${egen ? '<b>En egen nyckel är sparad.</b>' : 'Ingen egen nyckel är sparad.'}</span></div>
+        <label class="field" for="gem-nyckel">Egen Gemini-nyckel<input id="gem-nyckel" type="password" autocomplete="off" spellcheck="false" placeholder="${egen ? 'sparad – skriv en ny för att byta' : 'AIza…'}"></label>
+        <div class="row"><button class="cta" data-act="sparanyckel">Spara nyckeln</button>${egen ? `<button class="ghost${confirmArm==='glomnyckel'?' warn':''}" data-act="glomnyckel">${armBtn('glomnyckel','Ta bort nyckeln')}</button>` : ''}</div></div>`)}
     </div>
-    <h3>Gemini-nyckel</h3>
-    <p class="note">Används för att skapa frågor i Frågebanken. Nyckeln hämtas i första hand från Logic-variabeln <b>gemini_api_key</b> i Homey. En egen nyckel här används bara som reserv. ${egen ? '<b>En egen nyckel är sparad.</b>' : 'Ingen egen nyckel är sparad.'}</p>
-    <label class="field" for="gem-nyckel">Egen Gemini-nyckel<input id="gem-nyckel" type="password" autocomplete="off" spellcheck="false" placeholder="${egen ? 'sparad – skriv en ny för att byta' : 'AIza…'}"></label>
-    <div class="row"><button class="cta" data-act="sparanyckel">Spara nyckeln</button>${egen ? `<button class="ghost${confirmArm==='glomnyckel'?' warn':''}" data-act="glomnyckel">${armBtn('glomnyckel','Ta bort nyckeln')}</button>` : ''}</div>
   </section>`;
 }
 
@@ -3162,7 +3174,7 @@ function homeyHTML(){
 }
 
 function toolsHTML(){
-  if (VIEW) return (VIEW === 'bank' || VIEW === 'stats' ? '<button class="ghost" data-act="view" data-v="installningar">← Inställningar</button><button class="ghost" data-act="view" data-v="">Till spelet</button>' : '<button class="ghost" data-act="view" data-v="">← Till spelet</button>');
+  if (VIEW) return (VIEW === 'bank' || VIEW === 'stats' || VIEW === 'homey' && INSOPPNA.has('avancerat') ? '<button class="ghost" data-act="view" data-v="installningar">← Inställningar</button><button class="ghost" data-act="view" data-v="">Till spelet</button>' : '<button class="ghost" data-act="view" data-v="">← Till spelet</button>');
   const b = [undoHTML()];
   if (S.screen === 'board') {
     if (S.adjust) b.push(`<button class="ghost warn hel" data-act="adjust">Klar med poängen</button>`);
@@ -3384,6 +3396,7 @@ function tryck(el){
     case 'knappqr': KNAPPQR = !KNAPPQR; render(); return;
     case 'jultema': lsSet('fk-jul', el.dataset.v); render(); return;
     case 'lassek': { const r = regler(); r.lassek = Math.max(1, Math.min(MAXLAS, lasSek() + (+el.dataset.v || 0))); lsSet('fk-regler', r); render(); return; }
+    case 'insdel': { const k = el.dataset.k; INSOPPNA.has(k) ? INSOPPNA.delete(k) : INSOPPNA.add(k); render(); const e = document.getElementById('ins-' + k); if (e) e.focus({ preventScroll:true }); return; }
     case 'regel': { const r = regler(); r[el.dataset.k] = !r[el.dataset.k]; lsSet('fk-regler', r); render(); return; }
     case 'sparanyckel': {
       const v = document.getElementById('gem-nyckel').value.trim();

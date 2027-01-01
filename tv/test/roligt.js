@@ -65,7 +65,7 @@ kor(async () => {
   await tf.evaluate(() => { S.round = 1; S.used[1] = S.used[0]; render(); }); await tryck('main [data-act=next]'); await vy('slut'); await vanta(900); await ryms('pallen med delad seger'); await tf.evaluate(() => { S.scores = [500, 1900, 200, 900]; render(); }); await bild(tv, 'rolig-12-pall', 1000); await bild(tf, 'rolig-12-telefon'); await ryms('pallen');
 
   console.log('Avstängt');
-  await tryck('[data-act=view][data-v=installningar]'); await bild(tf, 'rolig-13-installningar'); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'inställningarna ryms på 360 px');
+  await tryck('[data-act=view][data-v=installningar]'); for (const k of ['typer', 'ljud']) await tryck('#ins-' + k); await bild(tf, 'rolig-13-installningar'); kolla(await tf.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'inställningarna ryms på 360 px');
   for (const k of ['figurer', 'drama', 'over', 'bild']) await tryck(`[data-act=regel][data-k=${k}]`);
   await tryck('[data-act=view][data-v=""]'); await tills(async () => await tv.locator('.figur').count() === 0, 'att figurerna försvinner'); kolla(await tv.locator('.segrare > svg').count() === 1 && await tf.locator('.figur').count() === 0, 'utan figurer visas pokalen');
   await tryck('[data-act=again]'); await vy('plan'); await nollstall({ '0-0':'sno', '1-0':'bild' }, [100, 500, 0, 0]);
