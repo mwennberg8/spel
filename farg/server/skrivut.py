@@ -26,7 +26,7 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I letar inte i den egna mappen
 import knapprum
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 MAPP = os.path.dirname(os.path.abspath(__file__))
 NYCKEL_FIL = os.path.join(MAPP, 'nyckel')
 LOGG = os.path.join(MAPP, 'utskrifter.log')

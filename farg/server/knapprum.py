@@ -9,6 +9,8 @@ minnet och försvinner när tjänsten startas om; då skapar paddan om samma rum
   GET  /knapp/fjarr    ?rum&vard&efter&med   svarar när någon tryckt eller kopplat sig, senast efter 20 s
   GET  /knapp/lyssna   ?rum&s&efter          svarar när läget ändrats, senast efter 20 s
   POST /knapp/tryck    ?rum&s&nyckel&t       t = när man tryckte, i serverns tid (ms)
+                       ?rum&s&nyckel&v       v = en hel gissning i Närmast vinner, nyckel = frågans fran.
+                                             Svaren från fjarr och lyssna har varde:1 när det går.
   GET  /knapp/tid                            serverns klocka, så att telefonerna kan ställa sin
 
 Rättvisa: knapparna tänds samtidigt (oppnar) och trycket bär tiden då fingret nådde
@@ -27,6 +29,7 @@ LIVSLANGD = 6 * 3600
 HALL = 20.0          # så länge ligger ett anrop öppet
 OPPNA_MS = 300       # knapparna tänds så här långt efter att läget kom
 SAMLA = 0.25         # så länge väntar servern på fler tryck efter det första
+MAX_VARDE = 2 ** 25  # störst gissning som förs vidare
 MAX_SENT_MS = 1500   # så gammalt får ett tryck som mest räknas som
 
 RUM = re.compile(r'^[a-z0-9]{10}$')
@@ -132,6 +135,15 @@ def _tryck(r, q):
     s, nyckel, nu = _tal(q, 's'), (q.get('nyckel') or [''])[0], nu_ms()
     with r.cv:
         l = r.lage or {}
+        if 'v' in q:
+            # En gissning. Spelet avgör om den gäller, och det är ingen tävling om vem som är först.
+            v, f = _tal(q, 'v'), l.get('fraga')
+            if not (isinstance(f, dict) and f.get('narm')) or nyckel != str(l.get('fran')) or not 0 <= s < len(l.get('spelare') or []) or not 0 <= v < MAX_VARDE:
+                return 200, {'ok': False}
+            r.nr += 1
+            r.tryck = (r.tryck + [(r.nr, {'act': 'knapp', 's': s, 'nyckel': nyckel, 'v': v})])[-40:]
+            r.cv.notify_all()
+            return 200, {'ok': True}
         if not l.get('oppen') or nyckel != l.get('nyckel') or not 0 <= s < len(l.get('spelare') or []) or s in (l.get('sparr') or []):
             return 200, {'ok': False}
         if s not in r.har_tryckt:
@@ -156,7 +168,7 @@ def _fjarr(r, q):
             if nya or efter < 0 or kvar <= 0 or '.'.join(map(str, r.kopplade())) != med:
                 break
             r.cv.wait(max(0.01, min(kvar, 2.0, r.klart - time.time() if r.samlar else 2.0)))
-        return 200, {'n': r.nr, 'tryck': nya, 'med': r.kopplade()}
+        return 200, {'n': r.nr, 'tryck': nya, 'med': r.kopplade(), 'varde': 1}
 
 
 def _lyssna(r, q):
@@ -170,7 +182,7 @@ def _lyssna(r, q):
         while r.n == efter and time.time() < slut:
             r.cv.wait(slut - time.time())
         borta = time.time() - r.vard_sist > HALL + 10
-        return 200, {'n': r.n, 'lage': None if borta else r.lage, 'tid': nu_ms()}
+        return 200, {'n': r.n, 'lage': None if borta else r.lage, 'tid': nu_ms(), 'varde': 1}
 
 
 def _lamna(r, q):
