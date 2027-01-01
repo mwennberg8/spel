@@ -16,7 +16,7 @@ kor(async () => {
   kolla((await tf.innerText('#ikoner')).trim() === '' || !/tv|homey/i.test(await tf.innerText('#ikoner')), 'bara ikoner, ingen text');
   kolla(await tf.locator('#ikoner [data-v=tv].ok').count() === 1, 'tv-ikonen visar att tv:n är ansluten');
   await tryck('[data-act=skip]'); kolla((await matt()).rader === 1 && /Säker\?/.test(await tf.innerText('#tools')), 'frågan om man är säker får plats på raden'); await e(() => { confirmArm = null; render(); });
-  await tryck('#ikoner [data-v=installningar]'); await h.bild(tf, 'sidhuvud-2'); kolla(await tf.locator('#main [data-v=bank]').count() === 1 && await tf.locator('#tools [data-v=bank]').count() === 0, 'Frågebanken ligger i inställningarna');
+  await tryck('#ikoner [data-v=installningar]'); await tryck('#ins-fragor'); await h.bild(tf, 'sidhuvud-2'); kolla(await tf.locator('#main [data-v=bank]').count() === 1 && await tf.locator('#tools [data-v=bank]').count() === 0, 'Frågebanken ligger i inställningarna');
   await tryck('#main [data-v=bank]'); kolla(/Frågebanken/.test(await tf.innerText('main h2')), 'Frågebanken öppnas'); await h.bild(tf, 'sidhuvud-3');
   await tryck('#tools [data-v=installningar]'); kolla(/Inställningar/.test(await tf.innerText('main h2')), 'och går tillbaka till inställningarna');
   await tryck('#ikoner [data-v=installningar]'); kolla(await tf.locator('.board').count() === 1, 'ett tryck till på kugghjulet går till spelet');

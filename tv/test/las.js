@@ -8,7 +8,7 @@ kor(async () => {
   for (const [i, n] of ['Alva', 'Bo', 'Cissi'].entries()) await tf.fill('#p' + i, n);
 
   /* Inställningen. Testerna har den av från början (hjalp.js), i spelet är den på med 8 sekunder. */
-  await e(() => { REGELGRUND.las = true; VIEW = 'inst'; }); const vy = await e(() => [...document.querySelectorAll('[data-act=view]')].map(b => b.dataset.v)); await e(v => { VIEW = v; render(); }, vy.find(v => /inst/.test(v)) || 'inst');
+  await e(() => { REGELGRUND.las = true; INSOPPNA.add('snabb'); VIEW = 'installningar'; render(); });
   const rad = tf.locator('.instrad', { hasText:'Lås knapparna först' }); kolla(/8 s/.test(await rad.innerText()) && /På/.test(await rad.innerText()), 'på med 8 sekunder från början'); await rad.scrollIntoViewIfNeeded(); await h.bild(tf, 'las-1-installning');
   await rad.locator('[data-v="1"]').click(); await rad.locator('[data-v="1"]').click(); kolla(/10 s/.test(await rad.innerText()) && await e(() => lasSek()) === 10, 'plus ger 10');
   await e(() => { for (let i = 0; i < 30; i++) document.querySelector('[data-act=lassek][data-v="-1"]').click(); }); kolla(await e(() => lasSek()) === 1, 'aldrig under 1');

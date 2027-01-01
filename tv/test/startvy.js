@@ -30,7 +30,7 @@ kor(async () => {
   await tryck('[data-act=pny]'); kolla(await e(() => document.activeElement.id) === 'p3', 'en ny spelare kan skrivas in direkt'); await tryck('[data-act=pbort][data-p="3"]'); kolla(await tf.locator('.orow').count() === 3, 'och tas bort');
 
   console.log('Figurer och frågebanken');
-  await e(() => { const r = regler(); if (!r.figurer) { const b = document.createElement('button'); VIEW = 'installningar'; render(); document.querySelector('[data-act=regel][data-k=figurer]').click(); VIEW = null; render(); } });
+  await e(() => { const r = regler(); if (!r.figurer) { const b = document.createElement('button'); INSOPPNA.add('ljud'); VIEW = 'installningar'; render(); document.querySelector('[data-act=regel][data-k=figurer]').click(); VIEW = null; render(); } });
   await tills(() => tf.locator('.figbtn').count(), 'figurerna'); await tryck('.figbtn'); const f = await fel(); kolla(!f && await tf.locator('.figval').count() === 1, `figurvalet får plats${f ? ': ' + f : ''}`); await h.bild(tf, 'startvy-3');
   await e(() => { D.spelade = new Set(pool().slice(20).map(f => f.id)); render(); }); kolla(/Bara 20 frågor är ospelade/.test(await tf.innerText('.sattet')), 'säger till när frågorna inte räcker'); await e(() => { D.spelade = new Set(); render(); });
   await tryck('[data-act=start]'); await h.vy('plan'); kolla(await e(() => S.names.length === 3 && !ORDNA), 'spelet startar');
