@@ -3731,10 +3731,10 @@ const LIKA = [
   'b-14tooa2 e-ly8hj4',  // Adele
   'b-12wgova e-y3xzbw',  // Old Town Road
   'b-1iz5rcx e-1lslpj9 e-1ka9mj2',  // trepunktsbältet
-  'e-68s2ym e-8s0cgq e-1458mvt',  // sous vide
+  'b-1g57mnm e-68s2ym e-8s0cgq e-1458mvt',  // sous vide
   'b-zkq28k e-m87qz0 e-dva7b',  // Waldner
   'e-or1rek e-nl2ptz',  // Blekinge
-  'e-saqpcc e-1dvj5gl e-ukzon8 e-hdmfav e-osrfmj',  // Bluetooth
+  'b-11e02mq e-saqpcc e-1dvj5gl e-ukzon8 e-hdmfav e-osrfmj',  // Bluetooth
   'e-1jtg00h e-vrchs7 e-tfx7hk',  // mascara
   'b-5u70aa e-7c0gmu e-1vc4p6 e-iir6sa',  // SPF
   'b-7ff2c9 e-1yuqn4h e-ye06tm e-1300cja e-1ykeal6',  // retinol
@@ -3749,7 +3749,7 @@ const LIKA = [
   'e-u39sxt e-c0zgwm',  // Nadal
   'e-lul7kq e-1eacky0',  // Möregårdh
   'e-oxg9rx e-117u8fl',  // Messi
-  'b-vrmj6n e-1fov76o e-182fb22 e-oqyo2k e-sqqr2d',  // Tiktok
+  'b-vrmj6n e-1fov76o e-182fb22 e-oqyo2k e-sqqr2d b-1vz0457',  // Tiktok
   'e-dzpbjw e-1a9wwkp',  // hashtag
   'e-11hkias e-1w07uk7',  // Pinterest
   'b-12ax0qv e-v36yhu e-6xa6tc e-zxmt3l',  // Vine
@@ -3759,7 +3759,7 @@ const LIKA = [
   'e-171nejk e-dxet14',  // Slack
   'e-4at2qp e-45n9dg e-1wwlvba',  // Storytel
   'e-1fbiw5g e-1o2by0o',  // Duolingo
-  'e-qrhgu4 e-2slc4j',  // Discord
+  'b-18ubmbj e-qrhgu4 e-2slc4j',  // Discord
   'e-gq8k3y e-1rpignr',  // Tinder
   'e-1u4jv4j e-1qllapd',  // Telegram
   'e-e2dlrj e-1tyt6qg',  // Klarna
@@ -3782,10 +3782,10 @@ const LIKA = [
   'b-xy6t50 e-szx686 e-mam6j2',  // Tjänarinnans berättelse
   'e-jm5kj4 e-650iey',  // Lejonkungen
   'e-uylf2s e-1nl6lop',  // Bioshock, Rapture
-  'e-l3wz8l e-4x1fcc e-deu326',  // Valheim, Iron Gate
-  'b-mj6sp4 e-1k6plhv e-1erjlau',  // It Takes Two
-  'e-4vqh1s e-jilgdx e-15q4mn1',  // Los Santos
-  'e-1pubsp e-1jgn0qn',  // Kojima
+  'b-122d71j e-l3wz8l e-4x1fcc e-deu326',  // Valheim, Iron Gate
+  'b-mj6sp4 e-1k6plhv e-1erjlau b-gmbjn8',  // It Takes Two
+  'b-1q7en52 e-4vqh1s e-jilgdx e-15q4mn1',  // Los Santos
+  'b-pmy9yg e-1pubsp e-1jgn0qn',  // Kojima
   'e-iuq3hk e-1gi0jaw',  // Pac-Man
   'e-9e29xr e-p6q1mi e-9zh8qp e-foi0w5',  // matcha
   'b-1ds8xqg e-1h9bl4g e-vollwt',  // gochujang
@@ -3804,7 +3804,7 @@ const LIKA = [
   'b-2aecz7 e-1yx954t',  // Valve, Steam
   'b-ls7c04 e-scmtae',  // Gröna Lund, Djurgården
   /* Barnfrågor */
-  'k-10t8gko e-9v7gu3 e-1pkb4qs',  // rött ljus
+  'k-10t8gko e-9v7gu3 e-1pkb4qs k-16gtotp',  // rött ljus
   'k-1x40pet e-1x40pet e-3ul8jm',  // bilens hjul
   'k-s8e3wu e-e43nwl e-12oljwe',  // dunderhonung
   'k-ia3313 e-zxgvzg',  // Alfons
@@ -3950,6 +3950,39 @@ const LIKA = [
   'k-lum80r e-pk6kkk',  // Hur många tår har de flesta
   'b-1nj2sog e-1ddp69n',  // Ghost
   'b-1xtb02x e-1efvjv9',  // Voyager 1
+  // 2.42.0
+  'b-2vakmc e-tfjze6',
+  'b-1lh7d2z e-1ry6qjo',
+  'b-quu9fo e-ne9rwh',
+  'b-txsoen e-i0stis',
+  'b-1pffvdk e-11bp15h',
+  'b-ru2g4f e-1rmwr5m',
+  'b-1hop7vw e-jqq7uf e-1jiz0fq',
+  'b-1eiu0fa e-1gj97pa',
+  'b-sy0drs e-18w7r4c',
+  'b-hcus2q e-192479m',
+  'b-dh49s9 e-1dl0eb',
+  'b-wxf1hw e-k3903b',
+  'b-1a3ah5o e-1592dvn',
+  'b-fcoce3 e-yeo64h',
+  'b-p8zidd e-jnwkwe',
+  'b-e4zlk3 e-1mq016z',
+  'b-wsklbn e-lcb2l1',
+  'b-1m4igfm e-7s1y3y',
+  'b-12si5wp e-1e0h1zo',
+  'b-1prwnm e-j45bjz',
+  'b-lx7uh2 e-1dqstjj',
+  'b-1tngpm e-1r9ancy',
+  'b-1k3v63d e-1t7wjfh',
+  'b-r9yj16 e-c3obu3',
+  'b-2c8kdl e-4itqrk',
+  'b-dbcnan e-x5zh59',
+  'b-1dyrwrq e-646xw7',
+  'b-1hu20k8 e-1e6t4im',
+  'b-5opfpf e-w7oaol',
+  'b-17j7tyr e-18n6v0o',
+  'b-kgbce4 e-1jdem9m',
+  'b-r9szh4 e-1p5hjoz',
 ];
 
 const BORT = [

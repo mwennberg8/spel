@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROT = path.join(__dirname, '..'), [, , fil, gammal, gammalN] = process.argv;
 const nya = f => { const c = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8') + ';this.ut = Object.entries(NYA).flatMap(([k, l]) => l.map(x => ({ kat:k, q:x[1], a:x[2] })))', c); return c.ut; };
 const html = fs.readFileSync(path.join(ROT, 'index.html'), 'utf8'), rad = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
-const c = {}; vm.runInNewContext(rad('function norm(s)', '\n') + '\n' + rad('const svarNyckel', '\n') + '\n' + rad('const VANLIGA', 'function kategorier').split('/* En ospelad barnfråga')[0] + ';this.lika = sammaSak; this.nyckel = svarNyckel', c);
+const c = {}; vm.runInNewContext('const NAMNBILD = new Set();\n' + rad('function norm(s)', '\n') + '\n' + rad('const svarNyckel', '\n') + '\n' + rad('const VANLIGA', 'function kategorier').split('/* En ospelad barnfråga')[0] + ';this.lika = sammaSak; this.nyckel = svarNyckel', c);
 const forr = new Set(nya(gammal).map(f => f.q)), kolla = nya(path.join(ROT, 'fragor.js')).filter(f => !forr.has(f.q));
 const d = JSON.parse(fs.readFileSync(fil, 'utf8')), egna = ((d.data || d).egna || []).filter(f => !/^Barn/.test(f.kat));
 let n = 0;
