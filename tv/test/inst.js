@@ -15,7 +15,7 @@ kor(async () => {
     finns[n] = await tf.locator('.insdel.oppen .instrad > div:first-child > b').allInnerTexts(); await tf.locator('#ins-' + n).scrollIntoViewIfNeeded(); await h.bild(tf, 'inst-2-' + n); await tryck('#ins-' + n); kolla(!await tf.locator('.instrad').count(), 'och stängs');
   }
   kolla(JSON.stringify(finns.avancerat) === '["Homey","Gemini-nyckel"]', 'Homey och Gemini-nyckeln under Avancerat');
-  kolla(Object.values(finns).flat().length === 19, 'alla 19 inställningar finns kvar');
+  kolla(Object.values(finns).flat().length === 20, 'alla 20 inställningar finns kvar');
   const nycklar = await e(() => { const namnen = ['fragor', 'typer', 'snabb', 'tur', 'ljud', 'avancerat']; namnen.forEach(k => INSOPPNA.add(k)); render(); return [...document.querySelectorAll('[data-act=regel]')].map(b => b.dataset.k).sort().join(); });
   kolla(nycklar === await e(() => Object.keys(REGELGRUND).filter(k => k !== 'lassek').sort().join()), 'varje regel har sin knapp');
   kolla(await e(() => document.querySelector('[data-act=jultema]').closest('.seg').offsetHeight < 60), 'valen för jultema ligger på en rad');

@@ -22,7 +22,9 @@ kor(async () => {
 
   console.log('Mitt i ett spel');
   await tryck('[data-act=start]'); await h.vy('plan'); await e(() => { S.scores = [300, -100, 500]; S.jokerAnv = [false, true, false]; S.turn = 0; S.used[0] = ['0-0']; commit(); });
-  await tf.setViewportSize({ width:360, height:780 }); await tryck('[data-act=spelval]'); await tf.locator('#splnamn').fill('El'); await e(() => { render(true); });
+  await tf.setViewportSize({ width:360, height:780 });
+  kolla(await e(() => { const b = document.querySelector('[data-act=spelval]').getBoundingClientRect(); return b.bottom < innerHeight && b.height < 60; }), 'knappen syns utan att rulla på en telefon');
+  await e(() => { INSOPPNA.add('fragor'); VIEW = 'installningar'; render(); }); await tryck('.instrad [data-act=spelval]'); kolla(await tf.locator('.spllista').count() === 1, 'den finns i inställningarna också'); await tryck('[data-act=splklar]'); await tryck('[data-act=spelval]'); await tf.locator('#splnamn').fill('El'); await e(() => { render(true); });
   kolla(await tf.inputValue('#splnamn') === 'El' && await e(() => document.activeElement.id === 'splnamn'), 'svar i bakgrunden stör inte den som skriver');
   await tryck('[data-act=splklar]'); kolla(await tf.locator('.spllista').count() === 1, 'ett namn som inte är tillagt försvinner inte tyst');
   await lagg('Ella', 7); await tills(() => tvNamn() === 'Markus 300, Lisa -100, Olle 500, Ella 0', 'Ella i spelet'); kolla(/Ella/.test(await h.tvText()) && h.lage.vy === 'plan', 'den nya spelaren syns direkt på tv:n och de andra har kvar sina poäng');
@@ -37,6 +39,7 @@ kor(async () => {
   await tryck('[data-act=spelval]'); for (const n of ['A', 'B', 'C', 'D']) await lagg(n); kolla(await e(() => S.names.length === 8) && await tf.locator('#splnamn').count() === 0, 'högst åtta spelare'); await vanta(400); await h.bild(tf, 'byt-3-atta'); await h.bild(tv, 'byt-4-tv-atta'); await h.ryms('åtta spelare');
   kolla(await e(() => { const r = document.querySelector('[data-act=splklar]').getBoundingClientRect(); return r.bottom <= innerHeight; }), 'Klar syns även med åtta');
   await tryck('[data-act=splklar]'); await tryck('#cell-1-0'); await h.vy('fraga').catch(() => {}); kolla(await tf.locator('[data-act=spelval]').count() === 0 && await e(() => !!S.open), 'knappen är borta medan en fråga är öppen');
+  await e(() => { VIEW = 'installningar'; render(); }); kolla(await tf.locator('.instrad [data-act=spelval]:disabled').count() === 1 && /så fort frågan är klar/.test(await tf.innerText('.insdelar')), 'inställningarna säger när det går'); await e(() => { VIEW = null; render(); });
 
   console.log('Telefonerna i Snabbast på knappen');
   await spel('snabb'); await tryck('[data-act=start]'); await h.vy('plan'); const G = [];
