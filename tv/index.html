@@ -292,7 +292,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.45.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.46.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -583,7 +583,7 @@ let bildTid = 0;
 /* Kartan på tv:n: tom medan alla tänker, sedan allas nålar och rätt plats. */
 function malaKarta(){
   const c = document.getElementById('karta'); if (!c || !L) return;
-  if (visadVy() === 'resultat') { const r = L.res; Karta.resultat(c, { plats:r.karta.plats, namn:r.karta.namn, nalar:r.narm.map(x => ({ n:x.n, v:x.t, i:x.i, km:x.km })) }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1e9 : Date.now() - resBorjan); }
+  if (visadVy() === 'resultat') { const r = L.res; Karta.resultat(c, { plats:r.karta.plats, namn:r.karta.namn, nalar:r.narm.map(x => ({ n:x.n, v:x.t, i:x.i, km:x.km, s:x.v })) }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1e9 : Date.now() - resBorjan); }
   else Karta.tom(c, L.fraga.narm.start);
 }
 function malaBild(){
