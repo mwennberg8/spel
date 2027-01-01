@@ -899,7 +899,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.42.0';
+const APP_VERSION = '2.43.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -1115,6 +1115,10 @@ const pool = () => utanLika(allaVuxna().filter(f => !forLatt(f.id)));
 const barnPool = () => utanLika(allaBarn());
 const barnPassar = (f, g) => (f.niva || 1) === g;
 const barnOspelade = () => barnPool().filter(f => !arSpelad(f.id)).length;
+/* Är barn med kommer helst korta frågor, också till de vuxna (Markus 2027-01-01). Finns ingen kort kvar tas de kortaste. */
+const medBarn = () => S.names.some((n, i) => arBarn(i));
+const KORT = 50, KORTBARN = 42;
+function korta(lista, max = KORT){ const m = Math.max(max, Math.min(...lista.map(f => f.q.length)) + 8); return lista.filter(f => f.q.length <= m); }
 /* Säger två frågor samma sak med andra ord? Samma svar och minst två
    gemensamma ord eller ett gemensamt namn, eller två frågor som innehåller
    varandras svar. Samma ämne räcker inte: Minecraft får ha många frågor. Används på
@@ -1146,7 +1150,9 @@ function valjBarn(utom, tema, i){
   /* Rutans kategori går först, hellre en fråga från ett tidigare spel än en från
      en annan kategori. Bara när kategorin saknar barnfrågor tas en annan. */
   for (const lista of [fri.filter(f => iTema(f) && ny(f)), fri.filter(iTema), fri.filter(f => !f.tema && ny(f)), fri.filter(ny), fri, nara, alla]) {
-    const f = shuffle(lista.slice())[0];
+    /* Varannan gång en fråga med foto, om kategorin har en. */
+    const foton = Math.random() < .5 ? lista.filter(f => FRAGEFOTO.has(f.id)) : [];
+    const f = shuffle(korta(foton.length ? foton : lista, KORTBARN))[0];
     if (f) return { id:f.id, q:f.q, a:f.a, tema:f.tema || '' };
   }
   return null;
@@ -1163,14 +1169,15 @@ function kategorier(){
 const ospelade = k => k.fr.filter(f => !arSpelad(f.id)).length;
 const ospeladeTotalt = () => pool().filter(f => !arSpelad(f.id)).length;
 
-function valjFraga(fr, niva, tagna){
+function valjFraga(fr, niva, tagna, kort = medBarn()){
   const fri = fr.filter(f => !tagna.has(f.id));
   const nya = fri.filter(f => !arSpelad(f.id));
   const avst = f => Math.abs(f.niva - niva);
   for (const lista of [nya.filter(f => f.niva === niva), nya, fri.filter(f => f.niva === niva), fri]) {
     if (!lista.length) continue;
     const bast = Math.min(...lista.map(avst));
-    return shuffle(lista.filter(f => avst(f) === bast))[0];
+    const val = lista.filter(f => avst(f) === bast);
+    return shuffle(kort ? korta(val) : val)[0];
   }
   return null;
 }
@@ -1178,7 +1185,7 @@ const KLASSISKA = new Set(['Sverige runt','Mat & dryck','Sport','Natur & vetensk
   'Svenskt påhitt','Blandat','Djur','Rymden','Litteratur','Böcker','Kroppen'].map(norm));
 const MAX_KLASSISKA = 5;
 const arKlassisk = k => KLASSISKA.has(norm(k.t));
-function buildGame(antal){
+function buildGame(antal, kort = false){
   const nR = Math.max(1, Math.min(MAX_RUNDOR, antal || 2)), nK = nR * 6;
   const maxKl = Math.round(nK * MAX_KLASSISKA / 12);
   let recycled = false;
@@ -1202,7 +1209,7 @@ function buildGame(antal){
   const pick = shuffle(valda.slice(0, nK));
   const iSpelet = new Set();
   const mk = k => ({ t:k.t, q:[1,2,3,4,5].map(l => {
-    const f = valjFraga(k.fr, l, iSpelet); iSpelet.add(f.id);
+    const f = valjFraga(k.fr, l, iSpelet, kort); iSpelet.add(f.id);
     return [f.q, f.a, f.id];
   })});
   const rundor = [];
@@ -1272,24 +1279,28 @@ const poangI = o => o.bild ? bildPoang(o) : val(o.r) * (isDbl(o.c, o.r) ? 2 : 1)
    rutans kategori (Markus 2026-12-25). Finns ingen osedd bild i kategorin är rutan vanlig.
    S.spec lottas när första rutan öppnas. Är delen avstängd i inställningarna är rutan vanlig. */
 const BILDRUTOR = 3;      /* så många suddiga bilder per omgång, i olika kategorier (Markus 2026-12-30) */
+const BILDRUTORBARN = 5;      /* fler när barn är med (Markus 2027-01-01) */
 function lottaSpec(dbl, omg){
   const fria = shuffle(Array.from({ length:30 }, (_, i) => (i % 6) + '-' + Math.floor(i / 6)).filter(k => !dbl.includes(k)));
   const ut = {}, forsta = [0,1,2,3,4,5].map(c => fria.filter(k => k[0] === String(c)));
   shuffle(forsta.slice()).slice(0, 3).forEach((l, i) => { ut[l[1]] = ['sno', 'byt', 'sist'][i]; });
   const kat = omg >= 0 && S.game.rounds[omg] || [], sett = settBild();
-  const harBild = c => !kat[c] || katBilder(kat[c].t).some(b => !sett.has(b[0]));
-  shuffle(forsta.filter((l, c) => harBild(c))).slice(0, BILDRUTOR).forEach(l => { ut[l[0]] = 'bild'; });
+  const antalBild = c => kat[c] ? katBilder(kat[c].t).filter(b => !sett.has(b[0])).length : 1, bilder = medBarn() ? BILDRUTORBARN : BILDRUTOR;
+  shuffle(forsta.filter((l, c) => antalBild(c))).slice(0, bilder).forEach(l => { ut[l[0]] = 'bild'; });
   /* Två rutor med Närmast vinner och två med Vilket år, alla i olika kategorier om det går. */
   ['narm', 'ar'].forEach(typ => shuffle(forsta.filter((l, c) => l[2] && !ut[l[2]] && kat[c] && narmKvar(kat[c].t, typ).length)).slice(0, 2).forEach(l => { ut[l[2]] = typ; }));
   /* Två rutor där alla sätter en nål på världskartan (Markus 2026-12-30). */
   shuffle(forsta.map((l, c) => [l[3] || l[4], c]).filter(([k, c]) => k && !ut[k] && kat[c] && narmKvar(kat[c].t, 'karta').length)).slice(0, 2).forEach(([k]) => { ut[k] = 'karta'; });
+  /* Räcker inte kategorierna till alla bilder får en del två. */
+  const fattas = bilder - Object.values(ut).filter(t => t === 'bild').length;
+  if (fattas > 0 && bilder > BILDRUTOR) shuffle(forsta.filter((l, c) => antalBild(c) > 1).map(l => l.find(k => !ut[k])).filter(Boolean)).slice(0, fattas).forEach(k => { ut[k] = 'bild'; });
   return ut;
 }
 const arNarm = t => t === 'narm' || t === 'ar' || t === 'karta';
 function specI(c, r){
   if (!S.spec) S.spec = S.dbl.map(lottaSpec);
   const t = (S.spec[S.round] || {})[c + '-' + r];
-  return !t || isDbl(c, r) ? '' : t === 'bild' ? (bildPa() && nastaBild(false, curRound().cats[c].t) ? t : '') : arNarm(t) ? (narmPa(t) && narmKvar(curRound().cats[c].t, t).length ? t : '') : regler().over ? t : '';
+  return !t || isDbl(c, r) ? '' : t === 'bild' ? (bildPa() && nastaBildI(curRound().cats[c].t) ? t : '') : arNarm(t) ? (narmPa(t) && narmKvar(curRound().cats[c].t, t).length ? t : '') : regler().over ? t : '';
 }
 /* Saknas det någon att sno av eller byta med blir överraskningen en present i stället. */
 function nyOver(typ){
@@ -1505,8 +1516,10 @@ function nastaBild(barn, kat){
   const fria = katBilder(kat).filter(b => (!barn || b[3]) && !sett.has(b[0]) && !flagga(b));
   return NASTA[k] = shuffle(fria.filter(b => !tagna.has(b[0])))[0] || fria[0] || null;
 }
+/* Är barn med kommer bilderna som är lagom för barn först. */
+const nastaBildI = kat => medBarn() && nastaBild(true, kat) || nastaBild(false, kat);
 function tagBild(barn, kat){
-  const n = nastaBild(barn, kat); if (!n) return null;
+  const n = barn ? nastaBild(true, kat) || nastaBild(false, kat) : nastaBild(false, kat); if (!n) return null;
   const [fil, a, typ, , foto, sida, lic] = n;
   Bild.glom(bildUrl(fil));
   return { fil, a, foto, sida, lic:lic || '', id:'p-' + fil, q:BILDFRAGA[typ] };
@@ -1677,7 +1690,7 @@ const fotoI = (o, framme = !!o && (o.phase === 'a' || !!o.sett || !!o.ingen)) =>
 function forladda(){
   if (S.screen !== 'board' || S.open) return [];
   const foton = curRound().cats.flatMap((k, c) => k.q.map((x, r) => !isUsed(c, r) && FRAGEFOTO.has(x[2]) ? FRAGEFOTO.get(x[2]).fil : '')).filter(Boolean);
-  const suddiga = bildPa() ? curRound().cats.map((k, c) => { const r = [0,1,2,3,4].find(r => !isUsed(c, r) && specI(c, r) === 'bild'), b = r === undefined ? null : nastaBild(false, k.t); return b ? b[0] : ''; }).filter(Boolean) : [];
+  const suddiga = bildPa() ? curRound().cats.map((k, c) => { const r = [0,1,2,3,4].find(r => !isUsed(c, r) && specI(c, r) === 'bild'), b = r === undefined ? null : nastaBildI(k.t); return b ? b[0] : ''; }).filter(Boolean) : [];
   return [...new Set(suddiga.concat(foton))];
 }
 function malaBild(){
@@ -2700,7 +2713,7 @@ function setupHTML(){
       ${stoldGar() ? '<li><b>Stöld:</b> svarar någon fel får nästa runt bordet försöka för halva poängen.</li>' : ''}
       ${jokerPa() ? '<li><b>Joker:</b> varje spelare har en joker per spel – byt fråga eller få hälften av bokstäverna i svaret. Ett J vid poängen visar att den finns kvar.</li>' : ''}
       ${regler().over ? '<li><b>Överraskning:</b> tre rutor per omgång gömmer något extra: sno poäng, byt poäng med någon eller en bonus till den som ligger sist. Sedan kommer frågan som vanligt.</li>' : ''}
-      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> tre rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
+      ${snabbt() && regler().bild ? '<li><b>Bildfråga:</b> ' + (medBarn() ? 'fem' : 'tre') + ' rutor i varje omgång visar en suddig bild som blir skarpare. Poängen börjar på det dubbla och sjunker till rutans värde. Bilden stannar när någon trycker.</li>' : ''}
       ${narmPa('ar') ? '<li><b>Vilket år:</b> två rutor per omgång visar en händelse som alla placerar på en tidslinje på sin telefon. Närmast får poängen.</li>' : ''}
       ${narmPa() ? '<li><b>Närmast vinner:</b> två rutor per omgång har ett tal som svar. Alla skriver sin gissning på sin telefon, och den som är närmast får poängen. Är två lika nära får båda.</li>' : ''}
       ${narmPa('karta') ? '<li><b>Kartnålen:</b> två rutor per omgång frågar efter en plats. Alla flyttar världskartan på sin telefon så att nålen i mitten hamnar rätt, och närmast får poängen. När tiden är ute skickas de vuxnas nålar där de står, men barnen får den tid de behöver. Tv:n visar allas nålar och hur långt ifrån de hamnade.</li>' : ''}
@@ -3086,7 +3099,7 @@ function installningarHTML(){
         ['drama','Mer drama om poängen','Poängen räknas upp, tv:n ropar ut ny ledare och tre rätt i rad, och ställningen visas mellan omgångarna.'],
         ['over','Överraskningsrutor','Tre rutor per omgång: sno poäng, byt poäng eller bonus till den som ligger sist.'],
         ['klipp','Ljudfrågor',`Två rutor i varje musik-, film- och seriekategori spelar ett klipp. Kräver internet${ljudPa() ? '' : ' och att Ljud är på'}. Klippen strömmas från Deezer och är bara för privat bruk i familjen.`],
-        ['bild','Bildfrågor','Bara i Snabbast på knappen. Tre rutor i varje omgång visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
+        ['bild','Bildfrågor','Bara i Snabbast på knappen. Tre rutor i varje omgång, fem när barn är med, visar en suddig bild som hör till kategorin och blir skarpare. Snabbt svar ger mer poäng.'],
         ['narmast','Närmast vinner','Bara i Snabbast på knappen. Två rutor per omgång har ett tal som svar. Alla skriver sin gissning, och närmast får poängen.'],
         ['vilketar','Vilket år','Bara i Snabbast på knappen. Två rutor per omgång: alla placerar en händelse på en tidslinje, och närmast får poängen.'],
         ['karta','Kartnålen','Bara i Snabbast på knappen. Två rutor per omgång: alla sätter en nål på världskartan, och närmast får poängen.'],
@@ -3244,7 +3257,7 @@ function idnISpelet(){
   return new Set(S.game.rounds.flat().flatMap(c => c.q.map(x => x[2])));
 }
 function ersattning(katNamn, niva, utom){
-  const narmast = lista => { if (!lista.length) return null; const b = Math.min(...lista.map(f => Math.abs(f.niva - niva))); return shuffle(lista.filter(f => Math.abs(f.niva - niva) === b))[0]; };
+  const narmast = lista => { if (!lista.length) return null; const b = Math.min(...lista.map(f => Math.abs(f.niva - niva))); const val = lista.filter(f => Math.abs(f.niva - niva) === b); return shuffle(medBarn() ? korta(val) : val)[0]; };
   const ny = f => !arSpelad(f.id) && !utom.has(f.id);
   const k = katNamn && kategorier().find(x => norm(x.t) === norm(katNamn));
   return (k && narmast(k.fr.filter(ny))) || narmast(pool().filter(ny));
@@ -3419,8 +3432,8 @@ function tryck(el){
   switch (act) {
     case 'start': {
       snap('Starta spelet'); ORDNA = false;
-      if ([...idnISpelet()].some(arSpelad)) S.game = buildGame(S.game.rounds.length);
       lasNamn();
+      if (medBarn() || [...idnISpelet()].some(arSpelad)) S.game = buildGame(S.game.rounds.length, medBarn());      /* åldrarna är klara först här */
       S.names = S.names.map((n,i) => (ararNamn(n) ? 'Spelare ' + (i+1) : n));
       { const n = S.names.length; S.scores = nollor(n, 0); S.rf = nollor(n, () => [0,0]); S.bets = nollor(n, 0); S.fres = nollor(n, null); S.turn = 0; S.jokerAnv = nollor(n, false);
         S.barn = S.names.map((x,i) => alder(i)); S.barnAnv = []; S.barnNr = 0; S.rad = nollor(n, 0); S.fig = S.names.map((x,i) => figurFor(i)); }
@@ -3449,7 +3462,7 @@ function tryck(el){
       NARMLAS = null; NARMNR = 0;
       if (arNarm(spec)) S.open.narm = nyNarm(curRound().cats[c].t, r, spec);
       if (S.open.phase === 'over') S.open.over = nyOver(spec);
-      if (spec === 'bild') S.open.bild = tagBild(false, curRound().cats[c].t);
+      if (spec === 'bild') S.open.bild = tagBild(medBarn(), curRound().cats[c].t);
       const klipp = S.open.phase === 'q' && !spec && klippruta(c, r) ? tagKlipp(c, r) : null;
       if (klipp) S.open.klipp = klipp;
       else if (spec === 'bild' || S.open.narm) { /* bilden eller talet är frågan */ }
