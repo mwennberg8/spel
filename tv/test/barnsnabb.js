@@ -38,6 +38,14 @@ kor(async () => {
   }
   for (const i of [0, 2, 3]) await knapp(i); kolla((await lage()).snabb == null, 'vuxna och storebror kommer inte åt knappen');
   kolla(await tf.locator('#modal [data-act=knapp]').count() === 1, 'den som styr kan bara trycka åt Elsa');
+  /* 2.40.1: efter 8 sekunder gäller allas tryck, men det syns inte. */
+  await e(() => { T.left = 22.6; }); await vanta(250); kolla(!await e(() => S.open.slappt), 'inte före 8 sekunder'); await t('timer'); await vanta(700); kolla(!await e(() => S.open.slappt), 'och inte medan klockan är pausad'); await t('timer');
+  const tvFore = await h.tvText(); await tills(() => e(() => S.open.slappt), 'släppt'); await vanta(200);
+  for (const [vad, x] of [['tv-appen', await tv.evaluate(() => window.KN)], ['minidatorn', await e(() => natLageData())]]) kolla(!x.sparr.length && !(x.ute || []).length && x.vila.join() === '0,2,3' && x.far === 'Elsa', vad + ' tar emot allas tryck efter 8 sekunder, och visar samma sak som förut');
+  kolla(/Nu får Elsa trycka!/.test(await h.tvText()) && await tv.locator('.stol.vila').count() === 3, 'tv:n ser likadan ut');
+  kolla((await tf.locator('#modal [data-act=knapp]').allInnerTexts()).join() === 'Elsa,Markus,Max,Karin', 'den som styr kan trycka åt alla, och Elsa står kvar överst'); await h.ryms('efter 8 sekunder');
+  await knapp(3); l = await lage(); kolla(l.snabb === 3 && l.av > 0 && await e(() => T.dur) === 10, 'en vuxen kan vara först, med vanlig svarstid och vanligt minus'); await t('undo'); await vanta(80); kolla((await lage()).snabb == null, 'Ångra öppnar frågan igen');
+  await e(() => { delete S.open.slappt; T.left = 30; render(); });
   await knapp(1); l = await lage(); kolla(l.snabb === 1 && l.av === 0 && await e(() => T.dur) === 20, 'Elsa var först, har 20 sekunder på sig och riskerar inga poäng');
   await knapp(0); kolla(!(await lage()).ko.length, 'ingen vuxen kan ställa sig i kön');
   await t('dres', { v:'0', tv:'1' }); await tills(() => e(() => !S.open), 'stängs'); kolla(await e(() => S.scores.join()) === '0,0,0,0', 'var det fel stängs frågan utan minuspoäng');
