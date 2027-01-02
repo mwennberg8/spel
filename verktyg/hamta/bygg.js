@@ -73,7 +73,7 @@ module.exports = async function(){
   for (const [niva, q, a, fakta, artikel, b] of L.LAND) await prov('land', q, async () => (await bevis(artikel, b)) || void nya(KAT, [niva, q, a, fakta], 'land'));
   for (const [q, a, grupp, artikel, b] of L.LANDBARN) await prov('barn', q, async () => (await bevis(artikel, b)) || void med('barn', [q, a, KAT, grupp], ut.barn));
   for (const [nyckel, l, niva, barn, fakta, b, artikel] of L.FLAGG) await prov('flagga', l, async () => {
-    const k = nyckel.toUpperCase(), e = LAND(k); if (!e && !['AX', 'XK', 'PS', 'TW'].includes(k)) return 'landet saknas i Wikidata'; if (e && utanTecken(H.etikett(e)) !== utanTecken(l) && !['AE', 'SZ', 'CD', 'CG', 'TL'].includes(k)) return 'Wikidata kallar landet ' + H.etikett(e);
+    const k = nyckel.toUpperCase(), e = LAND(k); if (!e && !['AX', 'FO', 'XK', 'PS', 'TW'].includes(k)) return 'landet saknas i Wikidata'; if (e && utanTecken(H.etikett(e)) !== utanTecken(l) && !['AE', 'SZ', 'CD', 'CG', 'TL'].includes(k)) return 'Wikidata kallar landet ' + H.etikett(e);
     return (await bevis(artikel || 'Flag of ' + (REST.get(k) || { name:{} }).name.common, b)) || void med('flagga', [nyckel, l, niva, barn, fakta], ut.flaggor);
   });
 
