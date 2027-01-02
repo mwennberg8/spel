@@ -40,9 +40,13 @@ async function wikidata(titlar){
   for (const [t, q] of qid) ut.set(t, poster.get(q));
   return ut;
 }
-async function entiteter(ids){
+async function entiteter(ids, antal = 50){
   const ut = new Map();
-  for (const d of delar(ids, 50)) for (const [q, e] of Object.entries((await api('www.wikidata.org', { action:'wbgetentities', ids:d.join('|'), props:'claims|labels|sitelinks', languages:'sv|en|mul', sitefilter:'enwiki|svwiki' })).entities)) ut.set(q, e);
+  for (const d of delar(ids, antal)) for (const [q, e] of Object.entries((await api('www.wikidata.org', { action:'wbgetentities', ids:d.join('|'), props:'claims|labels|sitelinks', languages:'sv|en|mul', sitefilter:'enwiki|svwiki' })).entities || {})) ut.set(q, e);
+  /* Wikidata kortar av svaret när det blir för stort. Det som saknas hämtas i mindre delar. */
+  const kvar = ids.filter(q => !ut.has(q));
+  if (kvar.length && antal > 1) for (const [q, e] of await entiteter(kvar, Math.ceil(antal / 5))) ut.set(q, e);
+  else if (kvar.length) console.error('Wikidata svarar inte med ' + kvar);
   return ut;
 }
 const etikett = (e, s = 'sv') => e && ((e.labels[s] || e.labels.mul || e.labels.en || {}).value || '');
