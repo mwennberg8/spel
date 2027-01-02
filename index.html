@@ -439,6 +439,7 @@ html.jul .place.p1{box-shadow:0 0 0 2px var(--brass),0 0 22px rgba(240,199,94,.3
 <script src="tv/bild/dinosaurier.js"></script>
 <script src="narmast.js"></script>
 <script src="kartnal.js"></script>
+<script src="hamtat.js"></script>
 <script src="tv/karta.js"></script>
 <script src="nat.js"></script>
 <script>
@@ -907,7 +908,7 @@ const BARN = [
 ];
 
 /* ===================== Grund ===================== */
-const APP_VERSION = '2.46.0';
+const APP_VERSION = '2.47.0';
 const APP_ID = 'com.mawe.fragekampen';
 /* Omgång 1 ger 100–500, omgång 2 200–1000, omgång 3 300–1500 osv. */
 const MAX_RUNDOR = 4;
@@ -988,6 +989,12 @@ const STORAGE_OK = (() => { try { localStorage.setItem('fk-test','1'); const ok 
    ("3-7"), och då bytte frågor id så fort en kategori lades till. LEG översätter
    de gamla id:na så att spelade frågor från version 1.x följer med. */
 const LEG = {};
+/* De hämtade och faktakollade frågorna (2.47.0, Markus 2027-01-02) ligger i hamtat.js, som skrivs av verktyg/hamta. De läggs
+   sist i de vanliga listorna, så att allt annat i spelet hanterar dem som förut. */
+if (typeof HAMTAT !== 'undefined') {
+  Object.entries(HAMTAT.nya).forEach(([kat, l]) => (NYA[kat] = NYA[kat] || []).push(...l)); NYA_BARN.push(...HAMTAT.barn);
+  NARMAST.push(...HAMTAT.narmast); VILKETAR.push(...HAMTAT.vilketar); KARTNAL.push(...HAMTAT.kartnal); FLAGGOR.push(...HAMTAT.flaggor); PLATSER.push(...HAMTAT.bilder);
+}
 const INBYGGDA = [];
 BANK.forEach((c, ci) => c.q.forEach((x, qi) => {
   const id = 'b-' + hash(x[1]);

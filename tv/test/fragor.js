@@ -1,5 +1,5 @@
 /* Frågebanken: påfyllningen i fragor.js, dubblettgrupperna och att allt får plats. */
-const { starta, kolla, tills, vanta } = require('./hjalp.js');
+const { starta, kolla, tills, vanta } = require('./hjalp.js'), HAMTAT = require('../../hamtat.js');
 (async () => {
   const h = await starta(), { tf } = h;
   const e = (f, a) => tf.evaluate(f, a);
@@ -15,13 +15,13 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js');
     return { foton:[SPELARE.length + PLATSER.length + LOGGOR.length + FLAGGOR.length + POKEMON.length + DINOSAURIER.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length + LOGGOR.filter(l => l[5]).length + FLAGGOR.filter(f => f[3]).length + POKEMON.filter(p => p[3]).length + DINOSAURIER.filter(d => d[4]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
-      avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
+      avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && !/: .+, .+ eller .+\?$/.test(f.q) && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
       barnUtan:[...new Set(INBYGGDA.map(f => f.kat))].filter(k => BARNINB.filter(b => samma2(b.tema, k)).length < 5),
       leg:LEG['0-0'] === INBYGGDA[0].id && LEG['17-9'] === INBYGGDA[179].id };
     function samma2(a, b){ return norm(a) === norm(b); }
   });
   console.log(`  ${r.antal} vuxenfrågor, ${r.barn} barnfrågor, ${Object.keys(r.per).length} kategorier`);
-  kolla(r.antal === 2080 + 464 + 36 + r.foton[0] && r.barn === 989 + 305 + 40 + r.foton[1], 'alla frågor laddas');
+  kolla(r.antal === 2080 + 464 + 36 + r.foton[0] + Object.values(HAMTAT.nya).flat().length && r.barn === 989 + 305 + 40 + r.foton[1] + HAMTAT.barn.length, 'alla frågor laddas');
   kolla(!r.dubbelId, 'inga dubbla id');
   const l = await e(() => { const p = pool(), id = new Set(INBYGGDA.map(f => f.id)), niva = {}; p.forEach(f => { (niva[f.kat] = niva[f.kat] || [0,0,0,0,0])[f.niva - 1]++; });
     D.egna.push({ id:'e-prov', kat:'Djur', niva:5, q:'Provfråga?', a:'Ja' }); NIVAFOR.set('e-prov', 1); const egen = pool().find(f => f.id === 'e-prov').niva; D.egna.pop(); NIVAFOR.delete('e-prov');

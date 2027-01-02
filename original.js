@@ -170,6 +170,8 @@ const ORIGINALNAMN = {
   'Lutande tornet i Pisa': 'Torre di Pisa', 'Lutande tornet': 'Torre di Pisa', 'Kinesiska muren': 'Wanli Changcheng', 'Förbjudna staden': 'Zijincheng', 'Himmelska fridens torg': 'Tiananmen', 'Röda torget': 'Krasnaja plosjtjad',
   'Petersplatsen': 'Piazza San Pietro', 'Peterskyrkan': 'Basilica di San Pietro', 'Markusplatsen': 'Piazza San Marco', 'Suckarnas bro': 'Ponte dei Sospiri', 'Spanska trappan': 'Scalinata di Trinità dei Monti', 'Karlsbron': 'Karlův most',
   'Berlinmuren': 'Berliner Mauer', 'Taffelberget': 'Table Mountain', 'Niagarafallen': 'Niagara Falls', 'Victoriafallen': 'Victoria Falls', 'Klippiga bergen': 'Rocky Mountains', 'Anderna': 'Los Andes', 'Titicacasjön': 'Lago Titicaca', 'Påskön': 'Rapa Nui',
+  'Hooverdammen': 'Hoover Dam', 'Titicacasjön': 'Lago Titicaca', 'Iguazúfallen': 'Cataratas del Iguazú', 'De tre ravinernas damm': 'Sanxia', 'Mecka': 'Makkah', 'Jalta': 'Yalta',
+  'Helsingfors': 'Helsinki', 'Nicosia': 'Lefkosía', 'Tirana': 'Tiranë', 'Ulan Bator': 'Ulaanbaatar', 'Tasjkent': 'Toshkent', 'Jerevan': 'Yerevan',
   'Vesuvius': 'Vesuvio', 'Kap Horn': 'Cabo de Hornos', 'Godahoppsudden': 'Cape of Good Hope', 'Themsen': 'Thames', 'Rhen': 'Rhein', 'Bodensjön': 'Bodensee', 'Gardasjön': 'Lago di Garda', 'Comosjön': 'Lago di Como', 'Genèvesjön': 'Lac Léman',
   'Kanarieöarna': 'Islas Canarias', 'Balearerna': 'Illes Balears', 'Azorerna': 'Açores', 'Kreta': 'Kriti', 'Rhodos': 'Rodos', 'Korfu': 'Kerkyra', 'Sicilien': 'Sicilia', 'Sardinien': 'Sardegna', 'Korsika': 'Corse',
   'Transsibiriska järnvägen': 'Transsibirskaja magistral', 'Eurotunneln': 'The Channel Tunnel',

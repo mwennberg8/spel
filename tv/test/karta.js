@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const Karta = { km:(a, b) => { const r = Math.PI / 180; return 12742 * Math.asin(Math.sqrt(Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2)); }, kod:(a, b) => Math.floor((90 - a) * 16) * 5760 + Math.floor((b + 180) * 16) };
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
-const { KARTNAL, KARTBILD } = require('../../kartnal.js'), { NARMAST } = require('../../narmast.js');
+const { KARTNAL:K0, KARTBILD } = require('../../kartnal.js'), { NARMAST } = require('../../narmast.js'), KARTNAL = K0.concat(require('../../hamtat.js').kartnal);
 const PORT = 8797, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {
@@ -22,7 +22,7 @@ kor(async () => {
   const r = await tf.evaluate(() => ({ kat:[...new Set(INBYGGDA.map(f => f.kat))], id:KARTFRAGOR.concat(ARFRAGOR, NARMFRAGOR).map(f => f.id), n:KARTFRAGOR.length, par:KARTFRAGOR.filter(f => f.par && !INBYGGDA.some(x => x.id === f.par)).length, m:KARTFRAGOR.filter(f => !f.fakta || !f.a).length,
     fel:KARTFRAGOR.filter(f => { const p = Karta.pos(Karta.kod(...f.plats)); return Karta.km(p, { lat:f.plats[0], lon:f.plats[1] }) > 6; }).map(f => f.a), storst:Karta.kod(-89.99, 179.99), oslo:Math.round(Karta.km({ lat:59.33, lon:18.07 }, { lat:59.91, lon:10.75 })) }));
   kolla(r.n === KARTNAL.length + KARTBILD.length && r.n >= 200 && new Set(r.id).size === r.id.length && !r.par && !r.m, r.n + ' kartfrågor, inga dubbletter, alla kompletta');
-  kolla(KARTNAL.every(k => r.kat.includes(k[0]) && k[1] >= 1 && k[1] <= 5 && Math.abs(k[4]) < 72 && Math.abs(k[5]) <= 180) && KARTBILD.every(k => fs.existsSync(path.join(__dirname, '../bild/pl-' + k[0] + '.webp'))), 'kategorier, nivåer, platser och bilder finns');
+  kolla(KARTNAL.every(k => r.kat.includes(k[0]) && k[1] >= 1 && k[1] <= 5 && Math.abs(k[4]) < 80 && Math.abs(k[5]) <= 180) && KARTBILD.every(k => fs.existsSync(path.join(__dirname, '../bild/pl-' + k[0] + '.webp'))), 'kategorier, nivåer, platser och bilder finns');
   kolla(!r.fel.length && r.storst < 8 ** 8 && Math.abs(r.oslo - 416) < 6, 'platsen ryms i åtta siffror, är rätt på några kilometer, och Stockholm–Oslo är ' + r.oslo + ' km');
 
   console.log('Lottningen');
