@@ -292,7 +292,7 @@ html.jul .kat{border-bottom-color:var(--coral)}
 <script>
 /* Telefonen skickar hela läget varje gång något ändras (se tvLage() i spelets index.html).
    Appen anropar visaLage(json). Svaret finns aldrig med förrän det får synas. */
-const VERSION = '2.47.0';      /* samma som APP_VERSION i spelets index.html */
+const VERSION = '2.48.0';      /* samma som APP_VERSION i spelets index.html */
 const SPEL = 'https://mwennberg8.github.io/spel/';
 const app = window.TvApp || null;
 const ruta = document.getElementById('ruta');
@@ -508,7 +508,7 @@ const VYER = {
   fraga(){
     const q = L.fraga;
     if (q.bild) return `${topp(L.omgang)}<div class="kort bildkort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.bild.skarp ? `${q.dubbel ? 'Dubbel · ' : ''}${q.poang} poäng` : `Rutan är värd ${q.bild.varde}`}</span></div>
-      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="q">${esc(q.q)}</div>${q.a ? svarHTML(q.a, q.bild.skarp ? q.fakta : '') + fotoHTML(q.bild.foto, q.bild.lic) : ledtradHTML(q.ledtrad) + (q.bild.skarp ? '' : `<div class="bildpoang"><span class="bildp">${q.bild.poang || ''}</span><small>${q.bild.poang ? 'poäng om svaret är rätt' : 'poäng just nu'}</small></div>`)}
+      <div class="bildrad">${bildHTML()}<div class="mitt"><div class="q">${esc(q.q)}</div>${q.a ? svarHTML(q.a, q.bild.skarp || q.bild.serie ? q.fakta : '') + fotoHTML(q.bild.foto, q.bild.lic) : ledtradHTML(q.ledtrad) + (q.bild.skarp ? '' : `<div class="bildpoang"><span class="bildp">${q.bild.poang || ''}</span><small>${q.bild.poang ? 'poäng om svaret är rätt' : 'poäng just nu'}</small></div>`)}
       ${q.a ? `<p class="vem">Svarade <b>${esc(q.svarar)}</b> rätt?</p>` : vemHTML(q)}${valHTML()}</div></div>${tidHTML()}</div>${stolar()}`;
     if (q.narm && q.narm.typ === 'karta') return `${topp(L.omgang)}<div class="kort in"><div class="meta"><span>${esc(q.kat)}</span><span>${q.poang} poäng</span></div>
       <div class="kartrad"><div class="kartyta"><canvas id="karta" role="img" aria-label="Världskarta"></canvas></div><div class="mitt"><div class="q">${esc(q.q)}</div>${vemHTML(q)}${valHTML()}</div></div>${tidHTML()}</div>${stolar()}`;
@@ -579,7 +579,7 @@ function passa(){
 if (document.fonts) document.fonts.ready.then(passa);
 
 /* Bildfrågan blir skarpare med klockan. Svaret visas alltid med skarp bild. */
-let bildTid = 0;
+let bildTid = 0, serieSist = null;
 /* Kartan på tv:n: tom medan alla tänker, sedan allas nålar och rätt plats. */
 function malaKarta(){
   const c = document.getElementById('karta'); if (!c || !L) return;
@@ -590,6 +590,13 @@ function malaBild(){
   const c = document.getElementById('bildc'); if (!c || !L) return;
   const res = visadVy() === 'resultat', b = res ? L.res.bild : L.fraga && L.fraga.bild; if (!b) return;
   const left = b.poang ? b.left : klocka.left, dur = b.dur || klocka.dur;
+  if (b.serie) {
+    const framme = res || !!L.fraga.a, steg = framme ? 4 : Bild.serieSteg(left), e = ruta.querySelector('.bildp');
+    Bild.serie(c, b.serie.map(f => Bild.adr(f, 'bild/')), steg, b.varde, framme); if (framme || b.poang) { serieSist = null; return; }
+    /* Plinga vid ny bild, men inte när en annan serie börjar eller tv:n kommer tillbaka. */
+    if (serieSist && serieSist[0] === b.serie[0] && steg === serieSist[1] + 1) ljud('nybild'); serieSist = [b.serie[0], steg];
+    const p = String(Bild.seriePoang(b.varde, left)); if (e && e.textContent !== p) e.textContent = p; return;
+  }
   Bild.rita(c, Bild.adr(b.fil, 'bild/'), res || b.skarp || (L.fraga && L.fraga.a) ? 0 : Bild.kvar(left, dur));
   if (!res && !b.skarp && !b.poang) { const e = ruta.querySelector('.bildp'), p = String(Bild.poang(b.varde, left, dur)); if (e && e.textContent !== p) e.textContent = p; }
 }

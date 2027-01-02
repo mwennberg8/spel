@@ -40,6 +40,7 @@ const Ljud = (() => {
     omgang(c, m, t){ brus(c, m, t, .5, .16, 400, 5000); [[392, .1, .2], [C5, .28, .2], [G5, .46, .9]].forEach(([f, d, l]) => { klang(c, m, f, t + d, l, .28); klang(c, m, f / 2, t + d, l, .14); }); klang(c, m, E6, t + .46, .8, .1); },
     knapp(c, m, t){ ton(c, m, 659.25, t, .12, .3, 'square'); ton(c, m, 987.77, t + .1, .35, .3, 'square'); klang(c, m, 1975.5, t + .1, .5, .16); },
     oppet(c, m, t){ klang(c, m, G5, t, .22, .3); klang(c, m, C6, t + .11, .5, .34); },
+    nybild(c, m, t){ klang(c, m, 587.33, t, .18, .24); klang(c, m, 440, t + .1, .3, .24); },
     tick(c, m, t){ ton(c, m, 1150, t, .09, .5, 'triangle', .002); },
     tidslut(c, m, t){ surr(c, m, 233, t, .8, .3); ton(c, m, 116.5, t, .8, .2, 'triangle'); },
     vinst(c, m, t){ [[G5, 0, .16], [G5, .17, .16], [G5, .34, .16], [C6, .51, .5], [880, .85, .3], [C6, 1.12, 1.4]].forEach(([f, d, l]) => { klang(c, m, f, t + d, l, .28); klang(c, m, f * .75, t + d, l, .14); }); brus(c, m, t + 1.1, 1, .14, 2500, 8000); }
