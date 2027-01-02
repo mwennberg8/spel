@@ -15,7 +15,7 @@ const { starta, kolla, tills, vanta } = require('./hjalp.js'), HAMTAT = require(
     return { foton:[SPELARE.length + PLATSER.length + LOGGOR.length + FLAGGOR.length + POKEMON.length + DINOSAURIER.length, SPELARE.filter(s => s[3]).length + PLATSER.filter(p => p[5]).length + LOGGOR.filter(l => l[5]).length + FLAGGOR.filter(f => f[3]).length + POKEMON.filter(p => p[3]).length + DINOSAURIER.filter(d => d[4]).length], antal:INBYGGDA.length, barn:BARNINB.length, dubbelId:ids.length - new Set(ids).size, per, samma, dubbla,
       okanda:[...sedda].filter(id => !id.startsWith('e-') && !kanda.has(id)), korta:LIKA.filter(g => g.split(' ').length < 2),
       trasiga:INBYGGDA.filter(f => !f.q || !f.a || !f.fakta || f.kat.length > 40 || f.fakta.length > 400 || !(f.niva >= 1 && f.niva <= 5)).map(f => f.q),
-      avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
+      avslojar:INBYGGDA.filter(f => svarNyckel(f.a).length > 3 && !/: .+, .+ eller .+\?$/.test(f.q) && (' ' + norm(f.q) + ' ').includes(' ' + svarNyckel(f.a) + ' ')).map(f => f.q),
       barnUtan:[...new Set(INBYGGDA.map(f => f.kat))].filter(k => BARNINB.filter(b => samma2(b.tema, k)).length < 5),
       leg:LEG['0-0'] === INBYGGDA[0].id && LEG['17-9'] === INBYGGDA[179].id };
     function samma2(a, b){ return norm(a) === norm(b); }

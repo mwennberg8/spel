@@ -9,7 +9,7 @@ const HUVUDSTAD = [
   ['PT', 1, 'En jordbävning 1755 förstörde nästan hela staden.', '1755 & earthquake'],
   ['IE', 1, 'Vikingar styrde här i flera hundra år. Namnet betyder ungefär svart damm, som i vattensamling.', 'viking|norse & pool'],
   ['BE', 1, 'Här sitter både EU-kommissionen och Natos högkvarter.', 'nato & headquarters|headquartered', null, 'Brussels'],
-  ['IS', 1, 'Nästan alla hus värms med hett vatten från marken.', 'geothermal & heat'],
+  ['IS', 1, 'Nästan alla hus värms med hett vatten från marken.', 'geothermal & heat', 'Reykjavik'],
   ['CZ', 1, 'Borgen räknas som den största medeltida borgen i världen.', 'castle & largest'],
   ['HU', 1, 'Staden blev till 1873, när Buda, Óbuda och Pest slogs ihop.', '1873 & buda & pest'],
   ['EE', 2, 'Gamla stan är ett av Nordeuropas bäst bevarade medeltida stadscentrum.', 'medieval & best preserved|best-preserved'],
@@ -39,7 +39,6 @@ const HUVUDSTAD = [
   ['BR', 3, 'Staden byggdes från grunden och blev huvudstad 1960, i stället för Rio de Janeiro.', '1960 & rio de janeiro'],
   ['SI', 4, 'Stadens symbol är en grön drake, som vaktar på en bro.', 'dragon & bridge'],
   ['AL', 4, 'Diktaturens många bunkrar finns kvar, och en del har blivit museer.', 'bunker & museum|bunk'],
-  ['BA', 4, 'Skotten här 1914 blev starten på första världskriget. 1984 hölls vinter-OS i staden.', '1984 & winter olympics|olympic'],
   ['MA', 4, 'Många tror att det är Casablanca, som är större.', 'casablanca & larger|largest|km|kilometres|kilometers'],
   ['GE', 4, 'Namnet kommer av ordet för varm, efter de varma svavelkällorna.', 'warm & springs'],
   ['AM', 4, 'Många hus är byggda av ljusröd vulkansten, så den kallas den rosa staden.', 'pink city|tuff|tufa'],
@@ -74,7 +73,6 @@ const HUVUDSTAD = [
 /* Grannländer. Svaret byggs av ländernas gränser och ska stämma i Wikidata och REST Countries.
    [land, nivå, fakta, artikel, bevis] Ett eller två grannländer. */
 const GRANNAR = [
-  ['CA', 1, 'Gränsen är världens längsta mellan två länder, nästan 890 mil.', 'Canada–United States border', 'longest & border & 8891|international'],
   ['PT', 2, 'Gränsen har legat på nästan samma ställe sedan 1200-talet.', 'Portugal–Spain border', '1297|13th century|oldest'],
   ['IE', 2, 'Gränsen mot Nordirland är nästan 50 mil lång och korsas av över 200 vägar.', 'Republic of Ireland–United Kingdom border', 'crossings|crossing|roads'],
   ['KR', 2, 'Gränsen kallas den demilitariserade zonen och är en av världens hårdast bevakade.', 'Korean Demilitarized Zone', 'heavily & border|militarized|fortified', 'CN,JP'],
@@ -111,7 +109,7 @@ const VALUTA = [
   ['VN', 4, 'Dong', 'đồng|dong', 'Den största sedeln är på 500 000 och är gjord av plast.', 'Vietnamese đồng', '500000 & polymer'],
   ['ID', 4, 'Rupiah', 'rupiah', 'Namnet kommer från det gamla indiska ordet för silver.', 'Indonesian rupiah', 'sanskrit & silver'],
   ['EC', 4, 'Amerikanska dollar', 'united states dollar', 'Landet gav upp sina egna pengar, sucre, år 2000 efter en svår kris.', 'Ecuador', 'sucre & dollar & 2000', 'Vilken valuta betalar man med i Ecuador?'],
-  ['ME', 4, 'Euro', 'euro', 'Landet införde euron på egen hand, utan avtal med EU.', 'Montenegro and the euro', 'unilaterally|unilateral', 'Vilken valuta använder Montenegro, trots att landet inte är med i EU?'],
+  ['ME', 4, 'Euro', 'euro', 'Landet införde euron på egen hand, utan avtal med EU.', 'Montenegro and the euro', 'unilaterally|unilateral', 'Vad betalar man med i Montenegro, som inte är med i EU?'],
   ['GE', 5, 'Lari', 'lari', 'Myntet har funnits sedan 1995 och delas i hundra tetri.', 'Georgian lari', 'tetri & 1995'],
   ['MY', 5, 'Ringgit', 'ringgit', 'Ordet betyder taggig, efter kanterna på gamla spanska silvermynt.', 'Malaysian ringgit', 'jagged & spanish'],
   ['NG', 5, 'Naira', 'naira', 'Namnet är en hopdragning av landets eget namn.', 'Nigerian naira', 'nigeria & coined|contraction|name'],
@@ -120,11 +118,8 @@ const VALUTA = [
 
 /* "Vilket är det officiella språket i …?" [land, nivå, svar, engelska ordet, frågans land med preposition, fakta, artikel, bevis] */
 const SPRAK = [
-  ['BR', 1, 'Portugisiska', 'portuguese', 'i Brasilien', 'Fler talar portugisiska här än i Portugal, ungefär tjugo gånger fler.', 'Portuguese language', 'brazil & million'],
-  ['AR', 1, 'Spanska', 'spanish', 'i Argentina', 'Många svenskar märker skillnad: dubbel-l uttalas ofta som sje-ljudet.', 'Rioplatense Spanish', 'buenos aires & sheísmo|yeísmo|pronounced'],
   ['IR', 3, 'Persiska (farsi)', 'persian', 'i Iran', 'Det skrivs med arabiska bokstäver men är släkt med svenskan.', 'Persian language', 'indo-european'],
   ['LI', 2, 'Tyska', 'german', 'i Liechtenstein', 'Det är det enda landet där tyska är det enda officiella språket utan att landet gränsar till Tyskland.', 'Liechtenstein', 'german & border'],
-  ['AO', 4, 'Portugisiska', 'portuguese', 'i Angola', 'Landet var portugisiskt fram till 1975.', 'Angola', '1975 & portuguese|portugal & independence'],
   ['SR', 4, 'Nederländska', 'dutch', 'i Surinam', 'Det är det enda landet i Sydamerika som har språket.', 'Suriname', 'dutch & only & official'],
   ['CI', 4, 'Franska', 'french', 'i Elfenbenskusten', 'Runt 70 andra språk talas också i landet.', 'Ivory Coast', 'french & languages & official'],
   ['AD', 4, 'Katalanska', 'catalan', 'i Andorra', 'Det är det enda landet där språket är ensamt officiellt. Det talas också i Barcelona.', 'Catalan language', 'andorra & official & only|sole'],
@@ -139,7 +134,6 @@ const JAMFOR = [
   [3, 'yta', ['JP', 'GB', 'NZ'], 'Landet består av över 14 000 öar, men nästan alla bor på de fyra största.', 'Japan', '14125|14000 & islands'],
   [4, 'yta', ['IS', 'HU', 'PT'], 'Det är Europas glesast befolkade land.', 'Iceland', 'sparsely populated|sparsely-populated|population density'],
   [4, 'yta', ['KZ', 'MN', 'IR'], 'Landet är ungefär sex gånger så stort som Sverige.', 'Kazakhstan', 'ninth|ninth-largest & largest'],
-  [5, 'yta', ['DZ', 'EG', 'LY'], 'Ungefär fyra femtedelar av landet är öken.', 'Algeria', 'sahara & desert'],
   [5, 'yta', ['FI', 'PL', 'IT'], 'Ungefär tre fjärdedelar av landet är skog.', 'Finland', 'forest'],
   [2, 'folk', ['ES', 'PL', 'RO'], 'Hit kommer runt 90 miljoner turister om året, nästan dubbelt så många som det bor i landet.', 'Tourism in Spain', 'million & tourists|visitors'],
   [3, 'folk', ['VN', 'FR', 'GB'], 'Landet passerade 100 miljoner invånare 2023.', 'Demographics of Vietnam', '100 million'],
@@ -166,7 +160,7 @@ const LAND = [
   [5, 'Vilket är världens minsta republik?', 'Nauru', 'Ön är 21 kvadratkilometer. Det tar en halvtimme att köra runt den.', 'Nauru', 'smallest & republic'],
   [3, 'I vilken världsdel finns det flest länder?', 'Afrika', 'FN räknar 54 länder där. Europa har knappt 50.', 'Africa', '54 & states|countries'],
   [2, 'Hur många länder är med i EU?', '27', 'Det var 28 fram till att Storbritannien gick ur 2020.', 'European Union', '27 & member states'],
-  [2, 'Vilken huvudstad ligger längst norrut i världen?', 'Reykjavik', 'Kortaste dagen på vintern är solen uppe i fyra timmar.', 'Reykjavík', "northernmost capital"],
+  [2, 'Vilket lands huvudstad är den nordligaste i världen?', 'Island (Reykjavik)', 'Kortaste dagen på vintern är solen uppe i fyra timmar.', 'Reykjavík', "northernmost capital"],
   [5, 'Vilka två länder i världen har bara grannar som själva saknar kust?', 'Liechtenstein och Uzbekistan', 'Man måste alltså passera minst två länder för att komma till havet.', 'Landlocked country', 'doubly landlocked|double landlocked|double-landlocked & liechtenstein & uzbekistan'],
   [4, 'Vilket land är störst av dem som ligger helt i Europa?', 'Ukraina', 'Ryssland är större, men det mesta av det ligger i Asien.', 'Ukraine', 'second-largest|second largest|largest & russia & europe'],
   [1, 'Vilket land är uppdelat i 50 delstater?', 'USA', 'Hawaii blev den femtionde, 1959.', 'U.S. state', '50 states & hawaii|1959'],
@@ -177,7 +171,6 @@ const LAND = [
 /* Barnens frågor om länder. [fråga, svar, åldersgrupp, artikel, bevis] Grupperna: 2 = 5–6 år, 3 = 7–8, 4 = 9–10, 5 = 11–12. */
 const LANDBARN = [
   ['I vilket land bor danskarna?', 'Danmark', 2, 'Denmark', 'danes & denmark'],
-  ['I vilket land bor det kängurur på riktigt?', 'Australien', 2, 'Kangaroo', 'australia & indigenous|native|endemic'],
   ['Vad heter pengarna vi har i Sverige?', 'Kronor', 2, 'Swedish krona', 'currency & sweden'],
   ['Vilka två länder gränsar Sverige till på land?', 'Norge och Finland', 3, 'Sweden', 'norway & finland & borders'],
   ['I vilken världsdel ligger Sverige?', 'Europa', 3, 'Sweden', 'europe & nordic'],

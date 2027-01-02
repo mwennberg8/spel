@@ -3678,6 +3678,7 @@ const NYA_BARN = [
 ];
 
 const LIKA = [
+  'b-16e9bsa e-1hcfulr',  // största landet utan kust, Kazakstan (2.47.0)
   'b-qhri8h e-1tbq3k7',  // olympiska ringarna
   'b-1nc7qeq e-12t9kve',  // Berlinmuren
   'b-t3cr8w e-1qojz2r',  // maratonsträckan

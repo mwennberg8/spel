@@ -116,7 +116,7 @@ module.exports = async function(){
     const fil = egen || H.varden(poster.get(forst(artikel)), 'P18')[0]; if (!fil) return 'ingen bild i Wikidata';
     const s = (await H.api('commons.wikimedia.org', { action:'query', prop:'imageinfo', iiprop:'url|extmetadata|size', iiurlwidth:'960', titles:'File:' + fil })).query.pages[0], i = s.imageinfo && s.imageinfo[0]; if (!i) return 'bilden saknas: ' + fil;
     const x = i.extmetadata || {}, lic = (x.LicenseShortName || {}).value || ''; if (!fri.test(lic)) return 'licensen går inte att använda: ' + lic;
-    const foto = ((x.Artist || {}).value || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Wikimedia Commons';
+    const foto = ((x.Artist || {}).value || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ').replace(/\(?\s*[\w.]+@[\w.]+\s*\)?|\(\s*https?:[^)]*\)/g, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim().slice(0, 60) || 'Wikimedia Commons';
     if (miljo.bilder) { const f = path.join(mapp, nyckel + path.extname(new URL(i.thumburl || i.url).pathname).toLowerCase()); if (!fs.existsSync(f)) { fs.mkdirSync(mapp, { recursive:true }); fs.writeFileSync(f, await H.hamta(i.thumburl || i.url, true)); } }
     med('bild', [nyckel, kat, q, a, niva, barn, fakta, foto, lic, i.descriptionurl], ut.bilder);
   });
