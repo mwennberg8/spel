@@ -44,6 +44,7 @@ p{color:var(--muted)}
 .stor{font-family:var(--f-display);font-size:max(18px,28px*var(--s));line-height:1.12}
 .bild{display:flex;justify-content:center}
 .bild canvas{max-width:100%;max-height:calc(34vh*var(--s));border-radius:12px;display:block}
+.bild.serie canvas{max-height:calc(40vh*var(--s))}
 .spar{height:8px;border-radius:4px;background:#e2d6bb;overflow:hidden}
 .spar i{display:block;height:100%;background:var(--brass)}
 .spar i.lite{background:var(--coral)}
@@ -227,7 +228,7 @@ function ritaKort(){
     if (lage.svar.fakta) ut.push(el('p', 'fakta', lage.svar.fakta));
   } else if (r) {
     ut.push(el('p', '', r.rubrik)); if (r.q) ut.push(el('p', 'fraga lang', r.q));
-    if (bildUrl(r.bild) && !r.karta) ut.push(bildEl());
+    if (bildUrl(r.bild) && !r.karta) ut.push(bildEl(r.serie));
     ut.push(el('p', 'stor', r.a)); ut[ut.length - 1].style.color = 'var(--mork)';
     if (r.karta && lage.narmlista && lage.narmlista.length) { const d = el('div', 'kartres'), c = el('canvas'); d.append(c); ut.push(d); const x = { plats:r.karta.plats, namn:r.karta.namn, nalar:lage.narmlista.map(y => ({ n:y.n, v:y.t, i:y.i, km:y.km, s:y.v })) }; requestAnimationFrame(() => Karta.resultat(c, x)); }
     if (lage.narmlista) { const l = el('ol', 'narmlista' + (lage.narmlista.length > 4 ? ' manga' : '')); lage.narmlista.forEach(x => { const li = el('li', x.vann ? 'vann' : ''); const s = el('span', '', x.n); if (x.p) s.append(' ', el('em', '', '+' + x.p)); li.append(s, el('b', '', x.v)); l.append(li); }); ut.push(l); }
@@ -238,13 +239,13 @@ function ritaKort(){
     if (f.q) { const q = el('p', 'fraga' + (f.q.length > 110 || f.bild ? ' lang' : ''), f.q); q.style.color = 'var(--mork)'; ut.push(q); }
     else ut.push(el('p', 'stor', lage.vy === 'dubbel' ? 'Dubbel!' : 'Överraskning!'), el('p', '', lage.text || 'Frågan kommer strax.'));
     if (f.klipp) ut.push(el('p', '', 'Klippet spelas på paddan som styr spelet.'));
-    if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl());
+    if (f.bild && bildUrl(f.bild.fil)) ut.push(bildEl(f.bild.serie));
     if (lage.timer) { const s = el('div', 'spar'); s.append(el('i')); ut.push(s); }
   } else if (lage.vy === 'slut') ut.push(el('p', 'stor', lage.text || 'Slut'), stallning());
   else ut.push(el('p', 'stor', lage.vy === 'start' ? 'Snart börjar det' : lage.vy === 'katval' ? 'Välj kategorier tillsammans' : jag && lage.valjer === jag.i ? 'Du väljer fråga' : lage.valjer >= 0 ? namn(lage.valjer) + ' väljer fråga' : 'Omgången är slut'), lage.vy === 'start' ? el('p', '', 'Du är med. Frågan kommer här.') : lage.vy === 'katval' ? el('p', '', 'Listan finns på paddan som styr spelet.') : stallning());
   k.replaceChildren(...ut); mala();
 }
-function bildEl(){ const d = el('div', 'bild'), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
+function bildEl(serie){ const d = el('div', 'bild' + (serie ? ' serie' : '')), c = el('canvas'); c.id = 'bildc'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Bilden som ska gissas'); d.append(c); return d; }
 function stallning(){
   const d = el('div'); d.style.cssText = 'display:grid;gap:4px;font-weight:600';
   lage.spelare.map(s => s).sort((a, b) => b.p - a.p).forEach(s => { const r = el('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:12px'; r.append(el('span', '', s.n), el('span', '', s.p)); d.append(r); });
@@ -255,12 +256,13 @@ function mala(){
   if (!lage) return;
   const f = lage.fraga, left = kvarNu(), i = document.querySelector('.spar i'), c = $('bildc');
   if (i && left != null) { i.style.width = left / lage.timer.dur * 100 + '%'; i.className = left <= 5 ? 'lite' : ''; }
-  if (c && lage.res) Bild.rita(c, bildUrl(lage.res.bild), 0);
+  if (c && lage.res && lage.res.serie) Bild.serie(c, lage.res.serie.map(bildUrl), 4, 0, true);
+  else if (c && lage.res) Bild.rita(c, bildUrl(lage.res.bild), 0);
   else if (c && f && f.bild && f.bild.skarp) Bild.rita(c, bildUrl(f.bild.fil), 0);
   else if (c && f && f.bild) {
     const b = f.bild, l = b.poang ? b.left : left == null ? b.left : left, p = document.querySelector('.poang');
-    Bild.rita(c, bildUrl(b.fil), Bild.kvar(l, b.dur));
-    if (p) p.textContent = (b.poang || Bild.poang(b.varde, l, b.dur)) + ' poäng';
+    if (b.serie) Bild.serie(c, b.serie.map(bildUrl), Bild.serieSteg(l), b.varde); else Bild.rita(c, bildUrl(b.fil), Bild.kvar(l, b.dur));
+    if (p) p.textContent = (b.poang || (b.serie ? Bild.seriePoang(b.varde, l) : Bild.poang(b.varde, l, b.dur))) + ' poäng';
   }
 }
 Bild.narKlar(mala);

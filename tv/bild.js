@@ -1,5 +1,6 @@
 /* Bildfrågorna: en suddig bild som blir skarpare medan klockan går. Delas av spelet
-   (index.html) och tv-vyn (tv/index.html). Fotona och fotograferna står i bild/bilder.js. */
+   (index.html) och tv-vyn (tv/index.html). Fotona och fotograferna står i bild/bilder.js.
+   Bildserien visar fem bilder efter varandra, se serie() och bild/serier.js. */
 const Bild = (() => {
   const SKARP = 5;      /* så många sekunder innan tiden är slut är bilden helt skarp */
   const cache = {};
@@ -34,5 +35,28 @@ const Bild = (() => {
     if ('filter' in c) { c.filter = `blur(${sudd.toFixed(1)}px)`; c.drawImage(b, 0, 0, w, h); c.filter = 'none'; }
     return true;
   }
-  return { adr, hamta, trasig, glom, kvar, poang, rita, narKlar:f => { klar = f; } };
+  /* Bildserien (2.48.0, Markus 2027-01-02): fem bilder, en ny var åttonde sekund, den svåraste först. Poängen sjunker för
+     varje bild. Steget räknas från slutet, så knapplåset med barn förlänger bara den första bilden. */
+  const SERIESEK = 8, SERIEPROCENT = [200, 160, 120, 80, 40];
+  const serieSteg = left => Math.max(0, Math.min(4, 5 - Math.ceil(left / SERIESEK)));
+  const serieVarde = (varde, steg) => Math.round(varde * SERIEPROCENT[steg] / 1000) * 10;
+  const seriePoang = (varde, left) => serieVarde(varde, serieSteg(left));
+  /* Den aktuella bilden stor och alla fem i en rad under: de som har visats, och poängen för dem som är kvar.
+     Anropas ofta men ritar bara när något har ändrats. */
+  function serie(canvas, urls, steg, varde, framme){
+    const b = urls.map(hamta), W = 720, H = 540, M = 12, w = (W - 4 * M) / 5, h = Math.round(w * .75), y = H + M;
+    const nyckel = [urls.join(), steg, varde, !!framme, b.map(x => x.naturalWidth ? 1 : 0).join('')].join('|');
+    if (canvas.serienyckel === nyckel && canvas.width === W) return;
+    canvas.width = W; canvas.height = y + h; canvas.serienyckel = nyckel;
+    const c = canvas.getContext('2d'); c.imageSmoothingQuality = 'high'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const fyll = (img, x, y, w, h) => { const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = w / s, ih = h / s; c.drawImage(img, (img.naturalWidth - iw) / 2, (img.naturalHeight - ih) / 2, iw, ih, x, y, w, h); };
+    c.fillStyle = '#16362f'; c.fillRect(0, 0, W, H); if (b[steg].naturalWidth) fyll(b[steg], 0, 0, W, H);
+    b.forEach((img, i) => {
+      const x = i * (w + M); c.fillStyle = '#16362f'; c.fillRect(x, y, w, h);
+      if (i <= steg || framme) { if (img.naturalWidth) fyll(img, x, y, w, h); }
+      else { c.fillStyle = '#f3eddf'; c.font = `800 ${String(serieVarde(varde, i)).length > 3 ? 42 : 50}px Figtree, system-ui, sans-serif`; c.fillText(serieVarde(varde, i), x + w / 2, y + h / 2 + 2); }
+      if (i === steg && !framme) { c.strokeStyle = '#d9a845'; c.lineWidth = 8; c.strokeRect(x + 4, y + 4, w - 8, h - 8); }
+    });
+  }
+  return { serie, serieSteg, seriePoang, SERIESEK, adr, hamta, trasig, glom, kvar, poang, rita, narKlar:f => { klar = f; } };
 })();
