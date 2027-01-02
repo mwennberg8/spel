@@ -10,7 +10,7 @@ kor(async () => {
   console.log('Listan');
   const L = await e(() => ({ S:SERIER, F:SERIEFOTO, kat:[...new Set(INBYGGDA.map(f => f.kat))] }));
   kolla(L.S.length > 90 && new Set(L.S.map(s => s[0])).size === L.S.length && new Set(L.S.map(s => s[3])).size === L.S.length, `${L.S.length} serier, alla med eget svar`);
-  assert.deepEqual(L.S.filter(s => !s[2].endsWith('?') || !s[3] || !s[5] || s[6].length !== 5 || new Set(s[6].map(b => b[1])).size !== 5 || s[6].some(b => !b[0] || !L.F[b[1]])).map(s => s[0]), []); kolla(true, 'varje serie har fråga, svar, fakta och fem olika bilder');
+  assert.deepEqual(L.S.filter(s => !s[2].endsWith('?') || !s[3] || !s[5] || s[6].length !== 5 || new Set(s[6].map(b => b[1])).size !== 5 || ![0, 1, 2].includes(s[4]) || s[6].some(b => !b[0] || !L.F[b[1]])).map(s => s[0]), []); kolla(true, 'varje serie har fråga, svar, fakta och fem olika bilder');
   assert.deepEqual(L.S.flatMap(s => s[1].split(';')).filter(k => !L.kat.includes(k)), []); kolla(true, 'kategorierna finns');
   assert.deepEqual(L.F.filter(f => !fs.existsSync(path.join(mapp, f[0])) || !f[1] || /&\w*#?\w+;/.test(f[1]) || !/^https:/.test(f[2])), []); kolla(true, 'alla foton har en fil, en fotograf och en adress');
   assert.deepEqual(L.S.filter(s => s[2].toLowerCase().includes(s[3].toLowerCase())).map(s => s[0]), []); kolla(true, 'frågan avslöjar inte svaret');
@@ -29,7 +29,8 @@ kor(async () => {
   /* Lägger en serie i ruta 0-3 (400 poäng) och öppnar den. */
   const spola = async k => { await e(k => { T.left = k; }, k); await vanta(140); await e(() => { tvSkicka(); }); await vanta(160); };
   const lagg = async (nyckel, cell = '0-3') => { await e(([id, cell]) => { S.open = null; TVRES = null; S.used = S.used.map(() => []); S.dbl = S.dbl.map(() => []); S.klipprutor = S.dbl.map(() => []); S.spec = S.dbl.map(() => ({ [cell]:'serie' })); const s = SERIER.find(x => x[0] === id), k = curRound().cats[+cell[0]];
-      k.t = s[1].split(';')[0]; lsSet('fk-media', []); D.spelade = new Set(); NASTASERIE = {}; NASTASERIE[norm(k.t)] = SERIELISTA.find(x => x.id === 's-' + id); S.t++; render(); }, [nyckel, cell]); await vanta(250); };
+      k.t = s[1].split(';')[0]; lsSet('fk-media', []); D.spelade = new Set(); NASTASERIE = {}; const v = NASTASERIE[norm(k.t)] = SERIELISTA.find(x => x.id === 's-' + id); if (window.bytt) bytt[0].niva = bytt[1]; window.bytt = [v, v.niva]; v.niva = medBarn() ? 1 : 2; S.t++; render(); }, [nyckel, cell]); await vanta(250); };
+  /* Serien får högsta nivån medan den provas, annars byter nastaSerie ut den mot en klurig. */
   const oppna = async (nyckel, cell = '0-3') => { await lagg(nyckel, cell); await tryck('#cell-' + cell); await h.vy('fraga'); await vanta(350); };
   const rutor = sida => sida.evaluate(() => { const c = document.getElementById('bildc'), x = c.getContext('2d'), m = (a, b) => { const d = x.getImageData(a, b, 110, 16).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 16) { s += Math.abs(d[i] - 0x16) + Math.abs(d[i + 1] - 0x36) + Math.abs(d[i + 2] - 0x2f); n++; } return s / n > 12; }; return [c.width, c.height, [0,1,2,3,4].map(i => m(i * 146.4 + 12, 561) ? 1 : 0).join('')]; });
 
@@ -77,8 +78,11 @@ kor(async () => {
   await e(() => { S.open = null; S.barn = [0, 7, 0, 0]; lsSet('fk-regler', { las:true, lassek:8 }); render(); });
   await oppna('kaffe', '0-0'); kolla(await e(() => T.dur === 48 && arLast(S.open) && S.open.bild.poang === undefined) && h.lage.fraga.las === 40 && /öppnas om/.test(await h.tvText()), 'första bilden visas 8 sekunder längre medan knapparna är låsta'); await h.ryms('låst serie');
   await spola(40.1); await vanta(300); kolla(await e(() => !arLast(S.open)) && h.lage.fraga.oppen && await tv.innerText('.bildp') === '200', 'sedan öppnas de, på dubbla poängen');
-  kolla(await e(() => { D.spelade = new Set(); lsSet('fk-media', []); for (let i = 0; i < 60; i++) for (const k of ['Film & TV', 'Världen', 'Mat & dryck']) { NASTASERIE = {}; if (!nastaSerie(k).barn) return false; } return true; }), 'med barn kommer serierna som passar barn först');
+  kolla(await e(() => { D.spelade = new Set(); lsSet('fk-media', []); for (let i = 0; i < 60; i++) for (const k of ['Film & TV', 'Världen', 'Mat & dryck']) { NASTASERIE = {}; if (nastaSerie(k).niva !== 1) return false; } return true; }), 'med barn kommer serierna som passar barn först');
+  kolla(await e(() => { for (const s of SERIELISTA) if (s.niva === 1) D.spelade.add(s.id); const a = []; for (let i = 0; i < 30; i++) { NASTASERIE = {}; a.push(nastaSerie('Världen').niva); } D.spelade = new Set(); return a.every(x => x === 0); }), 'när de är slut kommer de kluriga ändå sist med barn');
   await e(() => { S.open = null; S.barn = [0, 0, 0, 0]; lsSet('fk-regler', { las:false }); render(); });
+  kolla(await e(() => { for (let i = 0; i < 40; i++) { NASTASERIE = {}; for (const k of ['Film & TV', 'Världen', 'Mat & dryck', 'Historia', 'Musik', 'Böcker']) if (nastaSerie(k).niva !== 2) return false; } return true; }), 'utan barn kommer de kluriga serierna först');
+  kolla(await e(() => { NASTASERIE = {}; const a = nastaSerie('Världen'); let lika = true; for (let i = 0; i < 20; i++) lika = lika && nastaSerie('Världen') === a; S.barn = [0, 7, 0, 0]; const b = nastaSerie('Världen').niva; S.barn = [0, 0, 0, 0]; const c = nastaSerie('Världen').niva; for (const s of SERIELISTA) if (s.niva === 2) D.spelade.add(s.id); const d = nastaSerie('Världen').niva; D.spelade = new Set(); NASTASERIE = {}; return lika && b === 1 && c === 2 && d === 0; }), 'nästa serie ligger fast men byts när barn kommer eller går, och är de kluriga slut kommer de andra');
 
   console.log('Spelarnas telefoner utan tv, och plattan');
   await oppna('tennis'); await spola(22); const nat = await e(() => natLageData()); await e(() => { S.open.snabb = null; });

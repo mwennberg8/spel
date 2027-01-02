@@ -1383,18 +1383,19 @@ function katBilder(kat){
    Bara i Snabbast på knappen. Bilden och poängen stannar när någon trycker, och svarar den fel fortsätter serien.
    En serie kan höra till flera kategorier men visas bara en gång. Den ligger i S.open.bild med serie = de fem filerna, så att
    tryck, kö, ångra, tv och telefoner fungerar som för de suddiga bilderna. Ritas av Bild.serie. */
-const SERIELISTA = (typeof SERIER === 'undefined' ? [] : SERIER).map(([nyckel, kat, q, a, barn, fakta, bilder]) => ({ id:'s-' + nyckel, kat:kat.split(';').map(norm), q, a, barn, fakta, bilder:bilder.map(([text, i]) => ({ text, fil:SERIEFOTO[i][0], foto:SERIEFOTO[i][1], sida:SERIEFOTO[i][2] })) }));
+const SERIELISTA = (typeof SERIER === 'undefined' ? [] : SERIER).map(([nyckel, kat, q, a, niva, fakta, bilder]) => ({ id:'s-' + nyckel, kat:kat.split(';').map(norm), q, a, niva, fakta, bilder:bilder.map(([text, i]) => ({ text, fil:SERIEFOTO[i][0], foto:SERIEFOTO[i][1], sida:SERIEFOTO[i][2] })) }));
 const seriePa = () => snabbt() && regler().serie && SERIELISTA.length > 0;
 function serierKvar(kat){
   const t = norm(kat), sett = new Set(lsGet('fk-media', []) || []);
   return SERIELISTA.filter(s => (t === norm('Blandat') || s.kat.includes(t)) && !sett.has(s.id) && !D.spelade.has(s.id));
 }
 let NASTASERIE = {};      /* nästa serie per kategori, vald i förväg så att bilderna hinner laddas */
-/* Är barn med kommer serierna som passar barn först. */
+/* Är barn med kommer serierna som passar barn först, annars de kluriga (Markus 2027-01-02). s.niva: 1 passar barn, 2 klurig. */
 function nastaSerie(kat){
-  const k = norm(kat), kvar = serierKvar(kat), nu = NASTASERIE[k]; if (nu && kvar.includes(nu) && (nu.barn || !medBarn() || !kvar.some(s => s.barn))) return nu;
-  const tagna = new Set(Object.entries(NASTASERIE).filter(([n, s]) => n !== k && s).map(([, s]) => s.id)), fria = kvar.filter(s => !tagna.has(s.id)), bra = medBarn() ? fria.filter(s => s.barn) : fria;
-  return NASTASERIE[k] = shuffle(bra.length ? bra : fria)[0] || null;
+  const k = norm(kat), kvar = serierKvar(kat), nu = NASTASERIE[k], sist = s => (medBarn() ? [1, 0, 2] : [2, 0, 1]).indexOf(s.niva);
+  const tagna = new Set(Object.entries(NASTASERIE).filter(([n, s]) => n !== k && s).map(([, s]) => s.id)), fria = kvar.filter(s => !tagna.has(s.id)), bast = Math.min(...fria.map(sist));
+  if (nu && kvar.includes(nu) && sist(nu) <= bast) return nu;
+  return NASTASERIE[k] = shuffle(fria.filter(s => sist(s) === bast))[0] || null;
 }
 function tagSerie(kat){
   const s = nastaSerie(kat); if (!s) return null;
