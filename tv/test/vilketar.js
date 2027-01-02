@@ -2,7 +2,7 @@
    poängen. Med tv-appens riktiga server och tre telefoner.
      node tv/test/vilketar.js [mapp för skärmbilder] */
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
-const { NARMAST, VILKETAR:N } = require('../../narmast.js');
+const H = require('../../hamtat.js'), { NARMAST:N0, VILKETAR:V0 } = require('../../narmast.js'), NARMAST = N0.concat(H.narmast), N = V0.concat(H.vilketar);
 const PORT = 8795, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {

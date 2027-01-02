@@ -2,7 +2,7 @@
    riktiga server och tre telefoner.
      node tv/test/narmast.js [mapp för skärmbilder] */
 const hjalp = require('./hjalp.js'), { starta, kor, kolla, tills, vanta } = hjalp;
-const { NARMAST:N } = require('../../narmast.js');
+const N = require('../../narmast.js').NARMAST.concat(require('../../hamtat.js').narmast);
 const PORT = +process.env.PORT || 8794, hamta = (vag, o) => hjalp.hamta(PORT, vag, o);
 
 kor(async () => {
